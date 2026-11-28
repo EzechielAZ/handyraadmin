@@ -63,6 +63,7 @@ export const uploadImage = async (token, file) => {
 
 export const portal = {
   findingAttach: (token, ref, items) => call('portal_finding_attach', { p_token: token, p_ref: ref, p_items: items }),
+  consent:  (token) => call('portal_consent', { p_token: token }),
   open:     (token, device) => call('portal_open', { p_token: token, p_device: device || null }),
   runGet:   (token, id) => call('portal_run_get', { p_token: token, p_run_id: id }),
   runRecord:(token, id, status, note, steps) =>

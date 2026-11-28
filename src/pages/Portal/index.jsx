@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Routes, Route, useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ClipboardList, MessageSquare, Plus, ChevronRight, ChevronLeft, Check, X, Ban, Play, AlertTriangle, Loader, Bug, Palette, Lightbulb, HelpCircle, Link2Off, Send, Flag, Clock, ImagePlus, XCircle } from 'lucide-react'
+import { ClipboardList, MessageSquare, Plus, ChevronRight, ChevronLeft, Check, X, Ban, Play, AlertTriangle, Loader, Bug, Palette, Lightbulb, HelpCircle, Link2Off, ShieldCheck, ListChecks, MousePointerClick, Bell, Send, Flag, Clock, ImagePlus, XCircle } from 'lucide-react'
 import Markdown from '../../components/docs/Markdown/Markdown'
 import { portal, detectDeviceAsync, uploadImage } from './api'
 import s from './Portal.module.css'
@@ -534,6 +534,56 @@ function Finding({ token }) {
   )
 }
 
+const consentKey = (token) => `handyra-portal-consent:${token}`
+const readConsent = (token) => { try { return !!localStorage.getItem(consentKey(token)) } catch { return false } }
+
+const STEPS = [
+  { ico: <ListChecks size={18} />, t: 'Suivez vos tests', d: 'Chaque test est une courte série d\'étapes. Faites-les dans l\'ordre, à votre rythme, en plusieurs fois si vous voulez : votre progression est enregistrée.' },
+  { ico: <MousePointerClick size={18} />, t: 'Dites ce qui se passe', d: 'Pour chaque étape, touchez OK si tout est normal, Échec si le résultat est différent, ou Bloqué si vous ne pouvez pas continuer.' },
+  { ico: <Plus size={18} />, t: 'Signalez un problème', d: 'Un bug, un texte confus, une idée ? Touchez le bouton + : décrivez en quelques mots et ajoutez une capture d\'écran.' },
+  { ico: <Bell size={18} />, t: 'Suivez les réponses', d: 'Notre équipe vous répond ici. Vous recevez un e-mail à chaque réponse.' },
+]
+
+function Welcome({ token, name, onDone }) {
+  const m = useMutation({
+    mutationFn: () => portal.consent(token),
+    onSettled: () => { try { localStorage.setItem(consentKey(token), '1') } catch { /* privé */ } onDone() },
+  })
+  return (
+    <div className={s.root}>
+      <div className={s.welcome}>
+        <div className={s.wHero}>
+          <div className={s.wMark}>H</div>
+          <div className={s.wKicker}>Programme de tests · Version 1.0.0</div>
+          <h1 className={s.wTitle}>{name ? `Bienvenue ${name.split(' ')[0]}` : 'Bienvenue'}, et merci !</h1>
+          <p className={s.wLead}>Vous nous aidez à vérifier Handyra avant son lancement. Voici comment ça se passe.</p>
+        </div>
+        <div className={s.wBody}>
+          <ol className={s.wSteps}>
+            {STEPS.map(({ ico, t, d }, i) => (
+              <li key={t} className={s.wStep}>
+                <span className={s.wIco}>{ico}</span>
+                <div><div className={s.wStepT}>{i + 1}. {t}</div><div className={s.wStepD}>{d}</div></div>
+              </li>
+            ))}
+          </ol>
+          <div className={s.wPrivacy}>
+            <ShieldCheck size={20} />
+            <div>
+              <b>Vos données</b>
+              <p>Nous enregistrons vos réponses, vos signalements et captures d\'écran, ainsi que le modèle et la version de votre téléphone, uniquement pour corriger Handyra. Nous n\'accédons ni à vos contacts ni à vos photos. Votre lien est personnel : ne le partagez pas.</p>
+            </div>
+          </div>
+        </div>
+        <div className={s.wDock}>
+          <p className={s.wConsent}>En continuant, vous acceptez que ces informations soient utilisées par l\'équipe Handyra pour ces tests.</p>
+          <button className={s.btn} onClick={() => m.mutate()} disabled={m.isPending}>{m.isPending ? 'Un instant…' : 'J\'accepte et je commence'}</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function Portal() {
   const { token } = useParams()
   useEffect(() => {
@@ -542,6 +592,12 @@ export default function Portal() {
     const t = document.title; document.title = 'Handyra · Tests'
     return () => { m.content = old; document.title = t }
   }, [])
+  const qc = useQueryClient()
+  const q = useHome(token)
+  const [local, setLocal] = useState(() => readConsent(token))
+  if (q.isSuccess && !q.data?.consentAt && !local) {
+    return <Welcome token={token} name={q.data?.tester?.fullName} onDone={() => { setLocal(true); qc.invalidateQueries({ queryKey: ['portal', token] }) }} />
+  }
   return (
     <Routes>
       <Route index element={<Home token={token} />} />
