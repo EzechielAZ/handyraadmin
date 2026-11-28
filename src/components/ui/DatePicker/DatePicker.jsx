@@ -33,6 +33,8 @@ const DatePicker = ({
   const [view, setView] = useState(() => ({ y: (cur || { y: today.getFullYear() }).y, mo: (cur || { mo: today.getMonth() }).mo }))
   const [draft, setDraft] = useState({ h: cur?.h ?? 9, mi: cur?.mi ?? 0 })
   const [pos, setPos] = useState(null)
+  const [tText, setTText] = useState(`${pad(cur?.h ?? 9)}:${pad(cur?.mi ?? 0)}`)
+  const [tErr, setTErr] = useState('')
   const btn = useRef(null); const pop = useRef(null)
   const uid = id || `dp-${useRef(Math.random().toString(36).slice(2, 8)).current}`
   const minD = min ? parse(min) : null; const maxD = max ? parse(max) : null
@@ -42,7 +44,7 @@ const DatePicker = ({
   const openIt = () => {
     if (disabled) return
     const base = cur || { y: today.getFullYear(), mo: today.getMonth() }
-    setView({ y: base.y, mo: base.mo }); setDraft({ h: cur?.h ?? 9, mi: cur?.mi ?? 0 }); setOpen(true)
+    setView({ y: base.y, mo: base.mo }); setDraft({ h: cur?.h ?? 9, mi: cur?.mi ?? 0 }); setTText(`${pad(cur?.h ?? 9)}:${pad(cur?.mi ?? 0)}`); setTErr(''); setOpen(true)
   }
   const close = useCallback(() => setOpen(false), [])
 
@@ -75,6 +77,17 @@ const DatePicker = ({
   const pick = (d) => { emit(view.y, view.mo, d); if (!withTime) close() }
   const shift = (n) => setView((v) => { const t = new Date(v.y, v.mo + n, 1); return { y: t.getFullYear(), mo: t.getMonth() } })
   const setTime = (h, mi) => { setDraft({ h, mi }); if (cur) emit(cur.y, cur.mo, cur.d, h, mi) }
+  const onTime = (e) => {
+    let v = e.target.value.replace(/[^\d:]/g, '')
+    if (/^\d{3,4}$/.test(v)) v = v.slice(0, v.length - 2) + ':' + v.slice(-2)
+    else if (/^\d{2}$/.test(v) && e.nativeEvent.inputType !== 'deleteContentBackward') v += ':'
+    setTText(v); setTErr('')
+  }
+  const commitTime = () => {
+    const m = /^(\d{1,2}):?(\d{2})$/.exec(tText.trim())
+    if (!m || +m[1] > 23 || +m[2] > 59) { setTErr('Heure invalide (00:00 – 23:59)'); return false }
+    setTErr(''); setTText(`${pad(+m[1])}:${m[2]}`); setTime(+m[1], +m[2]); return true
+  }
   const goToday = () => { const t = new Date(); setView({ y: t.getFullYear(), mo: t.getMonth() }); emit(t.getFullYear(), t.getMonth(), t.getDate()); if (!withTime) close() }
 
   const first = (new Date(view.y, view.mo, 1).getDay() + 6) % 7
@@ -82,9 +95,6 @@ const DatePicker = ({
   const cells = [...Array(first).fill(null), ...Array.from({ length: dim }, (_, i) => i + 1)]
   const isSel = (d) => cur && cur.y === view.y && cur.mo === view.mo && cur.d === d
   const isToday = (d) => today.getFullYear() === view.y && today.getMonth() === view.mo && today.getDate() === d
-  const hours = Array.from({ length: 24 }, (_, i) => i)
-  const mins = Array.from({ length: 12 }, (_, i) => i * 5)
-  const scrollTo = (el) => el?.scrollIntoView({ block: 'center' })
 
   return (
     <div className={[styles.container, fullWidth ? styles.full : '', className].join(' ')}>
@@ -121,22 +131,19 @@ const DatePicker = ({
             </div>
             {withTime && (
               <div className={styles.time}>
-                <span className={styles.timeLabel}>Heure</span>
-                <div className={styles.cols}>
-                  <div className={styles.col} role="listbox" aria-label="Heures">
-                    {hours.map((h) => <button key={h} type="button" ref={h === draft.h ? scrollTo : null} className={[styles.tcell, h === draft.h ? styles.tsel : ''].join(' ')} onClick={() => setTime(h, draft.mi)}>{pad(h)}</button>)}
-                  </div>
-                  <span className={styles.colon}>:</span>
-                  <div className={styles.col} role="listbox" aria-label="Minutes">
-                    {mins.map((m) => <button key={m} type="button" ref={m === draft.mi ? scrollTo : null} className={[styles.tcell, m === draft.mi ? styles.tsel : ''].join(' ')} onClick={() => setTime(draft.h, m)}>{pad(m)}</button>)}
-                  </div>
+                <label className={styles.timeLabel} htmlFor={uid + '-t'}>Heure</label>
+                <div className={styles.tWrap}>
+                  <input id={uid + '-t'} className={[styles.tInput, tErr ? styles.tBad : ''].join(' ')} inputMode="numeric"
+                    placeholder="HH:mm" maxLength={5} value={tText} onChange={onTime} onBlur={commitTime}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commitTime() } }} autoComplete="off" />
+                  {tErr && <span className={styles.tErr}>{tErr}</span>}
                 </div>
               </div>
             )}
             <div className={styles.foot}>
               <button type="button" className={styles.link} onClick={goToday}>Aujourd’hui</button>
               {withTime
-                ? <button type="button" className={styles.ok} onClick={() => { if (!cur) emit(view.y, view.mo, today.getMonth() === view.mo && today.getFullYear() === view.y ? today.getDate() : 1); close() }}>Valider</button>
+                ? <button type="button" className={styles.ok} onClick={() => { if (!commitTime()) return; if (!cur) emit(view.y, view.mo, today.getMonth() === view.mo && today.getFullYear() === view.y ? today.getDate() : 1); close() }}>Valider</button>
                 : cur && clearable && <button type="button" className={styles.link} onClick={() => { onChange?.(''); close() }}>Effacer</button>}
             </div>
           </div>
