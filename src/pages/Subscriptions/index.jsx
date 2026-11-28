@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { formatDate, formatCurrency } from '../../utils/formatters'
 import toast from 'react-hot-toast'
+import { ConfirmDialog } from '../../components/docs'
 import base from '../Artisans/Artisans.module.css'
 import styles from './Subscriptions.module.css'
 
@@ -297,6 +298,8 @@ const SubscriptionDrawer = ({
    PAGE
    ═══════════════════════════════════════════════════════════════ */
 const Subscriptions = () => {
+  const [cancelRow, setCancelRow] = useState(null)
+  const [cancelling, setCancelling] = useState(false)
   const canManage = useAuthStore((s) =>
     s.permissions.includes('manage_subscriptions') || s.permissions.includes('manage_app_settings')
   )
@@ -515,13 +518,7 @@ const Subscriptions = () => {
           label: 'Annuler',
           icon: Ban,
           danger: true,
-          onClick: async () => {
-            if (!confirm('Confirmer l\'annulation ?')) return
-            const { error } = await supabase.rpc('cancel_subscription', { p_id: row.id_sub })
-            if (error) return toast.error(errorMessage(error))
-            toast.success('Abonnement annulé')
-            invalidateAll(row.id_sub)
-          },
+          onClick: () => setCancelRow(row),
         })
       } else if (['CANCELED', 'EXPIRED'].includes(row.status)) {
         items.push({
@@ -844,6 +841,17 @@ const Subscriptions = () => {
           />
         )}
       </div>
+
+      <ConfirmDialog isOpen={!!cancelRow} onClose={() => setCancelRow(null)} loading={cancelling}
+        title="Annuler cet abonnement ?" confirmLabel="Annuler l'abonnement" cancelLabel="Retour" variant="danger"
+        description="L'abonnement sera annulé. Cette action peut être inversée en le réactivant."
+        onConfirm={async () => {
+          setCancelling(true)
+          const { error } = await supabase.rpc('cancel_subscription', { p_id: cancelRow.id_sub })
+          setCancelling(false)
+          if (error) return toast.error(errorMessage(error))
+          toast.success('Abonnement annulé'); invalidateAll(cancelRow.id_sub); setCancelRow(null)
+        }} />
 
       {/* ── Drawer détail / actions ──────────────────────── */}
       <SubscriptionDrawer

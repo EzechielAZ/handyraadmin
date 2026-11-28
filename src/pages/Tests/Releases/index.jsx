@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { Plus, RefreshCw, Pencil, Trash2, Download, FileUp, Loader2, Smartphone } from 'lucide-react'
 import { Button, Table, ActionsMenu, Input, Select } from '../../../components/ui'
-import { DocsHeader, DocsDrawer, DocsErrorState } from '../../../components/docs'
+import { DocsHeader, DocsDrawer, DocsErrorState, ConfirmDialog } from '../../../components/docs'
 import { useTestReleases, useTestReleaseMutations, useTestsAccess } from '../../../hooks/tests'
 import { uploadAdminApk } from '../../../lib/uploadImage'
 import { formatDateTime } from '../../../utils/docsFormatters'
@@ -79,6 +79,7 @@ export const ReleasesPage = () => {
   const mutations = useTestReleaseMutations()
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(null)
+  const [toDelete, setToDelete] = useState(null)
   const edit = (r) => { setEditing(r); setOpen(true) }
 
   if (error) return <div className={styles.page}><DocsHeader eyebrow="Tests de validation" title="Versions" /><DocsErrorState error={error} onRetry={refetch} title="Impossible de charger les versions" /></div>
@@ -97,7 +98,7 @@ export const ReleasesPage = () => {
         { label: 'Télécharger', icon: Download, onClick: () => window.open(row.downloadUrl, '_blank', 'noopener') },
         ...(canWrite ? [
           { label: 'Modifier', icon: Pencil, onClick: () => edit(row) },
-          { label: 'Supprimer', icon: Trash2, danger: true, onClick: () => { if (window.confirm(`Supprimer la version ${row.version} ?`)) mutations.remove.mutate(row.id) } },
+          { label: 'Supprimer', icon: Trash2, danger: true, onClick: () => setToDelete(row) },
         ] : []),
       ]} />) },
   ]
@@ -111,6 +112,10 @@ export const ReleasesPage = () => {
           {canWrite && <Button variant="primary" icon={Plus} onClick={() => edit(null)}>Nouvelle version</Button>}
         </>} />
       <Table columns={columns} data={data || []} rowKey="id" loading={isLoading} emptyMessage="Aucune version. Ajoutez votre APK Android ou le lien TestFlight." />
+      <ConfirmDialog isOpen={!!toDelete} onClose={() => setToDelete(null)} loading={mutations.remove.isPending}
+        title={`Supprimer la version ${toDelete?.version ?? ''} ?`} confirmLabel="Supprimer" variant="danger"
+        description="Le lien de téléchargement ne sera plus proposé aux testeurs. Le fichier reste dans le stockage."
+        onConfirm={() => mutations.remove.mutate(toDelete.id, { onSettled: () => setToDelete(null) })} />
       <ReleaseDrawer isOpen={open} onClose={() => { setOpen(false); setEditing(null) }} release={editing} mutations={mutations} />
     </div>
   )

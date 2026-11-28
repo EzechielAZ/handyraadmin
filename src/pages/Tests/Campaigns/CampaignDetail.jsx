@@ -23,6 +23,7 @@ const VARIANT = { ACTIVE: 'primary', PAUSED: 'outline', COMPLETED: 'primary', CA
 export const CampaignDetailPage = () => {
   const { ref } = useParams()
   const navigate = useNavigate()
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const [params, setParams] = useSearchParams()
   const tab = TAB_IDS.includes(params.get('tab')) ? params.get('tab') : 'overview'
   const { canWrite } = useTestsAccess()
@@ -66,11 +67,7 @@ export const CampaignDetailPage = () => {
   const menu = canWrite ? [
     { label: 'Modifier', icon: Pencil, onClick: () => setEditOpen(true) },
     { label: 'Dupliquer', icon: Copy, onClick: () => mutations.duplicate.mutate(campaign.id_campaign) },
-    { label: 'Supprimer', icon: Trash2, danger: true, onClick: () => {
-      if (window.confirm(`Supprimer la campagne ${campaign.code} ? Les liens de ses testeurs cesseront de fonctionner.`)) {
-        mutations.remove.mutate(campaign.id_campaign, { onSuccess: () => navigate('/tests') })
-      }
-    } },
+    { label: 'Supprimer', icon: Trash2, danger: true, onClick: () => setDeleteOpen(true) },
     ...(campaign.status === 'ACTIVE' ? [{ label: 'Distribuer les scénarios manquants', icon: Send,
       onClick: () => mutations.generateRuns.mutate(campaign.id_campaign) }] : []),
     ...(transitions.includes('CANCELLED') ? [{ label: CAMPAIGN_ACTION_LABEL.CANCELLED, icon: Lock, onClick: () => setPending('CANCELLED') }] : []),
@@ -125,6 +122,10 @@ export const CampaignDetailPage = () => {
       {tab === 'runs' && <RunsTab campaign={campaign} readOnly={readOnly} />}
       {tab === 'findings' && <FindingsTab campaign={campaign} readOnly={readOnly} />}
 
+      <ConfirmDialog isOpen={deleteOpen} onClose={() => setDeleteOpen(false)} loading={mutations.remove.isPending}
+        title={`Supprimer la campagne ${campaign?.code ?? ''} ?`} confirmLabel="Supprimer" variant="danger"
+        description="Les liens de ses testeurs cesseront de fonctionner. La campagne reste conservée en base (suppression logique)."
+        onConfirm={() => mutations.remove.mutate(campaign.id_campaign, { onSuccess: () => navigate('/tests'), onSettled: () => setDeleteOpen(false) })} />
       <CampaignDrawer isOpen={editOpen} onClose={() => setEditOpen(false)} campaign={campaign} mutations={mutations} />
 
       <ConfirmDialog

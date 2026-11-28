@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { Plus, RefreshCw, ExternalLink, Trash2, Copy, FlaskConical, Play, Users, Inbox } from 'lucide-react'
 import { Button, Table, ActionsMenu, StatCard } from '../../../components/ui'
-import { DocsHeader, DocsFilters, StatusBadge, DocsErrorState, DocsEmptyState } from '../../../components/docs'
+import { DocsHeader, DocsFilters, StatusBadge, DocsErrorState, DocsEmptyState, ConfirmDialog } from '../../../components/docs'
 import { ProgressBar } from '../../../components/tests'
 import {
   useTestCampaigns, useTestCampaignMutations, useTestsAccess, CAMPAIGN_STATUS, toSelectOptions,
@@ -39,6 +39,7 @@ export const TestCampaignsPage = () => {
     useTestCampaigns({ search: debounced, status, page, pageSize: PAGE_SIZE })
   const mutations = useTestCampaignMutations()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [toDelete, setToDelete] = useState(null)
 
   const updateFilter = useCallback((key, value) => {
     setParams((prev) => {
@@ -87,7 +88,7 @@ export const TestCampaignsPage = () => {
       cell: ({ row }) => <ActionsMenu items={[
         { label: 'Ouvrir', icon: ExternalLink, onClick: () => navigate(`/tests/campaigns/${row.code}`) },
         ...(canWrite ? [{ label: 'Dupliquer', icon: Copy, onClick: () => mutations.duplicate.mutate(row.id_campaign) }] : []),
-        ...(canWrite ? [{ label: 'Supprimer', icon: Trash2, danger: true, onClick: () => { if (window.confirm(`Supprimer la campagne ${row.code} ? Les liens de ses testeurs cesseront de fonctionner.`)) mutations.remove.mutate(row.id_campaign) } }] : []),
+        ...(canWrite ? [{ label: 'Supprimer', icon: Trash2, danger: true, onClick: () => setToDelete(row) }] : []),
       ]} /> },
   ]
 
@@ -141,6 +142,10 @@ export const TestCampaignsPage = () => {
         />
       </>)}
 
+      <ConfirmDialog isOpen={!!toDelete} onClose={() => setToDelete(null)} loading={mutations.remove.isPending}
+        title={`Supprimer la campagne ${toDelete?.code ?? ''} ?`} confirmLabel="Supprimer" variant="danger"
+        description="Les liens de ses testeurs cesseront de fonctionner. La campagne reste conservée en base (suppression logique)."
+        onConfirm={() => mutations.remove.mutate(toDelete.id_campaign, { onSettled: () => setToDelete(null) })} />
       <CampaignDrawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} mutations={mutations}
         onSaved={(res) => res?.campaign?.code && navigate(`/tests/campaigns/${res.campaign.code}`)} />
     </div>

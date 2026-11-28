@@ -9,6 +9,7 @@ import {
 } from '../../../components/ui'
 import {
   DocsHeader, DocsErrorState, StatusBadge, Tooltip, ModuleIcon,
+  ConfirmDialog,
 } from '../../../components/docs'
 import {
   useIssue, useIssueMutations, useFeatures,
@@ -30,6 +31,7 @@ export const IssueDetailPage = () => {
   const { features: allFeatures } = useFeatures({ pageSize: 300 })
 
   const [editOpen, setEditOpen] = useState(false)
+  const [commentToDelete, setCommentToDelete] = useState(null)
   const [newComment, setNewComment] = useState('')
   const [transitionOpen, setTransitionOpen] = useState(false)
   const [newStatus, setNewStatus] = useState('')
@@ -75,12 +77,11 @@ export const IssueDetailPage = () => {
     } catch { /* toast */ }
   }
 
-  const handleDeleteComment = async (id) => {
-    if (!window.confirm('Supprimer ce commentaire ?')) return
+  const handleDeleteComment = async () => {
     try {
-      await mutations.deleteComment.mutateAsync(id)
+      await mutations.deleteComment.mutateAsync(commentToDelete)
       refetch()
-    } catch { /* toast */ }
+    } catch { /* toast */ } finally { setCommentToDelete(null) }
   }
 
   const handleTransition = async () => {
@@ -198,7 +199,7 @@ export const IssueDetailPage = () => {
                       <button
                         type="button"
                         className={styles.commentDelete}
-                        onClick={() => handleDeleteComment(c.id_comment)}
+                        onClick={() => setCommentToDelete(c.id_comment)}
                         aria-label="Supprimer le commentaire"
                       >
                         <Trash2 size={11} />
@@ -311,6 +312,9 @@ export const IssueDetailPage = () => {
         </aside>
       </div>
 
+      <ConfirmDialog isOpen={!!commentToDelete} onClose={() => setCommentToDelete(null)} onConfirm={handleDeleteComment}
+        loading={mutations.deleteComment.isPending} title="Supprimer ce commentaire ?" confirmLabel="Supprimer" variant="danger"
+        description="Cette action est définitive." />
       <IssueDrawer
         isOpen={editOpen}
         onClose={() => setEditOpen(false)}
