@@ -538,9 +538,9 @@ const consentKey = (token) => `handyra-portal-consent:${token}`
 const readConsent = (token) => { try { return !!localStorage.getItem(consentKey(token)) } catch { return false } }
 
 const STEPS = [
-  { ico: <ListChecks size={18} />, t: 'Suivez vos tests', d: 'Chaque test est une courte série d\'étapes. Faites-les dans l\'ordre, à votre rythme, en plusieurs fois si vous voulez : votre progression est enregistrée.' },
+  { ico: <ListChecks size={18} />, t: 'Suivez vos tests', d: 'Chaque test est une courte série d’étapes. Faites-les dans l’ordre, à votre rythme, en plusieurs fois si vous voulez : votre progression est enregistrée.' },
   { ico: <MousePointerClick size={18} />, t: 'Dites ce qui se passe', d: 'Pour chaque étape, touchez OK si tout est normal, Échec si le résultat est différent, ou Bloqué si vous ne pouvez pas continuer.' },
-  { ico: <Plus size={18} />, t: 'Signalez un problème', d: 'Un bug, un texte confus, une idée ? Touchez le bouton + : décrivez en quelques mots et ajoutez une capture d\'écran.' },
+  { ico: <Plus size={18} />, t: 'Signalez un problème', d: 'Un bug, un texte confus, une idée ? Touchez le bouton + : décrivez en quelques mots et ajoutez une capture d’écran.' },
   { ico: <Bell size={18} />, t: 'Suivez les réponses', d: 'Notre équipe vous répond ici. Vous recevez un e-mail à chaque réponse.' },
 ]
 
@@ -550,7 +550,7 @@ function Welcome({ token, name, onDone }) {
     onSettled: () => { try { localStorage.setItem(consentKey(token), '1') } catch { /* privé */ } onDone() },
   })
   return (
-    <div className={s.root}>
+    <div className={s.root} style={{ paddingBottom: 0 }}>
       <div className={s.welcome}>
         <div className={s.wHero}>
           <div className={s.wMark}>H</div>
@@ -571,13 +571,13 @@ function Welcome({ token, name, onDone }) {
             <ShieldCheck size={20} />
             <div>
               <b>Vos données</b>
-              <p>Nous enregistrons vos réponses, vos signalements et captures d\'écran, ainsi que le modèle et la version de votre téléphone, uniquement pour corriger Handyra. Nous n\'accédons ni à vos contacts ni à vos photos. Votre lien est personnel : ne le partagez pas.</p>
+              <p>Nous enregistrons vos réponses, vos signalements et captures d’écran, ainsi que le modèle et la version de votre téléphone, uniquement pour corriger Handyra. Nous n’accédons ni à vos contacts ni à vos photos. Votre lien est personnel : ne le partagez pas.</p>
             </div>
           </div>
         </div>
         <div className={s.wDock}>
-          <p className={s.wConsent}>En continuant, vous acceptez que ces informations soient utilisées par l\'équipe Handyra pour ces tests.</p>
-          <button className={s.btn} onClick={() => m.mutate()} disabled={m.isPending}>{m.isPending ? 'Un instant…' : 'J\'accepte et je commence'}</button>
+          <p className={s.wConsent}>En continuant, vous acceptez que ces informations soient utilisées par l’équipe Handyra pour ces tests.</p>
+          <button className={s.btn} onClick={() => m.mutate()} disabled={m.isPending}>{m.isPending ? 'Un instant…' : 'J’accepte et je commence'}</button>
         </div>
       </div>
     </div>
