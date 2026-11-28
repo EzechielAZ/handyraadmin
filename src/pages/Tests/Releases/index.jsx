@@ -8,8 +8,10 @@ import { formatDateTime } from '../../../utils/docsFormatters'
 import styles from '../Tests.module.css'
 
 const PLATFORMS = [{ value: 'ANDROID', label: 'Android (APK)' }, { value: 'IOS', label: 'iOS (TestFlight)' }]
+const ABIS = [{ value: 'UNIVERSAL', label: 'Universel (tous les téléphones)' }, { value: 'ARM64', label: '64 bits — arm64-v8a (téléphones récents)' }, { value: 'ARMV7', label: '32 bits — armeabi-v7a (anciens téléphones)' }]
+const ABI_SHORT = { UNIVERSAL: 'Universel', ARM64: '64 bits', ARMV7: '32 bits' }
 const size = (b) => (b ? `${(b / 1048576).toFixed(1)} Mo` : '—')
-const EMPTY = { platform: 'ANDROID', version: '', build: '', downloadUrl: '', fileSize: null, notes: '', isPublished: true }
+const EMPTY = { platform: 'ANDROID', abi: 'UNIVERSAL', version: '', build: '', downloadUrl: '', fileSize: null, notes: '', isPublished: true }
 
 function ReleaseDrawer({ isOpen, onClose, release, mutations }) {
   const [form, setForm] = useState(EMPTY)
@@ -25,7 +27,7 @@ function ReleaseDrawer({ isOpen, onClose, release, mutations }) {
     const f = e.target.files?.[0]; e.target.value = ''
     if (!f) return
     setProg(0); setErr('')
-    try { const r = await uploadAdminApk(f, setProg, form.version); setForm((x) => ({ ...x, downloadUrl: r.url, fileSize: r.size })) }
+    try { const r = await uploadAdminApk(f, setProg, form.abi === 'UNIVERSAL' ? form.version : `${form.version}-${form.abi.toLowerCase()}`); setForm((x) => ({ ...x, downloadUrl: r.url, fileSize: r.size })) }
     catch (x) { setErr(x.message) } finally { setProg(null) }
   }
   const save = async () => {
@@ -40,6 +42,7 @@ function ReleaseDrawer({ isOpen, onClose, release, mutations }) {
       saveLabel="Enregistrer" onSave={save} saving={mutations.save.isPending} saveDisabled={prog !== null} width="lg">
       <div className={styles.formSection}>
         <Select label="Plateforme" value={form.platform} onChange={(v) => set('platform', v)} options={PLATFORMS} fullWidth />
+        {form.platform === 'ANDROID' && <Select label="Architecture du téléphone" value={form.abi} onChange={(v) => set('abi', v)} options={ABIS} fullWidth />}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <Input label="Version" required value={form.version} placeholder="1.0.0" onChange={(e) => set('version', e.target.value)} />
           <Input label="Build" value={form.build} placeholder="42" onChange={(e) => set('build', e.target.value)} />
@@ -88,8 +91,8 @@ export const ReleasesPage = () => {
     { id: 'version', header: 'Version', accessor: 'version', cell: ({ value, row }) => (
       <div className={styles.titleCell}><span className={styles.titlePrimary}>v{value}{row.build ? ` (${row.build})` : ''}</span>
         <span className={styles.titleMeta}>{row.notes ? row.notes.slice(0, 70) : 'Sans notes'}</span></div>) },
-    { id: 'platform', header: 'Plateforme', accessor: 'platform', width: '120px', cell: ({ value }) => (
-      <span className={styles.codeCell}><Smartphone size={11} style={{ verticalAlign: -1 }} /> {value === 'ANDROID' ? 'Android' : 'iOS'}</span>) },
+    { id: 'platform', header: 'Plateforme', accessor: 'platform', width: '190px', cell: ({ value, row }) => (
+      <span className={styles.codeCell}><Smartphone size={11} style={{ verticalAlign: -1 }} /> {value === 'ANDROID' ? `Android · ${ABI_SHORT[row.abi] || 'Universel'}` : 'iOS'}</span>) },
     { id: 'size', header: 'Taille', accessor: 'fileSize', width: '90px', cell: ({ value }) => size(value) },
     { id: 'pub', header: 'Statut', accessor: 'isPublished', width: '100px', cell: ({ value }) => (value ? 'Publiée' : 'Masquée') },
     { id: 'date', header: 'Ajoutée', accessor: 'createdAt', width: '150px', cell: ({ value }) => formatDateTime(value) },

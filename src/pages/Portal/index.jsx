@@ -595,9 +595,17 @@ function AppDownload({ releases }) {
   const [plat] = useState(() => detectDevice().platform)
   const [copied, setCopied] = useState(false)
   const [started, setStarted] = useState(false)
-  const list = releases || []
-  const rel = plat ? list.find((r) => r.platform === plat) : list[0]
-  if (!rel) return null
+  const [arch, setArch] = useState(null) // 'ARM64' | 'ARMV7' | null
+  useEffect(() => {
+    navigator.userAgentData?.getHighEntropyValues?.(['architecture', 'bitness']).then((h) => {
+      if (h?.architecture === 'arm') setArch(h.bitness === '32' ? 'ARMV7' : 'ARM64')
+    }).catch(() => {})
+  }, [])
+  const cands = (releases || []).filter((r) => (plat ? r.platform === plat : true))
+  if (!cands.length) return null
+  const pick = (a) => cands.find((r) => r.abi === a)
+  const rel = (arch && pick(arch)) || pick('UNIVERSAL') || cands[0]
+  const others = cands.filter((r) => r !== rel && r.platform === 'ANDROID')
   const ios = rel.platform === 'IOS'
   const blocked = !ios && inAppBrowser()
   const abs = new URL(rel.downloadUrl, window.location.href)
@@ -605,7 +613,8 @@ function AppDownload({ releases }) {
   const copy = async () => {
     try { await navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 2500) } catch { /* ignoré */ }
   }
-  const meta = `Version ${rel.version}${rel.build ? ` (${rel.build})` : ''}${rel.fileSize ? ` · ${(rel.fileSize / 1048576).toFixed(0)} Mo` : ''}${ios ? '' : ' · Android'}`
+  const abiTxt = { ARM64: ' · 64 bits', ARMV7: ' · 32 bits' }[rel.abi] || ''
+  const meta = `Version ${rel.version}${rel.build ? ` (${rel.build})` : ''}${rel.fileSize ? ` · ${(rel.fileSize / 1048576).toFixed(0)} Mo` : ''}${ios ? '' : ` · Android${abiTxt}`}`
   return (
     <div className={s.dlWrap}>
       <a className={s.dl} href={blocked ? chrome : rel.downloadUrl} onClick={() => !blocked && !ios && setStarted(true)} {...(blocked ? {} : { download: ios ? undefined : '' })}>
@@ -628,6 +637,12 @@ function AppDownload({ releases }) {
           <li>Quand le téléchargement est terminé, touchez <b>Ouvrir</b> dans la notification ou dans <b>Téléchargements</b>.</li>
           <li>Si Android le demande, autorisez l’installation depuis cette source, puis touchez <b>Installer</b>.</li>
         </ol>
+      )}
+      {!ios && others.length > 0 && (
+        <p className={s.dlHelp}>L’installation échoue (« application non compatible ») ? Essayez la version{' '}
+          {others.map((o, i) => (
+            <span key={o.downloadUrl}>{i > 0 && ' ou '}<a className={s.dlLink} href={o.downloadUrl} download="">{{ ARM64: '64 bits', ARMV7: '32 bits', UNIVERSAL: 'universelle' }[o.abi]}</a></span>
+          ))}.</p>
       )}
     </div>
   )
