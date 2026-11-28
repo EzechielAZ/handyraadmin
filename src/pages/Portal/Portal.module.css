@@ -187,3 +187,4 @@
 .dlWrap{margin-bottom:12px}.dlWrap .dl{margin-bottom:6px}
 .dlHelp{margin:0 6px;font-size:12px;line-height:1.5;color:var(--muted)}
 .dlLink{all:unset;color:var(--navy);font-weight:600;text-decoration:underline;cursor:pointer}
+.dlSteps{margin:6px 0 0;padding:12px 14px 12px 32px;background:var(--navy-s);border-radius:14px;font-size:13px;line-height:1.5;color:var(--text);display:flex;flex-direction:column;gap:6px}

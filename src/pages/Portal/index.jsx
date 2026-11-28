@@ -594,6 +594,7 @@ const inAppBrowser = () => /; wv\)|FBAN|FBAV|Instagram|Line\/|Snapchat|MicroMess
 function AppDownload({ releases }) {
   const [plat] = useState(() => detectDevice().platform)
   const [copied, setCopied] = useState(false)
+  const [started, setStarted] = useState(false)
   const list = releases || []
   const rel = plat ? list.find((r) => r.platform === plat) : list[0]
   if (!rel) return null
@@ -607,7 +608,7 @@ function AppDownload({ releases }) {
   const meta = `Version ${rel.version}${rel.build ? ` (${rel.build})` : ''}${rel.fileSize ? ` · ${(rel.fileSize / 1048576).toFixed(0)} Mo` : ''}${ios ? '' : ' · Android'}`
   return (
     <div className={s.dlWrap}>
-      <a className={s.dl} href={blocked ? chrome : rel.downloadUrl} {...(blocked ? {} : { download: ios ? undefined : '' })}>
+      <a className={s.dl} href={blocked ? chrome : rel.downloadUrl} onClick={() => !blocked && !ios && setStarted(true)} {...(blocked ? {} : { download: ios ? undefined : '' })}>
         <span className={s.dlIco}><Download size={20} /></span>
         <span className={s.dlTxt}>
           <b>{ios ? 'Installer via TestFlight' : blocked ? 'Ouvrir dans Chrome pour télécharger' : 'Télécharger l’application'}</b>
@@ -620,7 +621,14 @@ function AppDownload({ releases }) {
           <button type="button" className={s.dlLink} onClick={copy}>{copied ? 'lien copié ✓' : 'copiez ce lien'}</button>
           {' '}et collez-le dans Chrome.</p>
       )}
-      {!ios && !blocked && <p className={s.dlHelp}>Si Chrome affiche un avertissement, touchez « Télécharger quand même », puis autorisez l’installation depuis cette source.</p>}
+      {!ios && !blocked && !started && <p className={s.dlHelp}>Chrome peut afficher « fichier potentiellement dangereux » : c’est normal pour une application de test.</p>}
+      {started && (
+        <ol className={s.dlSteps}>
+          <li><b>Chrome vous avertit ?</b> Touchez <b>Télécharger quand même</b> (ou <b>Conserver</b>).</li>
+          <li>Quand le téléchargement est terminé, touchez <b>Ouvrir</b> dans la notification ou dans <b>Téléchargements</b>.</li>
+          <li>Si Android le demande, autorisez l’installation depuis cette source, puis touchez <b>Installer</b>.</li>
+        </ol>
+      )}
     </div>
   )
 }
