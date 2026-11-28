@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/dl/:path*",
+      "destination": "https://pub-ab55a0ec7dd04f088db5a4ebfbb0c957.r2.dev/releases/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

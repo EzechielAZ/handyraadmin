@@ -32,11 +32,11 @@ export const uploadAdminImage = async (file, folder) => {
 }
 
 /** Envoie un APK vers R2 (dossier releases) avec progression. Retourne { url, size }. */
-export const uploadAdminApk = async (file, onProgress) => {
+export const uploadAdminApk = async (file, onProgress, version = '') => {
   if (!/\.apk$/i.test(file.name)) throw new Error('Choisissez un fichier .apk')
   const type = 'application/vnd.android.package-archive'
   const adminId = await getAdminId()
-  const { data, error } = await supabase.functions.invoke('admin-upload-url', { body: { folder: 'releases', fileType: type, size: file.size, adminId } })
+  const { data, error } = await supabase.functions.invoke('admin-upload-url', { body: { folder: 'releases', fileType: type, size: file.size, adminId, name: version } })
   let msg = data?.error
   if (!msg && error) { try { msg = (await error.context.json())?.error } catch { msg = error.message } }
   if (msg) throw new Error(msg)

@@ -25,7 +25,7 @@ function ReleaseDrawer({ isOpen, onClose, release, mutations }) {
     const f = e.target.files?.[0]; e.target.value = ''
     if (!f) return
     setProg(0); setErr('')
-    try { const r = await uploadAdminApk(f, setProg); setForm((x) => ({ ...x, downloadUrl: r.url, fileSize: r.size })) }
+    try { const r = await uploadAdminApk(f, setProg, form.version); setForm((x) => ({ ...x, downloadUrl: r.url, fileSize: r.size })) }
     catch (x) { setErr(x.message) } finally { setProg(null) }
   }
   const save = async () => {
@@ -48,7 +48,7 @@ function ReleaseDrawer({ isOpen, onClose, release, mutations }) {
           <label className={styles.label}>{apk ? 'Fichier APK' : 'Lien TestFlight'}</label>
           {apk && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <Button variant="outline" icon={prog !== null ? Loader2 : FileUp} onClick={() => fileRef.current?.click()} disabled={prog !== null}>
+              <Button variant="outline" icon={prog !== null ? Loader2 : FileUp} onClick={() => (form.version.trim() ? fileRef.current?.click() : setErr('Renseignez d’abord la version : elle sert à nommer le fichier'))} disabled={prog !== null}>
                 {prog !== null ? `Envoi… ${prog} %` : form.fileSize ? 'Remplacer le fichier' : 'Choisir le fichier .apk'}
               </Button>
               {form.fileSize && prog === null && <span style={{ fontSize: 13, color: 'var(--text-2)' }}>{size(form.fileSize)}</span>}

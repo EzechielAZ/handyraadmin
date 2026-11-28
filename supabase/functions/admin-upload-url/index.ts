@@ -29,7 +29,7 @@ serve(async (req) => {
   const auth = req.headers.get('Authorization')
   if (!auth) return json({ error: 'Non authentifié' }, 401)
   try {
-    const { folder, fileType, size, adminId } = await req.json()
+    const { folder, fileType, size, adminId, name } = await req.json()
     const ext = EXT[fileType as string]
     if (!ext) return json({ error: 'Format non autorisé (JPEG, PNG, WebP ou APK)' }, 400)
     if (!FOLDERS.includes(folder)) return json({ error: 'Dossier invalide' }, 400)
@@ -41,11 +41,16 @@ serve(async (req) => {
     const { error } = await db.schema('admin').rpc('docs_assert_admin', { p_admin_id: adminId, p_domain: null, p_action: 'read' })
     if (error) return json({ error: 'Accès refusé' }, 403)
 
-    const key = `admin/${folder}/${crypto.randomUUID()}.${ext}`
+    // APK : releases/<id>/handyra-<version>.apk (nom de fichier propre côté navigateur) ; images : admin/<dossier>/<id>.<ext>
+    const ver = String(name ?? '').toLowerCase().replace(/[^a-z0-9.-]/g, '').slice(0, 30)
+    const key = isApk ? `releases/${crypto.randomUUID().slice(0, 8)}/handyra${ver ? '-' + ver : ''}.apk` : `admin/${folder}/${crypto.randomUUID()}.${ext}`
     const uploadUrl = await getSignedUrl(
       s3, new PutObjectCommand({ Bucket: env('CLOUDFLARE_BUCKET'), Key: key, ContentType: fileType }), { expiresIn: 1800 },
     )
-    return json({ uploadUrl, key, publicUrl: `${env('CLOUDFLARE_PUBLIC_URL')}/${key}` })
+    // DOWNLOAD_BASE_URL (ex. https://staging.handyra.app/dl) : adresse propre servie par Vercel pour les APK
+    const dl = env('DOWNLOAD_BASE_URL').replace(/\/$/, '')
+    const publicUrl = isApk && dl ? `${dl}/${key.replace(/^releases\//, '')}` : `${env('CLOUDFLARE_PUBLIC_URL')}/${key}`
+    return json({ uploadUrl, key, publicUrl })
   } catch (e) {
     console.error(e)
     return json({ error: 'Erreur serveur' }, 500)
