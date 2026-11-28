@@ -544,6 +544,8 @@ const STEPS = [
   { ico: <Bell size={18} />, t: 'Suivez les réponses', d: 'Notre équipe vous répond ici. Vous recevez un e-mail à chaque réponse.' },
 ]
 
+const BRAND_LOGO = 'https://pub-ab55a0ec7dd04f088db5a4ebfbb0c957.r2.dev/brand/logo_light.png'
+
 function Welcome({ token, name, logo, onDone }) {
   const [logoOk, setLogoOk] = useState(true)
   const m = useMutation({
@@ -554,7 +556,7 @@ function Welcome({ token, name, logo, onDone }) {
     <div className={s.root} style={{ paddingBottom: 0 }}>
       <div className={s.welcome}>
         <div className={s.wHero}>
-          <div className={s.wMark}>{logo && logoOk ? <img src={logo} alt="Handyra" onError={() => setLogoOk(false)} /> : 'H'}</div>
+          <div className={s.wMark}>{logoOk ? <img src={logo && !/handyra\.com\//.test(logo) ? logo : BRAND_LOGO} alt="Handyra" onError={() => setLogoOk(false)} /> : 'H'}</div>
           <div className={s.wKicker}>Programme de tests · Version 1.0.0</div>
           <h1 className={s.wTitle}>{name ? `Bienvenue ${name.split(' ')[0]}` : 'Bienvenue'}, et merci !</h1>
           <p className={s.wLead}>Vous nous aidez à vérifier Handyra avant son lancement. Voici comment ça se passe.</p>
