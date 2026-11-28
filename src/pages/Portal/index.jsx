@@ -614,6 +614,10 @@ function AppDownload({ releases }) {
     try { await navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 2500) } catch { /* ignoré */ }
   }
   const abiTxt = { ARM64: ' · 64 bits', ARMV7: ' · 32 bits' }[rel.abi] || ''
+  const fit = ios ? null
+    : rel.abi === 'UNIVERSAL' ? { ok: true, t: 'Compatible avec tous les téléphones Android' }
+    : arch && rel.abi === arch ? { ok: true, t: `Adaptée à votre téléphone (${rel.abi === 'ARM64' ? '64' : '32'} bits)` }
+    : { ok: false, t: `Version ${rel.abi === 'ARM64' ? '64' : '32'} bits : si l’installation échoue, essayez l’autre version ci-dessous` }
   const meta = `Version ${rel.version}${rel.build ? ` (${rel.build})` : ''}${rel.fileSize ? ` · ${(rel.fileSize / 1048576).toFixed(0)} Mo` : ''}${ios ? '' : ` · Android${abiTxt}`}`
   return (
     <div className={s.dlWrap}>
@@ -625,6 +629,7 @@ function AppDownload({ releases }) {
         </span>
         <ChevronRight size={18} />
       </a>
+      {fit && <p className={`${s.dlFit} ${fit.ok ? s.dlFitOk : ''}`}>{fit.ok ? <Check size={14} /> : <AlertTriangle size={14} />}{fit.t}</p>}
       {blocked && (
         <p className={s.dlHelp}>Ce navigateur intégré bloque les téléchargements. Si rien ne se passe,{' '}
           <button type="button" className={s.dlLink} onClick={copy}>{copied ? 'lien copié ✓' : 'copiez ce lien'}</button>
