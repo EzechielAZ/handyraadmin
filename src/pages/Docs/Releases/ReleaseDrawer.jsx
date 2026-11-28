@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Input, Select } from '../../../components/ui'
+import { Input, Select, DatePicker } from '../../../components/ui'
 import { DocsDrawer } from '../../../components/docs'
 import {
   RELEASE_TYPE, toSelectOptions,
@@ -149,11 +149,10 @@ export const ReleaseDrawer = ({ isOpen, onClose, release }) => {
         />
 
         <div className={styles.row}>
-          <Input
+          <DatePicker
             label="Date cible"
-            type="date"
             value={form.targetDate}
-            onChange={(e) => setField('targetDate', e.target.value)}
+            onChange={(v) => setField('targetDate', v)}
             disabled={saving}
           />
           {!isEdit && (

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { Input, Select } from '../../../components/ui'
+import { Input, Select, DatePicker } from '../../../components/ui'
 import { DocsDrawer } from '../../../components/docs'
 import { useReleases } from '../../../hooks/docs'
 import { PLATFORM, DEFAULT_EXIT_CRITERIA } from '../../../hooks/tests'
@@ -159,18 +159,10 @@ export const CampaignDrawer = ({ isOpen, onClose, campaign, mutations, onSaved }
             </div>
           </div>
           <div className={styles.row}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="camp-start">Début <span className={styles.optional}>optionnel</span></label>
-              <input id="camp-start" type="datetime-local" className={styles.dateInput}
-                value={form.startsAt} onChange={(e) => setField('startsAt', e.target.value)} />
-              <span className={styles.hint}>Renseigné automatiquement au lancement s'il est vide.</span>
-            </div>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="camp-end">Fin prévue <span className={styles.optional}>optionnel</span></label>
-              <input id="camp-end" type="datetime-local" className={styles.dateInput}
-                value={form.endsAt} onChange={(e) => setField('endsAt', e.target.value)} />
-              {errors.endsAt && <span className={styles.fieldError}>{errors.endsAt}</span>}
-            </div>
+            <DatePicker withTime label="Début (optionnel)" value={form.startsAt}
+              onChange={(v) => setField('startsAt', v)} hint="Renseigné automatiquement au lancement s'il est vide." />
+            <DatePicker withTime label="Fin prévue (optionnel)" value={form.endsAt}
+              onChange={(v) => setField('endsAt', v)} error={errors.endsAt} min={form.startsAt || undefined} />
           </div>
           <div className={styles.field}>
             <label className={styles.label} htmlFor="camp-desc">Description interne <span className={styles.optional}>Markdown</span></label>

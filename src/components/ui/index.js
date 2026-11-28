@@ -11,3 +11,5 @@ export { default as StatCard }   from './StatCard/StatCard'
 export { default as Table }      from './Table/Table'
 export { default as Tabs }       from './Tabs/Tabs'
 export { default as ActionsMenu } from './ActionsMenu/ActionsMenu'
+export { default as DatePicker } from './DatePicker/DatePicker'
+
