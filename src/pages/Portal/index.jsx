@@ -588,21 +588,40 @@ function Welcome({ token, name, logo, onDone }) {
   )
 }
 
+/** Navigateurs intégrés (WhatsApp, Facebook, Instagram, e-mail…) : ils bloquent le téléchargement d'un APK. */
+const inAppBrowser = () => /; wv\)|FBAN|FBAV|Instagram|Line\/|Snapchat|MicroMessenger|TikTok|Messenger|GSA\//i.test(navigator.userAgent || '')
+
 function AppDownload({ releases }) {
   const [plat] = useState(() => detectDevice().platform)
+  const [copied, setCopied] = useState(false)
   const list = releases || []
   const rel = plat ? list.find((r) => r.platform === plat) : list[0]
   if (!rel) return null
   const ios = rel.platform === 'IOS'
+  const blocked = !ios && inAppBrowser()
+  const abs = new URL(rel.downloadUrl, window.location.href)
+  const chrome = `intent://${abs.host}${abs.pathname}${abs.search}#Intent;scheme=${abs.protocol.replace(':', '')};package=com.android.chrome;end`
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(window.location.href); setCopied(true); setTimeout(() => setCopied(false), 2500) } catch { /* ignoré */ }
+  }
+  const meta = `Version ${rel.version}${rel.build ? ` (${rel.build})` : ''}${rel.fileSize ? ` · ${(rel.fileSize / 1048576).toFixed(0)} Mo` : ''}${ios ? '' : ' · Android'}`
   return (
-    <a className={s.dl} href={rel.downloadUrl} target="_blank" rel="noopener noreferrer" download={ios ? undefined : ''}>
-      <span className={s.dlIco}><Download size={20} /></span>
-      <span className={s.dlTxt}>
-        <b>{ios ? 'Installer via TestFlight' : 'Télécharger l’application'}</b>
-        <small>Version {rel.version}{rel.build ? ` (${rel.build})` : ''}{rel.fileSize ? ` · ${(rel.fileSize / 1048576).toFixed(0)} Mo` : ''}{ios ? '' : ' · Android'}</small>
-      </span>
-      <ChevronRight size={18} />
-    </a>
+    <div className={s.dlWrap}>
+      <a className={s.dl} href={blocked ? chrome : rel.downloadUrl} {...(blocked ? {} : { download: ios ? undefined : '' })}>
+        <span className={s.dlIco}><Download size={20} /></span>
+        <span className={s.dlTxt}>
+          <b>{ios ? 'Installer via TestFlight' : blocked ? 'Ouvrir dans Chrome pour télécharger' : 'Télécharger l’application'}</b>
+          <small>{meta}</small>
+        </span>
+        <ChevronRight size={18} />
+      </a>
+      {blocked && (
+        <p className={s.dlHelp}>Ce navigateur intégré bloque les téléchargements. Si rien ne se passe,{' '}
+          <button type="button" className={s.dlLink} onClick={copy}>{copied ? 'lien copié ✓' : 'copiez ce lien'}</button>
+          {' '}et collez-le dans Chrome.</p>
+      )}
+      {!ios && !blocked && <p className={s.dlHelp}>Si Chrome affiche un avertissement, touchez « Télécharger quand même », puis autorisez l’installation depuis cette source.</p>}
+    </div>
   )
 }
 

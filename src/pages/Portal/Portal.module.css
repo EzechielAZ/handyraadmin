@@ -184,3 +184,6 @@
 .dl:active{transform:scale(.98)}.dl>svg{color:var(--muted);flex:none}
 .dlIco{flex:none;width:42px;height:42px;border-radius:13px;background:var(--navy);color:#fff;display:grid;place-items:center}
 .dlTxt{flex:1;min-width:0;display:flex;flex-direction:column}.dlTxt b{font-weight:600}.dlTxt small{color:var(--muted);font-size:13px}
+.dlWrap{margin-bottom:12px}.dlWrap .dl{margin-bottom:6px}
+.dlHelp{margin:0 6px;font-size:12px;line-height:1.5;color:var(--muted)}
+.dlLink{all:unset;color:var(--navy);font-weight:600;text-decoration:underline;cursor:pointer}
