@@ -120,5 +120,10 @@ export const useTestCampaignMutations = () => {
     onSuccess: (data) => { invalidate(); toast.success(`Campagne dupliquée : ${data.campaign.code}`) },
   })
 
-  return { create, update, setScenarios, generateRuns, transition, duplicate }
+  const remove = useDocsMutation({
+    mutationFn: (id) => adminRpc('docs_test_campaign_delete', { p_campaign_id: id }),
+    onSuccess: (data) => { invalidate(); qc.invalidateQueries({ queryKey: docsKeys.dashboard() }); toast.success(`Campagne ${data.code} supprimée`) },
+  })
+
+  return { create, update, setScenarios, generateRuns, transition, duplicate, remove }
 }

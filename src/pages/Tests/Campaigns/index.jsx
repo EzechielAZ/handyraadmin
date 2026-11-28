@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
-import { Plus, RefreshCw, ExternalLink, Copy, FlaskConical, Play, Users, Inbox } from 'lucide-react'
+import { Plus, RefreshCw, ExternalLink, Trash2, Copy, FlaskConical, Play, Users, Inbox } from 'lucide-react'
 import { Button, Table, ActionsMenu, StatCard } from '../../../components/ui'
 import { DocsHeader, DocsFilters, StatusBadge, DocsErrorState, DocsEmptyState } from '../../../components/docs'
 import { ProgressBar } from '../../../components/tests'
@@ -87,6 +87,7 @@ export const TestCampaignsPage = () => {
       cell: ({ row }) => <ActionsMenu items={[
         { label: 'Ouvrir', icon: ExternalLink, onClick: () => navigate(`/tests/campaigns/${row.code}`) },
         ...(canWrite ? [{ label: 'Dupliquer', icon: Copy, onClick: () => mutations.duplicate.mutate(row.id_campaign) }] : []),
+        ...(canWrite ? [{ label: 'Supprimer', icon: Trash2, danger: true, onClick: () => { if (window.confirm(`Supprimer la campagne ${row.code} ? Les liens de ses testeurs cesseront de fonctionner.`)) mutations.remove.mutate(row.id_campaign) } }] : []),
       ]} /> },
   ]
 
