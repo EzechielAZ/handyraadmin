@@ -30,3 +30,23 @@ export const uploadAdminImage = async (file, folder) => {
   if (!put.ok) throw new Error(`Envoi refusé (${put.status})`)
   return data.publicUrl
 }
+
+/** Envoie un APK vers R2 (dossier releases) avec progression. Retourne { url, size }. */
+export const uploadAdminApk = async (file, onProgress) => {
+  if (!/\.apk$/i.test(file.name)) throw new Error('Choisissez un fichier .apk')
+  const type = 'application/vnd.android.package-archive'
+  const adminId = await getAdminId()
+  const { data, error } = await supabase.functions.invoke('admin-upload-url', { body: { folder: 'releases', fileType: type, size: file.size, adminId } })
+  let msg = data?.error
+  if (!msg && error) { try { msg = (await error.context.json())?.error } catch { msg = error.message } }
+  if (msg) throw new Error(msg)
+  await new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest()
+    x.open('PUT', data.uploadUrl); x.setRequestHeader('Content-Type', type)
+    x.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100)) }
+    x.onload = () => (x.status >= 200 && x.status < 300 ? resolve() : reject(new Error(`Envoi refusé (${x.status})`)))
+    x.onerror = () => reject(new Error('Envoi bloqué (règle CORS du bucket ?)'))
+    x.send(file)
+  })
+  return { url: data.publicUrl, size: file.size }
+}

@@ -56,6 +56,7 @@ const ActivityPage       = lazy(() => import('./pages/Docs/Activity'))
 const TestCampaignsPage  = lazy(() => import('./pages/Tests/Campaigns'))
 const TestCampaignDetail = lazy(() => import('./pages/Tests/Campaigns/CampaignDetail'))
 const TestScenariosPage  = lazy(() => import('./pages/Tests/Scenarios'))
+const TestReleasesPage   = lazy(() => import('./pages/Tests/Releases'))
 const TestScenarioDetail = lazy(() => import('./pages/Tests/Scenarios/ScenarioDetail'))
 const TestFindingsPage   = lazy(() => import('./pages/Tests/Findings'))
 const Portal = lazy(() => import('./pages/Portal'))
@@ -254,6 +255,11 @@ function App() {
                 <Route path="/tests/scenarios/:ref" element={
                   <RequirePermission anyOf={['view_tests', 'manage_tests']}>
                     <TestScenarioDetail />
+                  </RequirePermission>
+                } />
+                <Route path="/tests/releases" element={
+                  <RequirePermission anyOf={['view_tests', 'manage_tests']}>
+                    <TestReleasesPage />
                   </RequirePermission>
                 } />
                 <Route path="/tests/findings" element={

@@ -160,6 +160,7 @@ export const mainNavigation = [
       { id: 'tests-campaigns', label: 'Campagnes',  path: '/tests', exact: true },
       { id: 'tests-scenarios', label: 'Scénarios',  path: '/tests/scenarios' },
       { id: 'tests-findings',  label: 'Retours',    path: '/tests/findings' },
+      { id: 'tests-releases',  label: 'Versions',   path: '/tests/releases' },
     ],
   },
 ]
@@ -399,6 +400,10 @@ export const breadcrumbs = {
     { label: 'Tests de validation', path: '/tests' },
     { label: 'Campagnes', path: '/tests' },
     { label: 'Détails campagne' },
+  ],
+  '/tests/releases': [
+    { label: 'Tests de validation', path: '/tests' },
+    { label: 'Versions' },
   ],
   '/tests/scenarios': [
     { label: 'Tests de validation', path: '/tests' },

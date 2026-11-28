@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { Routes, Route, useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ClipboardList, MessageSquare, Plus, ChevronRight, ChevronLeft, Check, X, Ban, Play, AlertTriangle, Loader, Bug, Palette, Lightbulb, HelpCircle, Link2Off, ShieldCheck, ListChecks, MousePointerClick, Bell, Send, Flag, Clock, ImagePlus, XCircle } from 'lucide-react'
+import { ClipboardList, MessageSquare, Plus, ChevronRight, ChevronLeft, Check, X, Ban, Play, AlertTriangle, Loader, Bug, Palette, Lightbulb, HelpCircle, Link2Off, Download, ShieldCheck, ListChecks, MousePointerClick, Bell, Send, Flag, Clock, ImagePlus, XCircle } from 'lucide-react'
 import Markdown from '../../components/docs/Markdown/Markdown'
-import { portal, detectDeviceAsync, uploadImage } from './api'
+import { portal, detectDevice, detectDeviceAsync, uploadImage } from './api'
 import s from './Portal.module.css'
 
 const ST = { ASSIGNED: 'À faire', IN_PROGRESS: 'En cours', PASSED: 'Réussi', FAILED: 'Échec', BLOCKED: 'Bloqué', SKIPPED: 'Ignoré',
@@ -160,6 +160,7 @@ function Home({ token }) {
             {next && active && <button className={s.heroBtn} onClick={() => go(next.id)}><Play size={18} />{fin ? 'Continuer' : 'Commencer les tests'}</button>}
           </div>
           {total === 0 && <div className={s.empty}><ClipboardList size={40} /><h2>Aucun test pour le moment</h2><p>Vos tests apparaîtront ici dès leur attribution.</p></div>}
+          <AppDownload releases={d.releases} />
           {todo.length > 0 && <div className={s.section}>À faire · {todo.length}</div>}
           {todo.map((r) => <RunCard key={r.id} r={r} onClick={() => go(r.id)} />)}
           {finished.length > 0 && <div className={s.section}>Terminés · {finished.length}</div>}
@@ -584,6 +585,24 @@ function Welcome({ token, name, logo, onDone }) {
         </div>
       </div>
     </div>
+  )
+}
+
+function AppDownload({ releases }) {
+  const [plat] = useState(() => detectDevice().platform)
+  const list = releases || []
+  const rel = plat ? list.find((r) => r.platform === plat) : list[0]
+  if (!rel) return null
+  const ios = rel.platform === 'IOS'
+  return (
+    <a className={s.dl} href={rel.downloadUrl} target="_blank" rel="noopener noreferrer" download={ios ? undefined : ''}>
+      <span className={s.dlIco}><Download size={20} /></span>
+      <span className={s.dlTxt}>
+        <b>{ios ? 'Installer via TestFlight' : 'Télécharger l’application'}</b>
+        <small>Version {rel.version}{rel.build ? ` (${rel.build})` : ''}{rel.fileSize ? ` · ${(rel.fileSize / 1048576).toFixed(0)} Mo` : ''}{ios ? '' : ' · Android'}</small>
+      </span>
+      <ChevronRight size={18} />
+    </a>
   )
 }
 

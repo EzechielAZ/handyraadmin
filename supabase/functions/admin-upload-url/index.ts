@@ -12,9 +12,10 @@ const s3 = new S3Client({
   endpoint: `https://${env('CLOUDFLARE_ACCOUNT_ID')}.r2.cloudflarestorage.com`,
   credentials: { accessKeyId: env('CLOUDFLARE_ACCESS_KEY_ID'), secretAccessKey: env('CLOUDFLARE_SECRET_ACCESS_KEY') },
 })
-const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
-const FOLDERS = ['categories', 'settings', 'hardware']
-const MAX_BYTES = 5 * 1024 * 1024
+const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/vnd.android.package-archive': 'apk' }
+const FOLDERS = ['categories', 'settings', 'hardware', 'releases']
+const MAX_IMAGE = 5 * 1024 * 1024
+const MAX_APK = 300 * 1024 * 1024
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -30,9 +31,11 @@ serve(async (req) => {
   try {
     const { folder, fileType, size, adminId } = await req.json()
     const ext = EXT[fileType as string]
-    if (!ext) return json({ error: 'Format non autorisé (JPEG, PNG ou WebP)' }, 400)
+    if (!ext) return json({ error: 'Format non autorisé (JPEG, PNG, WebP ou APK)' }, 400)
     if (!FOLDERS.includes(folder)) return json({ error: 'Dossier invalide' }, 400)
-    if (!Number.isFinite(size) || size <= 0 || size > MAX_BYTES) return json({ error: 'Image trop lourde (5 Mo maximum)' }, 400)
+    const isApk = ext === 'apk'
+    if (isApk !== (folder === 'releases')) return json({ error: 'Type de fichier incompatible avec ce dossier' }, 400)
+    if (!Number.isFinite(size) || size <= 0 || size > (isApk ? MAX_APK : MAX_IMAGE)) return json({ error: isApk ? 'Fichier trop lourd (300 Mo maximum)' : 'Image trop lourde (5 Mo maximum)' }, 400)
 
     const db = createClient(env('SUPABASE_URL'), env('SUPABASE_ANON_KEY'), { global: { headers: { Authorization: auth } }, auth: { persistSession: false } })
     const { error } = await db.schema('admin').rpc('docs_assert_admin', { p_admin_id: adminId, p_domain: null, p_action: 'read' })
@@ -40,7 +43,7 @@ serve(async (req) => {
 
     const key = `admin/${folder}/${crypto.randomUUID()}.${ext}`
     const uploadUrl = await getSignedUrl(
-      s3, new PutObjectCommand({ Bucket: env('CLOUDFLARE_BUCKET'), Key: key, ContentType: fileType }), { expiresIn: 300 },
+      s3, new PutObjectCommand({ Bucket: env('CLOUDFLARE_BUCKET'), Key: key, ContentType: fileType }), { expiresIn: 1800 },
     )
     return json({ uploadUrl, key, publicUrl: `${env('CLOUDFLARE_PUBLIC_URL')}/${key}` })
   } catch (e) {
