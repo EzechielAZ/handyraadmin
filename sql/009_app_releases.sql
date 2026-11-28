@@ -1,7 +1,7 @@
 -- ═══════════════════════════════════════════════════════════════════════
 --  009 — Versions de l'application (APK / TestFlight) proposées aux testeurs
 --  Pré-requis : 001, 007, 008.
---  Rollback : DROP FUNCTION admin.docs_release_list(uuid), admin.docs_release_save(uuid,jsonb), admin.docs_release_delete(uuid,uuid);
+--  Rollback : DROP FUNCTION admin.docs_apprelease_list(uuid), admin.docs_apprelease_save(uuid,jsonb), admin.docs_apprelease_delete(uuid,uuid);
 --             DROP TABLE docs.app_releases; (puis ré-appliquer 008 pour portal_open)
 -- ═══════════════════════════════════════════════════════════════════════
 BEGIN;
@@ -29,7 +29,7 @@ RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
     'isPublished', r.is_published, 'createdAt', r.created_at)
 $$;
 
-CREATE OR REPLACE FUNCTION admin.docs_release_list(p_admin_id uuid)
+CREATE OR REPLACE FUNCTION admin.docs_apprelease_list(p_admin_id uuid)
 RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO 'public','admin','docs','pg_temp'
 AS $fn$
 BEGIN
@@ -37,7 +37,7 @@ BEGIN
   RETURN COALESCE((SELECT jsonb_agg(admin._release_json(r) ORDER BY r.created_at DESC) FROM docs.app_releases r), '[]'::jsonb);
 END $fn$;
 
-CREATE OR REPLACE FUNCTION admin.docs_release_save(p_admin_id uuid, p_payload jsonb)
+CREATE OR REPLACE FUNCTION admin.docs_apprelease_save(p_admin_id uuid, p_payload jsonb)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public','admin','docs','pg_temp'
 AS $fn$
 DECLARE v_actor uuid; r docs.app_releases; v_id uuid := nullif(p_payload->>'id','')::uuid;
@@ -65,7 +65,7 @@ EXCEPTION WHEN unique_violation THEN
   RAISE EXCEPTION 'Cette version existe déjà pour cette plateforme' USING ERRCODE = '23505';
 END $fn$;
 
-CREATE OR REPLACE FUNCTION admin.docs_release_delete(p_admin_id uuid, p_id uuid)
+CREATE OR REPLACE FUNCTION admin.docs_apprelease_delete(p_admin_id uuid, p_id uuid)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public','admin','docs','pg_temp'
 AS $fn$
 BEGIN
@@ -74,7 +74,7 @@ BEGIN
   RETURN jsonb_build_object('ok', true);
 END $fn$;
 
-GRANT EXECUTE ON FUNCTION admin.docs_release_list(uuid), admin.docs_release_save(uuid,jsonb), admin.docs_release_delete(uuid,uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION admin.docs_apprelease_list(uuid), admin.docs_apprelease_save(uuid,jsonb), admin.docs_apprelease_delete(uuid,uuid) TO authenticated, service_role;
 
 -- Le portail reçoit les versions publiées qui correspondent à la version de SA campagne (app_build)
 CREATE OR REPLACE FUNCTION public.portal_open(p_token text, p_device jsonb DEFAULT NULL)
