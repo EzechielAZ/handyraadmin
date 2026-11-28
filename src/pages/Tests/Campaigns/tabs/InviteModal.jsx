@@ -12,9 +12,14 @@ const PLATFORM_WORDS = { android: 'ANDROID', ios: 'IOS', iphone: 'IOS' }
 
 /** « email, nom, profil, plateforme » — profil/plateforme reconnus où qu'ils soient dans la ligne. */
 const parseInviteLines = (text, defaults) =>
-  text.split('\n').map((l) => l.trim()).filter(Boolean).map((line) => {
+  text.split('\n').map((l) => l.trim()).filter(Boolean).flatMap((line) => {
     const parts = line.split(/[,;\t]/).map((p) => p.trim()).filter(Boolean)
-    const email = parts.find((p) => p.includes('@')) || parts[0] || ''
+    const mails = parts.filter((p) => p.includes('@'))
+    // Plusieurs e-mails sur la même ligne : une invitation par e-mail (pas de nom/profil partagé)
+    if (mails.length > 1) {
+      return mails.map((m) => ({ email: m.toLowerCase(), fullName: '', profile: defaults.profile, platform: defaults.platform || undefined, valid: EMAIL_RE.test(m) }))
+    }
+    const email = mails[0] || parts[0] || ''
     let profile = defaults.profile; let platform = defaults.platform; let fullName = ''
     parts.forEach((p) => {
       const k = p.toLowerCase()
@@ -23,7 +28,7 @@ const parseInviteLines = (text, defaults) =>
       else if (PLATFORM_WORDS[k]) platform = PLATFORM_WORDS[k]
       else if (!fullName) fullName = p
     })
-    return { email: email.toLowerCase(), fullName, profile, platform: platform || undefined, valid: EMAIL_RE.test(email) }
+    return [{ email: email.toLowerCase(), fullName, profile, platform: platform || undefined, valid: EMAIL_RE.test(email) }]
   })
 
 export const InviteModal = ({ isOpen, onClose, campaign, invite }) => {
