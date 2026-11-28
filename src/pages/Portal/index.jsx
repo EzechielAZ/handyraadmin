@@ -544,7 +544,8 @@ const STEPS = [
   { ico: <Bell size={18} />, t: 'Suivez les réponses', d: 'Notre équipe vous répond ici. Vous recevez un e-mail à chaque réponse.' },
 ]
 
-function Welcome({ token, name, onDone }) {
+function Welcome({ token, name, logo, onDone }) {
+  const [logoOk, setLogoOk] = useState(true)
   const m = useMutation({
     mutationFn: () => portal.consent(token),
     onSettled: () => { try { localStorage.setItem(consentKey(token), '1') } catch { /* privé */ } onDone() },
@@ -553,7 +554,7 @@ function Welcome({ token, name, onDone }) {
     <div className={s.root} style={{ paddingBottom: 0 }}>
       <div className={s.welcome}>
         <div className={s.wHero}>
-          <div className={s.wMark}>H</div>
+          <div className={s.wMark}>{logo && logoOk ? <img src={logo} alt="Handyra" onError={() => setLogoOk(false)} /> : 'H'}</div>
           <div className={s.wKicker}>Programme de tests · Version 1.0.0</div>
           <h1 className={s.wTitle}>{name ? `Bienvenue ${name.split(' ')[0]}` : 'Bienvenue'}, et merci !</h1>
           <p className={s.wLead}>Vous nous aidez à vérifier Handyra avant son lancement. Voici comment ça se passe.</p>
@@ -596,7 +597,7 @@ export default function Portal() {
   const q = useHome(token)
   const [local, setLocal] = useState(() => readConsent(token))
   if (q.isSuccess && !q.data?.consentAt && !local) {
-    return <Welcome token={token} name={q.data?.tester?.fullName} onDone={() => { setLocal(true); qc.invalidateQueries({ queryKey: ['portal', token] }) }} />
+    return <Welcome token={token} name={q.data?.tester?.fullName} logo={q.data?.logoUrl} onDone={() => { setLocal(true); qc.invalidateQueries({ queryKey: ['portal', token] }) }} />
   }
   return (
     <Routes>
