@@ -221,7 +221,7 @@ function Home({ token }) {
           </div>
           {total === 0 && <div className={s.empty}><ClipboardList size={40} /><h2>Aucun test pour le moment</h2><p>Vos tests apparaîtront ici dès leur attribution.</p></div>}
           {(() => { const due = feedbackDue(d, fin, total); return due && <FeedbackPrompt key={`${due}${fin}`} token={token} kind={due} fin={fin} onSent={() => { qc.invalidateQueries({ queryKey: ['portal', token] }); showToast('Merci pour votre avis !') }} /> })()}
-          <AppDownload releases={d.releases} />
+          {!d.runs.some((r) => r.status === 'PASSED') && <AppDownload releases={d.releases} />}
           <Toast t={toast} onClose={closeToast} />
           {todo.length > 0 && <div className={s.section}>À faire · {todo.length}</div>}
           {todo.map((r) => <RunCard key={r.id} r={r} onClick={() => go(r.id)} />)}
