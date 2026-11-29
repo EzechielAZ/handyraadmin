@@ -198,6 +198,11 @@ function FeedbackPrompt({ token, kind, fin, onSent }) {
 
 function Home({ token }) {
   const nav = useNavigate(); const q = useHome(token); const qc = useQueryClient(); const [toast, showToast, closeToast] = useToast()
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('relances') !== 'off') return
+    portal.remindersOff(token).then(() => showToast('C\'est noté : vous ne recevrez plus de rappels.', { ok: true })).catch(showToast)
+    window.history.replaceState(null, '', window.location.pathname)
+  }, [token]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Gate token={token} q={q} skeleton={<SkList hero />}>{(d) => {
       const total = d.runs.length; const fin = d.runs.filter((r) => done(r.status)).length
