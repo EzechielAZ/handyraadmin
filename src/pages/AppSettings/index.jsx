@@ -3,6 +3,7 @@ import {
   Dialog, DialogBackdrop, DialogPanel, DialogTitle,
 } from '@headlessui/react'
 import { supabase } from '../../lib/supabase'
+import ImageUpload from '../../components/ui/ImageUpload/ImageUpload'
 import { useAuthStore } from '../../store/authStore'
 import { useDebounce } from '../../hooks/useDebounce'
 import {
@@ -61,6 +62,11 @@ const errorMessage = (error) => {
       return error.message || 'Une erreur est survenue'
   }
 }
+
+/** Paramètre de type image : clé évocatrice (avatar, logo, photo…) ou valeur qui est déjà une URL d'image. */
+const IMG_KEY = /avatar|logo|image|icon|photo|picture|(^|[._-])pic([._-]|$)|banner|illustration/i
+const IMG_URL = /^https?:\/\/\S+\.(png|jpe?g|webp|gif|svg)(\?\S*)?$/i
+const isImageSetting = (key = '', value = '') => IMG_KEY.test(key) || IMG_URL.test(String(value).trim())
 
 /* ═══════════════════════════════════════════════════════════════
    DRAWER — édition / création
@@ -186,17 +192,32 @@ const SettingDrawer = ({
               Valeur
               <span className={styles.drawerRequired}>*</span>
             </label>
-            <textarea
-              className={[
-                styles.drawerTextarea,
-                errors.setting_value && styles.drawerInputError,
-              ].filter(Boolean).join(' ')}
-              value={form.setting_value}
-              onChange={(e) => setField('setting_value', e.target.value)}
-              placeholder="La valeur du paramètre…"
-              rows={5}
-              spellCheck="false"
-            />
+            {(form.as_image === true || (form.as_image !== false && isImageSetting(form.setting_key, form.setting_value))) ? (
+              <>
+                <ImageUpload folder="settings" label={form.setting_label || form.setting_key}
+                  value={form.setting_value} onChange={(url) => setField('setting_value', url)} />
+                <button type="button" className={styles.drawerLink} onClick={() => setField('as_image', false)}>
+                  Saisir une valeur texte à la place
+                </button>
+              </>
+            ) : (
+              <>
+                <textarea
+                  className={[
+                    styles.drawerTextarea,
+                    errors.setting_value && styles.drawerInputError,
+                  ].filter(Boolean).join(' ')}
+                  value={form.setting_value}
+                  onChange={(e) => setField('setting_value', e.target.value)}
+                  placeholder="La valeur du paramètre…"
+                  rows={5}
+                  spellCheck="false"
+                />
+                <button type="button" className={styles.drawerLink} onClick={() => setField('as_image', true)}>
+                  Téléverser une image à la place
+                </button>
+              </>
+            )}
             {errors.setting_value && (
               <span className={styles.drawerFieldError}>{errors.setting_value}</span>
             )}
@@ -515,7 +536,9 @@ const AppSettings = () => {
       id: 'value',
       header: 'Valeur',
       accessor: (row) => row.setting_value,
-      cell: ({ value }) => <span className={styles.valueCell} title={value}>{value}</span>,
+      cell: ({ value, row }) => (isImageSetting(row?.setting_key, value) && /^https?:/i.test(value || '')
+        ? <span className={styles.valueCell} title={value}><img src={value} alt="" className={styles.valueThumb} />{value}</span>
+        : <span className={styles.valueCell} title={value}>{value}</span>),
     },
     {
       id: 'description',

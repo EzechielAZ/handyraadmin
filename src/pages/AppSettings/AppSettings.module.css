@@ -504,3 +504,6 @@
   .drawerBackdrop,
   .drawerPanel { transition: none; }
 }
+.drawerLink { all: unset; cursor: pointer; margin-top: 8px; font-size: var(--fs-xs); font-weight: 600; color: var(--accent); }
+.drawerLink:hover { text-decoration: underline; }
+.valueThumb { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; vertical-align: middle; margin-right: 8px; border: 1px solid var(--border); }
