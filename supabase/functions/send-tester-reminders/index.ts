@@ -1,5 +1,5 @@
-// Edge Function : send-tester-reminders — relances hebdomadaires (e-mail) aux testeurs.
-// Appelée chaque jour par pg_cron (x-notify-secret). Les règles (1 / semaine, 4 max, silence de 3 jours) sont dans public.reminders_due().
+// Edge Function : send-tester-reminders — relances (e-mail) aux testeurs.
+// Appelée chaque jour par pg_cron (x-notify-secret). Les règles (1 tous les 3 jours, 5 max, silence de 2 jours) sont dans public.reminders_due().
 // Déployer avec --no-verify-jwt. Secrets : RESEND_API_KEY, NOTIFY_SECRET, TESTS_FROM_EMAIL | WELCOME_FROM_EMAIL, PORTAL_URL, WHATSAPP_NUMBER.
 // ?dry=1 : renvoie les destinataires sans rien envoyer.
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts'
@@ -60,7 +60,7 @@ function reminderMail(p: any) {
     subject, text,
     html: shell({ preheader: start ? 'Quelques minutes suffisent pour commencer.' : `Il vous reste ${left}.`, title: start ? 'Prêt(e) à commencer ?' : 'On reprend ?', body,
       cta: start ? 'Commencer mes tests' : 'Reprendre mes tests', ctaUrl: link,
-      foot: `Vous recevez au plus un rappel par semaine.<br><a href="${off}" style="color:#64748B;">Ne plus recevoir ces rappels</a>` }),
+      foot: `Vous ne recevez qu'un rappel tous les 3 jours environ, et seulement s'il vous reste des tests.<br><a href="${off}" style="color:#64748B;">Ne plus recevoir ces rappels</a>` }),
   }
 }
 

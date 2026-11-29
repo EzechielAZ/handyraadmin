@@ -1,4 +1,4 @@
--- 015 — Relances hebdomadaires des testeurs (e-mail), planifiées par pg_cron
+-- 015 — Relances régulières des testeurs (e-mail), planifiées par pg_cron
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pg_cron;
 CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions;
@@ -17,8 +17,8 @@ CREATE TABLE IF NOT EXISTS docs.test_reminders (
 CREATE INDEX IF NOT EXISTS idx_test_reminders_tester ON docs.test_reminders (tester_id, sent_at DESC);
 REVOKE ALL ON docs.test_reminders FROM PUBLIC, anon, authenticated;
 
--- Candidats : campagne active, testeur ayant des tests en attente, silencieux depuis 3 jours,
--- dernière relance > 6 jours, 4 relances maximum, désinscription respectée.
+-- Candidats : campagne active, testeur ayant des tests en attente, silencieux depuis 2 jours,
+-- dernière relance > 2 jours (un rappel tous les 3 jours environ), 5 relances maximum, désinscription respectée.
 CREATE OR REPLACE FUNCTION public.reminders_due()
 RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path TO 'docs','public','pg_temp' AS $$
   SELECT COALESCE(jsonb_agg(x), '[]'::jsonb) FROM (
@@ -40,9 +40,9 @@ RETURNS jsonb LANGUAGE sql SECURITY DEFINER SET search_path TO 'docs','public','
         LEFT JOIN docs.test_campaign_scenarios sc ON sc.campaign_id = r.campaign_id AND sc.scenario_id = r.scenario_id
        WHERE r.tester_id = t.id_tester AND r.campaign_id = c.id_campaign AND r.status IN ('ASSIGNED','IN_PROGRESS')) p
     WHERE t.status IN ('INVITED','ACTIVE') AND NOT t.reminders_off AND p.n > 0
-      AND greatest(coalesce(t.last_seen_at, t.invited_at), t.invited_at) < now() - interval '3 days'
-      AND (SELECT count(*) FROM docs.test_reminders m WHERE m.tester_id = t.id_tester AND m.status = 'SENT') < 4
-      AND NOT EXISTS (SELECT 1 FROM docs.test_reminders m WHERE m.tester_id = t.id_tester AND m.sent_at > now() - interval '6 days')
+      AND greatest(coalesce(t.last_seen_at, t.invited_at), t.invited_at) < now() - interval '2 days'
+      AND (SELECT count(*) FROM docs.test_reminders m WHERE m.tester_id = t.id_tester AND m.status = 'SENT') < 5
+      AND NOT EXISTS (SELECT 1 FROM docs.test_reminders m WHERE m.tester_id = t.id_tester AND m.sent_at > now() - interval '2 days 12 hours')
   ) q
 $$;
 
@@ -64,7 +64,7 @@ REVOKE ALL ON FUNCTION public.reminders_due(), public.reminders_mark(uuid,text,i
 GRANT EXECUTE ON FUNCTION public.reminders_due(), public.reminders_mark(uuid,text,int,text,text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.portal_reminders_off(text) TO anon, authenticated, service_role;
 
--- Planification : tous les jours à 08:00 UTC (09:00 au Bénin) ; la règle des 6 jours garantit 1 relance / semaine max.
+-- Planification : tous les jours à 08:00 UTC (09:00 au Bénin) ; l'écart minimum entre deux relances est de 2,5 jours.
 SELECT cron.unschedule('tester-reminders') WHERE EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'tester-reminders');
 SELECT cron.schedule('tester-reminders', '0 8 * * *', $cron$
   SELECT net.http_post(
