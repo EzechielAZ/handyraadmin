@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Routes, Route, useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ClipboardList, MessageSquare, Plus, ChevronRight, ChevronLeft, Check, X, Ban, Play, AlertTriangle, Loader, Bug, Palette, Lightbulb, HelpCircle, Link2Off, Download, ShieldCheck, ListChecks, MousePointerClick, Bell, Send, Flag, Clock, ImagePlus, XCircle, Star } from 'lucide-react'
+import { Wallet, ClipboardList, MessageSquare, Plus, ChevronRight, ChevronLeft, Check, X, Ban, Play, AlertTriangle, Loader, Bug, Palette, Lightbulb, HelpCircle, Link2Off, Download, ShieldCheck, ListChecks, MousePointerClick, Bell, Send, Flag, Clock, ImagePlus, XCircle, Star } from 'lucide-react'
 import Markdown from '../../components/docs/Markdown/Markdown'
 import { portal, detectDevice, detectDeviceAsync, uploadImage } from './api'
 import s from './Portal.module.css'
@@ -233,6 +233,31 @@ function Home({ token }) {
   )
 }
 
+// ── Avis de sécurité : scénarios de paiement ────────────────────────────────
+const PAY_RE = /paiement|payment|payer|recharge|portefeuille|wallet|mobile\s*money|momo|retrait|abonnement|transaction/i
+const isPaymentScenario = (sc) => PAY_RE.test([sc.code, sc.title, sc.summary, sc.testDataMd].filter(Boolean).join(' '))
+
+function PaymentNotice({ token, runId, sc }) {
+  const key = `handyra-pay-ok:${token}:${runId}`
+  const [ok, setOk] = useState(() => { try { return !!localStorage.getItem(key) } catch { return false } })
+  if (ok || !isPaymentScenario(sc)) return null
+  const accept = () => { try { localStorage.setItem(key, '1') } catch { /* ignore */ } setOk(true) }
+  return createPortal(
+    <div className={`${s.root} ${s.sheetBg} ${s.centerBg}`} role="dialog" aria-modal="true" aria-label="Test de paiement">
+      <div className={s.payBox}>
+        <div className={s.payIcon}><Wallet size={28} /></div>
+        <h2>Aucun paiement réel</h2>
+        <p>Ce test concerne un <b>paiement</b>, mais vous ne dépenserez <b>jamais</b> votre propre argent.</p>
+        <ul>
+          <li>Ne saisissez <b>ni votre numéro</b>, ni votre argent, ni vos codes.</li>
+          <li>Utilisez uniquement le <b>numéro de test</b> indiqué dans les « Données de test » de ce scénario.</li>
+          <li>Aucun prélèvement ne sera effectué.</li>
+        </ul>
+        <button className={s.btn} onClick={accept}><ShieldCheck size={18} />J'ai compris</button>
+      </div>
+    </div>, document.body)
+}
+
 function Run({ token }) {
   const { runId } = useParams(); const nav = useNavigate(); const qc = useQueryClient()
   const q = useQuery({ queryKey: ['portal', token, 'run', runId], queryFn: () => portal.runGet(token, runId), retry: false })
@@ -293,6 +318,7 @@ function Run({ token }) {
   </>)
   return (
     <Shell token={token} eyebrow={`${sc.code} · ${sc.priority}${sc.minutes ? ` · ~${sc.minutes} min` : ''}`} title={sc.title} back={`/join/${token}`} dock={dock}>
+      {canEdit && <PaymentNotice token={token} runId={runId} sc={sc} />}
       {!canEdit && <div className={s.banner}><AlertTriangle size={18} />La campagne n'est pas en cours : lecture seule.</div>}
       {done(q.data.run.status) && canEdit && <div className={s.banner}><Check size={18} />Résultat enregistré : {ST[q.data.run.status]}. Modifiez une étape pour le refaire.</div>}
       {sc.summary && <p className={s.lead}>{sc.summary}</p>}
