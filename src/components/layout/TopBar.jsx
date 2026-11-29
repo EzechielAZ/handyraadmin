@@ -18,7 +18,7 @@ const TopBar = () => {
 
   const location = useLocation()
   const { user, role, logout } = useAuthStore()
-  const { toggleSidebar } = useUIStore()
+  const { toggleMobileNav } = useUIStore()
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60000)
@@ -75,7 +75,7 @@ const TopBar = () => {
         <button
           type="button"
           className={styles.menuBtn}
-          onClick={toggleSidebar}
+          onClick={toggleMobileNav}
           aria-label="Basculer la navigation"
         >
           <Menu size={16} />

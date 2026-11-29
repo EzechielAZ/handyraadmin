@@ -3,6 +3,7 @@
 export const useUIStore = create((set, get) => ({
   // State
   sidebarOpen: true,
+  mobileNavOpen: false,
   theme: 'light',
   notifications: [],
   unreadCount: 0,
@@ -20,6 +21,9 @@ export const useUIStore = create((set, get) => ({
     sidebarOpen: open 
   }),
   
+  toggleMobileNav: () => set((state) => ({ mobileNavOpen: !state.mobileNavOpen })),
+  setMobileNavOpen: (open) => set({ mobileNavOpen: open }),
+
   // Theme
   toggleTheme: () => set((state) => ({
     theme: state.theme === 'light' ? 'dark' : 'light'

@@ -2,12 +2,14 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, LogOut, Search } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
+import { useUIStore } from '../../store/uiStore'
 import { mainNavigation, secondaryNavigation } from '../../constants/nav'
 import styles from './Sidebar.module.css'
 
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const mobileOpen = useUIStore((s) => s.mobileNavOpen)
+  const setMobileOpen = useUIStore((s) => s.setMobileNavOpen)
   const [expandedGroups, setExpandedGroups] = useState({})
   const location = useLocation()
   const { user, role, permissions, logout } = useAuthStore()
@@ -40,7 +42,7 @@ const Sidebar = () => {
   }, [])
 
   const toggleSidebar = () => {
-    if (window.innerWidth <= 768) setMobileOpen((v) => !v)
+    if (window.innerWidth <= 768) setMobileOpen(!mobileOpen)
     else setCollapsed((v) => !v)
   }
 
