@@ -4,6 +4,7 @@ import { Routes, Route, useParams, useNavigate, useLocation, useSearchParams } f
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Wallet, ClipboardList, MessageSquare, Plus, ChevronRight, ChevronLeft, Check, X, Ban, Play, AlertTriangle, Loader, Bug, Palette, Lightbulb, HelpCircle, Link2Off, Download, ShieldCheck, ListChecks, MousePointerClick, Bell, Send, Flag, Clock, ImagePlus, XCircle, Star } from 'lucide-react'
 import Markdown from '../../components/docs/Markdown/Markdown'
+import { parseSim, simLabel } from '../../lib/simActions'
 import { portal, detectDevice, detectDeviceAsync, uploadImage } from './api'
 import s from './Portal.module.css'
 
@@ -264,6 +265,24 @@ function PaymentNotice({ token, runId, sc }) {
     </div>, document.body)
 }
 
+// Bouton « Simuler » : déclenche l'action de la contrepartie (artisan) côté serveur
+function SimButton({ token, runId, position, action, onResult }) {
+  const [state, setState] = useState('idle')
+  const go = async () => {
+    haptic(); setState('busy')
+    try {
+      const r = await portal.simulate(token, runId, position)
+      if (r?.ok) { setState('done'); onResult(r.message, { ok: true }) } else { setState('idle'); onResult(r?.error || 'Action impossible') }
+    } catch (e) { setState('idle'); onResult(e) }
+  }
+  return (
+    <button className={`${s.simBtn} ${state === 'done' ? s.simDone : ''}`} onClick={go} disabled={state === 'busy'}>
+      {state === 'busy' ? <Loader size={18} className={s.spin} /> : state === 'done' ? <Check size={18} /> : <Play size={18} />}
+      {state === 'done' ? 'Fait' : `Simuler : ${simLabel(action).toLowerCase()}`}
+    </button>
+  )
+}
+
 function Run({ token }) {
   const { runId } = useParams(); const nav = useNavigate(); const qc = useQueryClient()
   const q = useQuery({ queryKey: ['portal', token, 'run', runId], queryFn: () => portal.runGet(token, runId), retry: false })
@@ -353,7 +372,8 @@ function Run({ token }) {
           <div id={`step-${st.position}`} key={st.position} className={`${s.step} ${s[st.status] || ''}`}>
             <div className={s.num}>{st.status === 'PASSED' ? <Check size={16} /> : st.status === 'FAILED' ? <X size={16} /> : st.status === 'BLOCKED' ? <Ban size={14} /> : st.position}</div>
             <div className={s.grow}>
-              <div className={`${s.md} ${s.title}`}><Markdown>{st.actionMd}</Markdown></div>
+              <div className={`${s.md} ${s.title}`}><Markdown>{parseSim(st.actionMd).text}</Markdown></div>
+              {canEdit && parseSim(st.actionMd).sim && <SimButton token={token} runId={runId} position={st.position} action={parseSim(st.actionMd).sim} onResult={showToast} />}
               <div className={s.exp}><div className={s.label}>Résultat attendu</div><div className={s.md}><Markdown>{st.expectedMd}</Markdown></div></div>
               {canEdit && (
                 <div className={s.seg} style={{ marginBottom: 0 }}>

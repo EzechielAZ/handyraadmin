@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { parseSim, simLabel } from '../../../lib/simActions'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { ArrowLeft, Sparkles, Pencil, Copy, Archive, ArchiveRestore, Clock } from 'lucide-react'
 import { Button, Spinner, ActionsMenu } from '../../../components/ui'
@@ -98,7 +99,7 @@ export const ScenarioDetailPage = () => {
                   <li key={s.id_step} className={styles.step}>
                     <div>
                       <div className={styles.stepLabel}>Action</div>
-                      <div className={styles.stepBody}><Markdown compact>{s.action_md}</Markdown></div>
+                      <div className={styles.stepBody}><Markdown compact>{parseSim(s.action_md).text}</Markdown>{(parseSim(s.action_md).sim || parseSim(s.action_md).after) && <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-3)' }}>{parseSim(s.action_md).sim && <>🔘 Bouton : {simLabel(parseSim(s.action_md).sim)} </>}{parseSim(s.action_md).after && <>⚡ Auto à la validation : {simLabel(parseSim(s.action_md).after)}</>}</div>}</div>
                       <div className={styles.stepLabel}>Résultat attendu</div>
                       <div className={styles.stepBody}><Markdown compact>{s.expected_md}</Markdown></div>
                     </div>

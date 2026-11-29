@@ -3,7 +3,8 @@
  * value : [{ actionMd, expectedMd }]  — onChange(nextValue)
  */
 import { Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react'
-import { Button } from '../../../components/ui'
+import { Button, Select } from '../../../components/ui'
+import { SIM_ACTIONS, parseSim, buildSim } from '../../../lib/simActions'
 import styles from '../Tests.module.css'
 import local from './Scenarios.module.css'
 
@@ -11,6 +12,11 @@ export const MAX_STEPS = 100
 
 export const StepsEditor = ({ value = [], onChange, errors = {} }) => {
   const set = (i, key, v) => onChange(value.map((s, idx) => (idx === i ? { ...s, [key]: v } : s)))
+  const setSim = (i, patch) => {
+    const cur = parseSim(value[i].actionMd)
+    const n = { ...cur, ...patch }
+    set(i, 'actionMd', buildSim(n.text, n.sim, n.after))
+  }
   const add = () => value.length < MAX_STEPS && onChange([...value, { actionMd: '', expectedMd: '' }])
   const remove = (i) => onChange(value.filter((_, idx) => idx !== i))
   const move = (i, d) => {
@@ -33,8 +39,8 @@ export const StepsEditor = ({ value = [], onChange, errors = {} }) => {
             <div className={local.editorFields}>
               <div className={styles.field}>
                 <label className={styles.label} htmlFor={`step-a-${i}`}>Action</label>
-                <textarea id={`step-a-${i}`} className={styles.textarea} rows={2} value={s.actionMd}
-                  onChange={(e) => set(i, 'actionMd', e.target.value)}
+                <textarea id={`step-a-${i}`} className={styles.textarea} rows={2} value={parseSim(s.actionMd).text}
+                  onChange={(e) => setSim(i, { text: e.target.value })}
                   placeholder="Ex. Appuyer sur « Publier une mission »" />
               </div>
               <div className={styles.field}>
@@ -42,6 +48,12 @@ export const StepsEditor = ({ value = [], onChange, errors = {} }) => {
                 <textarea id={`step-e-${i}`} className={styles.textarea} rows={2} value={s.expectedMd}
                   onChange={(e) => set(i, 'expectedMd', e.target.value)}
                   placeholder="Ex. Le formulaire s'ouvre avec la catégorie préremplie" />
+              </div>
+              <div className={local.simRow}>
+                <Select label="Bouton « Simuler » pour le testeur" size="sm" clearable placeholder="Aucune action" options={SIM_ACTIONS}
+                  value={parseSim(s.actionMd).sim} onChange={(v) => setSim(i, { sim: v || '' })} />
+                <Select label="Automatique à la validation du scénario" size="sm" clearable placeholder="Aucune action" options={SIM_ACTIONS}
+                  value={parseSim(s.actionMd).after} onChange={(v) => setSim(i, { after: v || '' })} />
               </div>
               {errors[i] && <span className={styles.fieldError}>{errors[i]}</span>}
             </div>

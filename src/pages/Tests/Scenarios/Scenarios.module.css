@@ -13,3 +13,6 @@
 .resultErr { color: var(--danger); font-size: var(--fs-xs); }
 .codeArea { font-family: var(--font-mono); font-size: var(--fs-xs); min-height: 180px; }
 .actionsRow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.simRow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .simRow { grid-template-columns: 1fr; } }

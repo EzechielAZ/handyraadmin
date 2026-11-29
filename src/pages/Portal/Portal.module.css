@@ -215,3 +215,8 @@
 .payBox li{background:var(--navy-s);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
 .doneNote{display:flex;gap:10px;align-items:flex-start;background:var(--okb);color:var(--ok);padding:12px 14px;border-radius:14px;margin-bottom:12px;font-size:14px;line-height:1.45}
 .doneNote svg{flex:none;margin-top:2px}.doneNote span{color:var(--text)}
+
+/* ── Action simulée ── */
+.simBtn{appearance:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;margin:0 0 12px;border:1.5px dashed var(--navy);border-radius:14px;min-height:48px;padding:0 14px;font:inherit;font-weight:600;font-size:14px;background:var(--navy-s);color:var(--navy);text-align:center}
+.simBtn:active{filter:brightness(.95)}.simBtn:disabled{opacity:.6}
+.simDone{border-style:solid;background:var(--okb);color:var(--ok);border-color:var(--ok)}
