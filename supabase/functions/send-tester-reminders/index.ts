@@ -84,5 +84,21 @@ serve(async (req) => {
     await db.rpc('reminders_mark', { p_tester: p.testerId, p_kind: p.done === 0 ? 'START' : 'CONTINUE', p_pending: p.pending, p_status: ok ? 'SENT' : 'FAILED', p_error: ok ? null : await res.text() })
     await new Promise((r) => setTimeout(r, 600))
   }
+  // Bilan à l'admin : qui a été relancé, et qui a repris après un rappel
+  const adminTo = env('ADMIN_NOTIFY_EMAIL')
+  if (adminTo && sent + failed > 0) {
+    const { data: rep } = await db.rpc('reminders_report')
+    const all = (rep as any[]) ?? []
+    const back = all.filter((x) => x.responded), silent = all.filter((x) => !x.responded)
+    const row = (x: any) => `<li style="margin:0 0 6px 0;"><strong>${esc(x.name)}</strong> — ${x.count} rappel${x.count > 1 ? 's' : ''}, ${x.done} terminé${x.done > 1 ? 's' : ''}, ${x.pending} restant${x.pending > 1 ? 's' : ''}</li>`
+    const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0F1B2D;line-height:21px;max-width:560px;">
+<h2 style="margin:0 0 10px 0;">Rappels envoyés : ${sent}${failed ? ` (échecs : ${failed})` : ''}</h2>
+<p style="margin:0 0 6px 0;"><strong>Relancés aujourd'hui</strong></p><ul style="padding-left:18px;margin:0 0 16px 0;">${list.map((p) => `<li style="margin:0 0 6px 0;">${esc(p.name || p.email)} — ${p.pending} test${p.pending > 1 ? 's' : ''} restant${p.pending > 1 ? 's' : ''}</li>`).join('')}</ul>
+<p style="margin:0 0 6px 0;"><strong>Ont repris après un rappel (${back.length})</strong></p><ul style="padding-left:18px;margin:0 0 16px 0;">${back.map(row).join('') || '<li>Personne pour le moment</li>'}</ul>
+<p style="margin:0 0 6px 0;"><strong>Toujours sans réaction (${silent.length})</strong></p><ul style="padding-left:18px;margin:0 0 16px 0;">${silent.map(row).join('') || '<li>—</li>'}</ul>
+<a href="${env('ADMIN_URL', 'https://admin.handyra.app').replace(/\/$/, '')}" style="color:${NAVY};">Ouvrir le dashboard</a></div>`
+    await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: FROM_EMAIL, to: [adminTo], subject: `Rappels testeurs : ${sent} envoyé${sent > 1 ? 's' : ''}, ${back.length} ont repris`, html }) })
+  }
   return new Response(JSON.stringify({ candidates: list.length, sent, failed }), { headers: { 'Content-Type': 'application/json' } })
 })
