@@ -265,21 +265,36 @@ function PaymentNotice({ token, runId, sc }) {
     </div>, document.body)
 }
 
-// Bouton « Simuler » : déclenche l'action de la contrepartie (artisan) côté serveur
-function SimButton({ token, runId, position, action, onResult }) {
+// Bouton « Simuler » : déclenche l'action de la contrepartie (artisan) côté serveur, résultat dans une fenêtre
+function SimButton({ token, runId, position, action }) {
   const [state, setState] = useState('idle')
+  const [res, setRes] = useState(null)
   const go = async () => {
     haptic(); setState('busy')
     try {
       const r = await portal.simulate(token, runId, position)
-      if (r?.ok) { setState('done'); onResult(r.message, { ok: true }) } else { setState('idle'); onResult(r?.error || 'Action impossible') }
-    } catch (e) { setState('idle'); onResult(e) }
+      if (r?.ok) { setState('done'); setRes({ ok: true, text: r.message }) } else { setState('idle'); setRes({ ok: false, text: r?.error || 'Action impossible' }) }
+    } catch (e) { setState('idle'); setRes({ ok: false, text: e?.message || 'Connexion impossible' }) }
   }
   return (
-    <button className={`${s.simBtn} ${state === 'done' ? s.simDone : ''}`} onClick={go} disabled={state === 'busy'}>
-      {state === 'busy' ? <Loader size={18} className={s.spin} /> : state === 'done' ? <Check size={18} /> : <Play size={18} />}
-      {state === 'done' ? 'Fait' : `Simuler : ${simLabel(action).toLowerCase()}`}
-    </button>
+    <>
+      <button className={`${s.simBtn} ${state === 'done' ? s.simDone : ''}`} onClick={go} disabled={state === 'busy'}>
+        {state === 'busy' ? <Loader size={18} className={s.spin} /> : state === 'done' ? <Check size={18} /> : <Play size={18} />}
+        {state === 'done' ? 'Fait' : `Simuler : ${simLabel(action).toLowerCase()}`}
+      </button>
+      {res && createPortal(
+        <div className={`${s.root} ${s.sheetBg} ${s.centerBg}`} role="dialog" aria-modal="true" onClick={() => setRes(null)}>
+          <div className={s.payBox} onClick={(e) => e.stopPropagation()}>
+            <div className={s.payIcon} style={res.ok ? undefined : { background: 'var(--warnb)', color: 'var(--warn)' }}>
+              {res.ok ? <Check size={30} /> : <AlertTriangle size={28} />}
+            </div>
+            <h2>{res.ok ? 'C\'est fait' : 'Action impossible'}</h2>
+            <p>{res.text}</p>
+            {res.ok && <p style={{ fontSize: 13, color: 'var(--muted)' }}>Ouvrez l'application Handyra pour voir le changement, puis revenez ici.</p>}
+            <button className={s.btn} onClick={() => setRes(null)}>{res.ok ? 'Compris' : 'Fermer'}</button>
+          </div>
+        </div>, document.body)}
+    </>
   )
 }
 
@@ -373,7 +388,7 @@ function Run({ token }) {
             <div className={s.num}>{st.status === 'PASSED' ? <Check size={16} /> : st.status === 'FAILED' ? <X size={16} /> : st.status === 'BLOCKED' ? <Ban size={14} /> : st.position}</div>
             <div className={s.grow}>
               <div className={`${s.md} ${s.title}`}><Markdown>{parseSim(st.actionMd).text}</Markdown></div>
-              {canEdit && parseSim(st.actionMd).sim && <SimButton token={token} runId={runId} position={st.position} action={parseSim(st.actionMd).sim} onResult={showToast} />}
+              {canEdit && parseSim(st.actionMd).sim && <SimButton token={token} runId={runId} position={st.position} action={parseSim(st.actionMd).sim} />}
               <div className={s.exp}><div className={s.label}>Résultat attendu</div><div className={s.md}><Markdown>{st.expectedMd}</Markdown></div></div>
               {canEdit && (
                 <div className={s.seg} style={{ marginBottom: 0 }}>
