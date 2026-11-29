@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom'
-import { ArrowLeft, Pencil, Copy, Send, LayoutDashboard, ListChecks, Users, Grid3x3, Bug, Lock, Trash2 } from 'lucide-react'
+import { ArrowLeft, Pencil, Copy, Send, LayoutDashboard, ListChecks, Users, Grid3x3, Bug, Lock, Trash2, Star } from 'lucide-react'
 import { Button, Spinner, Tabs, ActionsMenu } from '../../../components/ui'
 import { StatusBadge, DocsErrorState, ConfirmDialog } from '../../../components/docs'
 import {
@@ -14,10 +14,11 @@ import { ScenariosTab } from './tabs/ScenariosTab'
 import { TestersTab } from './tabs/TestersTab'
 import { RunsTab } from './tabs/RunsTab'
 import { FindingsTab } from './tabs/FindingsTab'
+import { FeedbackTab } from './tabs/FeedbackTab'
 import styles from '../Tests.module.css'
 import local from './Campaigns.module.css'
 
-const TAB_IDS = ['overview', 'scenarios', 'testers', 'runs', 'findings']
+const TAB_IDS = ['overview', 'scenarios', 'testers', 'runs', 'findings', 'feedback']
 const VARIANT = { ACTIVE: 'primary', PAUSED: 'outline', COMPLETED: 'primary', CANCELLED: 'outline', DRAFT: 'outline' }
 
 export const CampaignDetailPage = () => {
@@ -62,6 +63,7 @@ export const CampaignDetailPage = () => {
     { id: 'testers', label: 'Testeurs', icon: Users, count: counts?.testers },
     { id: 'runs', label: 'Exécutions', icon: Grid3x3, count: counts?.runs },
     { id: 'findings', label: 'Retours', icon: Bug, count: counts?.findings },
+    { id: 'feedback', label: 'Avis', icon: Star },
   ]
 
   const menu = canWrite ? [
@@ -120,6 +122,7 @@ export const CampaignDetailPage = () => {
       {tab === 'scenarios' && <ScenariosTab campaign={campaign} scenarios={scenarios} readOnly={readOnly} />}
       {tab === 'testers' && <TestersTab campaign={campaign} readOnly={readOnly} />}
       {tab === 'runs' && <RunsTab campaign={campaign} readOnly={readOnly} />}
+      {tab === 'feedback' && <FeedbackTab campaign={campaign} />}
       {tab === 'findings' && <FindingsTab campaign={campaign} readOnly={readOnly} />}
 
       <ConfirmDialog isOpen={deleteOpen} onClose={() => setDeleteOpen(false)} loading={mutations.remove.isPending}

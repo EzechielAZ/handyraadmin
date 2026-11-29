@@ -1,0 +1,8 @@
+.wrap { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
+.summary { display: flex; align-items: baseline; gap: 8px; } .summary b { font-size: 28px; } .summary span { color: var(--text-3); font-size: var(--fs-sm); }
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.card header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.card p { margin: 0; font-size: var(--fs-sm); line-height: 1.5; white-space: pre-wrap; }
+.card em { display: block; font-style: normal; font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+.meta { font-size: var(--fs-xs); color: var(--text-3); }
+.stars { display: inline-flex; gap: 2px; } .on { color: #F59E0B; } .off { color: var(--border-strong); }

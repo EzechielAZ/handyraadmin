@@ -189,3 +189,19 @@
 .dlLink{all:unset;color:var(--navy);font-weight:600;text-decoration:underline;cursor:pointer}
 .dlSteps{margin:6px 0 0;padding:12px 14px 12px 32px;background:var(--navy-s);border-radius:14px;font-size:13px;line-height:1.5;color:var(--text);display:flex;flex-direction:column;gap:6px}
 .dlFit{display:flex;align-items:center;gap:6px;margin:0 6px 4px;font-size:12px;font-weight:600;color:var(--muted)}.dlFitOk{color:#15803d}
+
+/* ── Avis général ── */
+.fbCard{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #0f1b2d0d}
+.fbIcon{flex:none;width:40px;height:40px;border-radius:12px;background:#FEF3C7;color:#D97706;display:grid;place-items:center}
+.fbCard b{font-size:15px}.fbCard p{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--muted,#64748b)}
+.fbActions{display:flex;gap:8px;margin-top:12px;align-items:center}
+.fbGo{appearance:none;border:0;border-radius:12px;padding:0 16px;min-height:42px;font:inherit;font-weight:600;font-size:14px;background:var(--navy);color:#fff}
+.fbLater{appearance:none;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--muted,#64748b);min-height:42px;padding:0 8px}
+.sheetBg{position:fixed;inset:0;z-index:60;background:#0f1b2d66;display:flex;align-items:flex-end;justify-content:center;animation:fbFade .18s ease-out}
+.sheet{width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;box-sizing:border-box;background:var(--bg,#f4f6f9);border-radius:24px 24px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));animation:fbUp .24s cubic-bezier(.2,.8,.2,1)}
+.sheetGrip{width:40px;height:4px;border-radius:2px;background:#cbd5e1;margin:0 auto 14px}
+.sheetTitle{font-size:20px;margin:0 0 14px;text-align:center}
+.rateRow{display:flex;justify-content:center;gap:4px;margin-bottom:18px}
+.rateBtn{appearance:none;border:0;background:none;padding:4px;line-height:0;transition:transform .12s}.rateBtn:active{transform:scale(.88)}
+@keyframes fbUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fbFade{from{opacity:0}to{opacity:1}}

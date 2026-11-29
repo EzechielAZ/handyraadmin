@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Routes, Route, useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ClipboardList, MessageSquare, Plus, ChevronRight, ChevronLeft, Check, X, Ban, Play, AlertTriangle, Loader, Bug, Palette, Lightbulb, HelpCircle, Link2Off, Download, ShieldCheck, ListChecks, MousePointerClick, Bell, Send, Flag, Clock, ImagePlus, XCircle } from 'lucide-react'
+import { ClipboardList, MessageSquare, Plus, ChevronRight, ChevronLeft, Check, X, Ban, Play, AlertTriangle, Loader, Bug, Palette, Lightbulb, HelpCircle, Link2Off, Download, ShieldCheck, ListChecks, MousePointerClick, Bell, Send, Flag, Clock, ImagePlus, XCircle, Star } from 'lucide-react'
 import Markdown from '../../components/docs/Markdown/Markdown'
 import { portal, detectDevice, detectDeviceAsync, uploadImage } from './api'
 import s from './Portal.module.css'
@@ -136,8 +136,68 @@ function RunCard({ r, onClick }) {
   )
 }
 
+// ── Avis général : après 3 scénarios, puis tous les 3, et à la fin ──────────
+const FB_STEP = 3
+const feedbackDue = (d, fin, total) => {
+  if (!total || d.campaign.status !== 'ACTIVE') return null
+  const given = d.feedbacks || []
+  if (fin === total) return given.some((f) => f.kind === 'FINAL') ? null : 'FINAL'
+  const last = Math.max(0, ...given.map((f) => f.doneCount))
+  return fin >= FB_STEP && fin >= last + FB_STEP ? 'INTERMEDIATE' : null
+}
+
+function FeedbackPrompt({ token, kind, fin, onSent }) {
+  const dismissKey = `handyra-fb-dismiss:${token}:${kind}:${fin}`
+  const [hidden, setHidden] = useState(() => { try { return !!sessionStorage.getItem(dismissKey) } catch { return false } })
+  const [open, setOpen] = useState(false)
+  const [f, setF] = useState({ rating: 0, liked: '', improve: '', suggestions: '' })
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }))
+  const m = useMutation({ mutationFn: () => portal.feedback(token, { kind, done: fin, ...f }), onSuccess: () => { setOpen(false); onSent() } })
+  const final = kind === 'FINAL'
+  if (hidden && !open) return null
+  const later = () => { try { sessionStorage.setItem(dismissKey, '1') } catch { /* ignore */ } setHidden(true) }
+  return (
+    <>
+      {!open && (
+        <div className={s.fbCard}>
+          <div className={s.fbIcon}><Star size={20} /></div>
+          <div className={s.grow}>
+            <b>{final ? 'Bravo, vous avez tout terminé !' : `Déjà ${fin} tests terminés`}</b>
+            <p>{final ? 'Dites-nous ce que vous pensez de Handyra dans l\'ensemble.' : 'Un avis rapide sur ce que vous avez vu jusqu\'ici ? Cela prend 1 minute.'}</p>
+            <div className={s.fbActions}>
+              <button className={s.fbGo} onClick={() => setOpen(true)}>Donner mon avis</button>
+              <button className={s.fbLater} onClick={later}>Plus tard</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {open && (
+        <div className={s.sheetBg} onClick={() => !m.isPending && setOpen(false)}>
+          <div className={s.sheet} onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Votre avis">
+            <div className={s.sheetGrip} />
+            <h2 className={s.sheetTitle}>{final ? 'Votre avis général' : 'Votre avis jusqu\'ici'}</h2>
+            <div className={s.rateRow} role="radiogroup" aria-label="Note">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <button key={i} type="button" role="radio" aria-checked={f.rating === i} aria-label={`${i} sur 5`} className={s.rateBtn} onClick={() => { haptic(); set('rating', i) }}>
+                  <Star size={34} fill={i <= f.rating ? '#F59E0B' : 'none'} color={i <= f.rating ? '#F59E0B' : '#B6C0CC'} />
+                </button>
+              ))}
+            </div>
+            <label className={s.field}><span>Ce qui vous a plu</span><textarea className={s.input} rows={2} value={f.liked} onChange={(e) => set('liked', e.target.value)} placeholder="Facilité, rapidité, design…" /></label>
+            <label className={s.field}><span>Ce qui vous a gêné</span><textarea className={s.input} rows={2} value={f.improve} onChange={(e) => set('improve', e.target.value)} placeholder="Ce qui est confus, lent, manquant…" /></label>
+            <label className={s.field}><span>Vos suggestions</span><textarea className={s.input} rows={2} value={f.suggestions} onChange={(e) => set('suggestions', e.target.value)} placeholder="Une idée pour améliorer l'application" /></label>
+            <Err e={m.error} />
+            <button className={s.btn} disabled={!f.rating || m.isPending} onClick={() => m.mutate()}>{m.isPending ? 'Envoi…' : 'Envoyer mon avis'}</button>
+            <button className={`${s.btn} ${s.ghost}`} style={{ marginTop: 8 }} disabled={m.isPending} onClick={() => setOpen(false)}>Annuler</button>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
 function Home({ token }) {
-  const nav = useNavigate(); const q = useHome(token)
+  const nav = useNavigate(); const q = useHome(token); const qc = useQueryClient(); const [toast, showToast, closeToast] = useToast()
   return (
     <Gate token={token} q={q} skeleton={<SkList hero />}>{(d) => {
       const total = d.runs.length; const fin = d.runs.filter((r) => done(r.status)).length
@@ -160,7 +220,9 @@ function Home({ token }) {
             {next && active && <button className={s.heroBtn} onClick={() => go(next.id)}><Play size={18} />{fin ? 'Continuer' : 'Commencer les tests'}</button>}
           </div>
           {total === 0 && <div className={s.empty}><ClipboardList size={40} /><h2>Aucun test pour le moment</h2><p>Vos tests apparaîtront ici dès leur attribution.</p></div>}
+          {(() => { const due = feedbackDue(d, fin, total); return due && <FeedbackPrompt key={`${due}${fin}`} token={token} kind={due} fin={fin} onSent={() => { qc.invalidateQueries({ queryKey: ['portal', token] }); showToast('Merci pour votre avis !') }} /> })()}
           <AppDownload releases={d.releases} />
+          <Toast t={toast} onClose={closeToast} />
           {todo.length > 0 && <div className={s.section}>À faire · {todo.length}</div>}
           {todo.map((r) => <RunCard key={r.id} r={r} onClick={() => go(r.id)} />)}
           {finished.length > 0 && <div className={s.section}>Terminés · {finished.length}</div>}

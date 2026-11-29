@@ -24,6 +24,9 @@ function build(kind: string, d: any): Mail | null {
       quote: d.note, path: `/tests/campaigns/${d.campaignId}`, cta: 'Voir la campagne' }
     case 'FINDING_NEW': return { tone: d.severity === 'BLOCKER' || d.severity === 'CRITICAL' ? '#DC2626' : '#7C3AED', subject: `🐞 Nouveau retour ${d.code}${d.severity ? ` (${d.severity})` : ''} · ${d.title}`,
       lead: `${d.tester} a envoyé un retour.`, rows: [['Réf.', d.code], ['Type', d.type], ['Sévérité', d.severity || '—'], ['Testeur', d.tester], camp], quote: d.description, path: '/tests/findings', cta: 'Ouvrir les retours' }
+    case 'FEEDBACK_NEW': return { tone: '#F59E0B', subject: `⭐ Avis ${d.kindLabel} de ${d.tester} : ${d.rating}/5`, lead: `Avis après ${d.doneCount} scénario(s) terminé(s).`,
+      rows: [['Testeur', d.tester], ['Note', `${d.rating}/5`], camp], quote: [d.liked && `👍 ${d.liked}`, d.improve && `👎 ${d.improve}`, d.suggestions && `💡 ${d.suggestions}`].filter(Boolean).join('\n\n') || undefined,
+      path: `/tests/campaigns/${d.campaignId}?tab=feedback`, cta: 'Voir les avis' }
     case 'FINDING_COMMENT': return { tone: '#0891B2', subject: `💬 ${d.tester} a répondu sur ${d.code}`, lead: d.title,
       rows: [['Réf.', d.code], ['Testeur', d.tester]], quote: d.message, path: '/tests/findings', cta: 'Ouvrir la conversation' }
   }
