@@ -15,7 +15,7 @@ export const StepsEditor = ({ value = [], onChange, errors = {} }) => {
   const setSim = (i, patch) => {
     const cur = parseSim(value[i].actionMd)
     const n = { ...cur, ...patch }
-    set(i, 'actionMd', buildSim(n.text, n.sim, n.after))
+    set(i, 'actionMd', buildSim(n.text, n.sim, n.after, n.pass))
   }
   const add = () => value.length < MAX_STEPS && onChange([...value, { actionMd: '', expectedMd: '' }])
   const remove = (i) => onChange(value.filter((_, idx) => idx !== i))
@@ -52,6 +52,8 @@ export const StepsEditor = ({ value = [], onChange, errors = {} }) => {
               <div className={local.simRow}>
                 <Select label="Bouton « Simuler » pour le testeur" size="sm" clearable placeholder="Aucune action" options={SIM_ACTIONS}
                   value={parseSim(s.actionMd).sim} onChange={(v) => setSim(i, { sim: v || '' })} />
+                <Select label="Automatique à la validation de cette étape" size="sm" clearable placeholder="Aucune action" options={SIM_ACTIONS}
+                  value={parseSim(s.actionMd).pass} onChange={(v) => setSim(i, { pass: v || '' })} />
                 <Select label="Automatique à la validation du scénario" size="sm" clearable placeholder="Aucune action" options={SIM_ACTIONS}
                   value={parseSim(s.actionMd).after} onChange={(v) => setSim(i, { after: v || '' })} />
               </div>

@@ -99,7 +99,7 @@ export const ScenarioDetailPage = () => {
                   <li key={s.id_step} className={styles.step}>
                     <div>
                       <div className={styles.stepLabel}>Action</div>
-                      <div className={styles.stepBody}><Markdown compact>{parseSim(s.action_md).text}</Markdown>{(parseSim(s.action_md).sim || parseSim(s.action_md).after) && <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-3)' }}>{parseSim(s.action_md).sim && <>🔘 Bouton : {simLabel(parseSim(s.action_md).sim)} </>}{parseSim(s.action_md).after && <>⚡ Auto à la validation : {simLabel(parseSim(s.action_md).after)}</>}</div>}</div>
+                      <div className={styles.stepBody}><Markdown compact>{parseSim(s.action_md).text}</Markdown>{(parseSim(s.action_md).sim || parseSim(s.action_md).pass || parseSim(s.action_md).after) && <div style={{ marginTop: 6, fontSize: 12, color: 'var(--text-3)' }}>{parseSim(s.action_md).sim && <>🔘 Bouton : {simLabel(parseSim(s.action_md).sim)} </>}{parseSim(s.action_md).pass && <>⚡ Auto à la validation de l'étape : {simLabel(parseSim(s.action_md).pass)} </>}{parseSim(s.action_md).after && <>⚡ Auto à la validation du scénario : {simLabel(parseSim(s.action_md).after)}</>}</div>}</div>
                       <div className={styles.stepLabel}>Résultat attendu</div>
                       <div className={styles.stepBody}><Markdown compact>{s.expected_md}</Markdown></div>
                     </div>
