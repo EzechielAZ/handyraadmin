@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { Routes, Route, useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ClipboardList, MessageSquare, Plus, ChevronRight, ChevronLeft, Check, X, Ban, Play, AlertTriangle, Loader, Bug, Palette, Lightbulb, HelpCircle, Link2Off, Download, ShieldCheck, ListChecks, MousePointerClick, Bell, Send, Flag, Clock, ImagePlus, XCircle, Star } from 'lucide-react'
@@ -171,8 +172,8 @@ function FeedbackPrompt({ token, kind, fin, onSent }) {
           </div>
         </div>
       )}
-      {open && (
-        <div className={s.sheetBg} onClick={() => !m.isPending && setOpen(false)}>
+      {open && createPortal(
+        <div className={`${s.root} ${s.sheetBg}`} onClick={() => !m.isPending && setOpen(false)}>
           <div className={s.sheet} onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Votre avis">
             <div className={s.sheetGrip} />
             <h2 className={s.sheetTitle}>{final ? 'Votre avis général' : 'Votre avis jusqu\'ici'}</h2>
@@ -190,8 +191,7 @@ function FeedbackPrompt({ token, kind, fin, onSent }) {
             <button className={s.btn} disabled={!f.rating || m.isPending} onClick={() => m.mutate()}>{m.isPending ? 'Envoi…' : 'Envoyer mon avis'}</button>
             <button className={`${s.btn} ${s.ghost}`} style={{ marginTop: 8 }} disabled={m.isPending} onClick={() => setOpen(false)}>Annuler</button>
           </div>
-        </div>
-      )}
+        </div>, document.body)}
     </>
   )
 }
