@@ -163,8 +163,8 @@ function FeedbackPrompt({ token, kind, fin, onSent }) {
         <div className={s.fbCard}>
           <div className={s.fbIcon}><Star size={20} /></div>
           <div className={s.grow}>
-            <b>{final ? 'Bravo, vous avez tout terminé !' : `Déjà ${fin} tests terminés`}</b>
-            <p>{final ? 'Dites-nous ce que vous pensez de Handyra dans l\'ensemble.' : 'Un avis rapide sur ce que vous avez vu jusqu\'ici ? Cela prend 1 minute.'}</p>
+            <b>{final ? 'Bravo, vous avez tout terminé pour le moment !' : `Déjà ${fin} tests terminés`}</b>
+            <p>{final ? 'Dites-nous ce que vous pensez de Handyra dans l\'ensemble. Nous vous préviendrons si de nouveaux scénarios adaptés à votre profil sont ajoutés.' : 'Un avis rapide sur ce que vous avez vu jusqu\'ici ? Cela prend 1 minute.'}</p>
             <div className={s.fbActions}>
               <button className={s.fbGo} onClick={() => setOpen(true)}>Donner mon avis</button>
               <button className={s.fbLater} onClick={later}>Plus tard</button>
@@ -224,6 +224,7 @@ function Home({ token }) {
             </div>
             {next && active && <button className={s.heroBtn} onClick={() => go(next.id)}><Play size={18} />{fin ? 'Continuer' : 'Commencer les tests'}</button>}
           </div>
+          {total > 0 && fin === total && active && <div className={s.doneNote}><Check size={18} /><span>Vous avez tout terminé <b>pour le moment</b>. Si de nouveaux scénarios adaptés à votre profil sont ajoutés, nous vous préviendrons par e-mail.</span></div>}
           {total === 0 && <div className={s.empty}><ClipboardList size={40} /><h2>Aucun test pour le moment</h2><p>Vos tests apparaîtront ici dès leur attribution.</p></div>}
           {(() => { const due = feedbackDue(d, fin, total); return due && <FeedbackPrompt key={`${due}${fin}`} token={token} kind={due} fin={fin} onSent={() => { qc.invalidateQueries({ queryKey: ['portal', token] }); showToast('Merci pour votre avis !') }} /> })()}
           {!d.runs.some((r) => r.status === 'PASSED') && <AppDownload releases={d.releases} />}
