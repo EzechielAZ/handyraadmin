@@ -455,3 +455,62 @@
   background: rgba(10, 10, 10, 0.35);
   z-index: calc(var(--z-sidebar) - 1);
 }
+/* ── Panneau de sous-catégories collé au rail (desktop) ── */
+.flyout {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-w-collapsed);
+  width: 232px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+  box-shadow: 12px 0 32px rgba(16, 24, 40, 0.08);
+  z-index: calc(var(--z-sidebar) - 1);
+  animation: flyIn 160ms cubic-bezier(.2, .8, .2, 1);
+}
+.flyTitle {
+  padding: 18px 16px 10px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.flyList { display: flex; flex-direction: column; gap: 1px; padding: 0 8px; overflow-y: auto; }
+.flyItem {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius);
+  color: var(--text-2);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  transition: background var(--transition), color var(--transition);
+}
+.flyItem:hover { background: var(--bg-muted); color: var(--text); }
+.flyActive, .flyActive:hover { background: var(--bg-muted); color: var(--text); font-weight: var(--fw-semibold); }
+.navOpen { background: var(--bg-muted); color: var(--text); }
+@keyframes flyIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 768px) { .flyout { display: none; } }
+
+.railTip {
+  position: fixed;
+  left: calc(var(--sidebar-w-collapsed) + 8px);
+  transform: translateY(-50%);
+  padding: 6px 10px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  background: #14213d;
+  color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(16, 24, 40, .1), 0 12px 24px rgba(16, 24, 40, .18);
+  pointer-events: none;
+  z-index: var(--z-tooltip);
+  animation: flyIn 120ms ease-out;
+}
+@media (max-width: 768px) { .railTip { display: none; } }

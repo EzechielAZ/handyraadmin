@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect, useRef } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, LogOut, Search } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
@@ -7,7 +7,14 @@ import { mainNavigation, secondaryNavigation } from '../../constants/nav'
 import styles from './Sidebar.module.css'
 
 const Sidebar = () => {
-  const [collapsed, setCollapsed] = useState(false)
+  // Desktop : rail d'icônes ; les sous-catégories s'ouvrent dans un panneau collé au rail (survol ou clic).
+  const mq = typeof window !== 'undefined' ? window.matchMedia('(min-width: 769px)') : null
+  const [isDesktop, setIsDesktop] = useState(() => !!mq?.matches)
+  const collapsed = isDesktop
+  const [hoverId, setHoverId] = useState(null)
+  const [pinnedId, setPinnedId] = useState(null)
+  const leaveTimer = useRef(null)
+  const asideRef = useRef(null)
   const mobileOpen = useUIStore((s) => s.mobileNavOpen)
   const setMobileOpen = useUIStore((s) => s.setMobileNavOpen)
   const [expandedGroups, setExpandedGroups] = useState({})
@@ -31,7 +38,37 @@ const Sidebar = () => {
 
   useEffect(() => {
     setMobileOpen(false)
+    setHoverId(null)
+    setPinnedId(null)
   }, [location.pathname])
+
+  useEffect(() => {
+    const m = window.matchMedia('(min-width: 769px)')
+    const on = () => setIsDesktop(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+
+  useEffect(() => {
+    if (!pinnedId) return
+    const onDown = (e) => { if (!asideRef.current?.contains(e.target)) setPinnedId(null) }
+    const onKey = (e) => { if (e.key === 'Escape') { setPinnedId(null); setHoverId(null) } }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [pinnedId])
+
+  const [tipPos, setTipPos] = useState(null)
+  const enter = (id, el) => {
+    clearTimeout(leaveTimer.current)
+    if (!isDesktop) return
+    setHoverId(id)
+    if (el) { const r = el.getBoundingClientRect(); setTipPos(r.top + r.height / 2) }
+  }
+  const leave = () => { clearTimeout(leaveTimer.current); leaveTimer.current = setTimeout(() => setHoverId(null), 160) }
+  const flyId = isDesktop ? (pinnedId || hoverId) : null
+  const leafItem = isDesktop && hoverId && !pinnedId ? filteredNavItems.find((i) => i.id === hoverId && !i.children?.length) : null
+  const flyItem = flyId ? filteredNavItems.find((i) => i.id === flyId && i.children?.length) : null
 
   useEffect(() => {
     const onResize = () => {
@@ -42,8 +79,7 @@ const Sidebar = () => {
   }, [])
 
   const toggleSidebar = () => {
-    if (window.innerWidth <= 768) setMobileOpen(!mobileOpen)
-    else setCollapsed((v) => !v)
+    setMobileOpen(!mobileOpen)
   }
 
   const toggleGroup = (id) => {
@@ -67,13 +103,10 @@ const Sidebar = () => {
         <div className={styles.overlay} onClick={() => setMobileOpen(false)} />
       )}
 
-      <aside className={sidebarClasses} aria-label="Navigation principale">
+      <aside ref={asideRef} className={sidebarClasses} aria-label="Navigation principale" onMouseLeave={leave}>
         {/* ── Header ── */}
         <div
           className={styles.header}
-          onClick={collapsed ? toggleSidebar : undefined}
-          style={{ cursor: collapsed ? 'pointer' : 'default' }}
-          title={collapsed ? 'Déplier la navigation' : undefined}
         >
           <div className={styles.brand}>
             <div className={styles.brandMark} aria-hidden="true">H</div>
@@ -129,22 +162,20 @@ const Sidebar = () => {
               const isGroupOpen = expandedGroups[item.id]
 
               return (
-                <div key={item.id} className={styles.navGroup}>
-                  {collapsed && (
-                    <span className={styles.tooltip}>{item.label}</span>
-                  )}
+                <div key={item.id} className={styles.navGroup} onMouseEnter={(e) => enter(item.id, e.currentTarget)}>
 
                   <NavLink
                     to={item.path}
                     end={item.exact}
                     className={({ isActive }) =>
-                      [styles.navItem, isActive && styles.active]
+                      [styles.navItem, isActive && styles.active, flyId === item.id && styles.navOpen]
                         .filter(Boolean).join(' ')
                     }
                     onClick={(e) => {
                       if (hasChildren) {
                         e.preventDefault()
-                        toggleGroup(item.id)
+                        if (isDesktop) setPinnedId((v) => (v === item.id ? null : item.id))
+                        else toggleGroup(item.id)
                       }
                     }}
                   >
@@ -223,6 +254,25 @@ const Sidebar = () => {
             </button>
           )}
         </div>
+
+        {leafItem && tipPos != null && <div className={styles.railTip} style={{ top: tipPos }}>{leafItem.label}</div>}
+        {flyItem && (
+          <div className={styles.flyout} role="menu" aria-label={flyItem.label} onMouseEnter={() => enter(flyItem.id)}>
+            <div className={styles.flyTitle}>{flyItem.label}</div>
+            <div className={styles.flyList}>
+              {flyItem.children.map((child) => (
+                <NavLink
+                  key={child.id}
+                  to={child.path}
+                  end={child.exact}
+                  className={({ isActive }) => [styles.flyItem, isActive && styles.flyActive].filter(Boolean).join(' ')}
+                >
+                  {child.label}
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        )}
       </aside>
     </>
   )
