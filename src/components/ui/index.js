@@ -13,3 +13,4 @@ export { default as Tabs }       from './Tabs/Tabs'
 export { default as ActionsMenu } from './ActionsMenu/ActionsMenu'
 export { default as DatePicker } from './DatePicker/DatePicker'
 
+export { default as Unavailable } from './Unavailable/Unavailable'

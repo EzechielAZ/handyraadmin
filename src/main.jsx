@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { Toaster } from 'react-hot-toast'
 import App from './App'
+import { NetworkManager } from './components/network/NetworkManager'
 import { queryClient } from './lib/queryClient'
 import './styles/global.css'
 import './index.css'
@@ -11,6 +12,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <App />
+      <NetworkManager />
       <Toaster
         position="top-right"
         gutter={10}

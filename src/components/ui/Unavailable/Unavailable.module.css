@@ -1,0 +1,15 @@
+.wrap { display: flex; align-items: center; justify-content: center; padding: 48px 20px; width: 100%; box-sizing: border-box; }
+.full { min-height: 100vh; min-height: 100dvh; background: var(--bg-subtle, #f6f7f9); }
+.card { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 420px; animation: unIn .45s cubic-bezier(.2, .8, .2, 1) both; }
+.icon { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 20px; margin-bottom: 18px; color: var(--text-2, #475467); background: var(--bg, #fff); border: 1px solid var(--border, #e4e7ec); box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 12px 28px rgba(16, 24, 40, .07); }
+.code { margin-bottom: 8px; padding: 2px 10px; border-radius: 99px; background: var(--bg-muted, #f2f4f7); color: var(--text-3, #667085); font: 600 11px/18px var(--font-mono, ui-monospace, monospace); letter-spacing: .06em; }
+.title { margin: 0 0 8px; font-size: 20px; line-height: 1.25; font-weight: 650; letter-spacing: -.02em; color: var(--text, #101828); }
+.desc { margin: 0; font-size: 14px; line-height: 1.55; color: var(--text-2, #475467); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+.primary, .secondary { height: 40px; padding: 0 18px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform .12s, background .15s, box-shadow .15s; }
+.primary { border: 0; background: #0b0b0d; color: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, .18); }
+.primary:hover { background: #1c1c20; } .primary:active, .secondary:active { transform: scale(.97); } .primary:disabled { opacity: .6; cursor: default; }
+.secondary { border: 1px solid var(--border, #e4e7ec); background: var(--bg, #fff); color: var(--text, #101828); }
+.secondary:hover { background: var(--bg-subtle, #f9fafb); }
+@keyframes unIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }
