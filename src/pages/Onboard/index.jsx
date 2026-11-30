@@ -62,7 +62,7 @@ export default function Onboard() {
 
   const ok = [
     !!d.fullName?.trim() && !!d.phone?.trim(),
-    d.trades.length > 0,
+    d.trades.length > 0 && /^\d{13}$/.test(d.ifu || ''),
     !!d.idDocType && !!d.idDocFrontUrl && !!d.photoUrl,
     !!d.consent,
   ]
@@ -92,6 +92,7 @@ export default function Onboard() {
       {step === 1 && <div className={p.card}>
         <div className={p.meta} style={{ margin: '0 0 10px', fontWeight: 600, color: 'var(--text)' }}>Quels métiers exercez-vous ? (un ou plusieurs)</div>
         <div className={s.chips}>{(categories || []).map((c) => <button type="button" key={c} className={`${s.chip} ${d.trades.includes(c) ? s.on : ''}`} onClick={() => toggle(c)}>{c}</button>)}</div>
+        <label className={p.field}><span>Numéro IFU (13 chiffres)</span><input className={p.input} inputMode="numeric" maxLength={13} value={d.ifu || ''} onChange={(e) => set('ifu', e.target.value.replace(/\D/g, '').slice(0, 13))} placeholder="0000000000000" /></label>
         <label className={p.field} style={{ marginBottom: 0 }}><span>Années d'expérience</span><input className={p.input} inputMode="numeric" value={d.experienceYears ?? ''} onChange={(e) => set('experienceYears', e.target.value.replace(/\D/g, ''))} /></label>
       </div>}
 
@@ -105,7 +106,7 @@ export default function Onboard() {
       </div>}
 
       {step === 3 && <div className={p.card}>
-        {[['Nom', d.fullName], ['Téléphone', d.phone], ['E-mail', d.email], ['Ville / zone', [d.city, d.zone].filter(Boolean).join(' · ')], ['Métiers', d.trades.join(', ')], ['Expérience', d.experienceYears ? `${d.experienceYears} an(s)` : ''], ['Pièce', DOCS.find((x) => x[0] === d.idDocType)?.[1]]]
+        {[['Nom', d.fullName], ['Téléphone', d.phone], ['E-mail', d.email], ['Ville / zone', [d.city, d.zone].filter(Boolean).join(' · ')], ['Métiers', d.trades.join(', ')], ['IFU', d.ifu], ['Expérience', d.experienceYears ? `${d.experienceYears} an(s)` : ''], ['Pièce', DOCS.find((x) => x[0] === d.idDocType)?.[1]]]
           .map(([k, v]) => <div key={k} className={s.rec}><span>{k}</span><span>{v || '—'}</span></div>)}
         <label className={s.legal}><input type="checkbox" checked={!!d.consent} onChange={(e) => set('consent', e.target.checked)} />
           <span>Je certifie que ces informations sont exactes et j'accepte que Handyra les utilise pour vérifier mon identité et créer mon profil artisan.</span></label>

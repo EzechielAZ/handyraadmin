@@ -8,7 +8,7 @@ import { useOnboardingCandidate, useOnboardingMutations, STAGE, ID_DOCS, onbLink
 import { formatDateShort } from '../../utils/docsFormatters'
 import s from './Onboarding.module.css'
 
-const EMPTY = { fullName: '', phone: '', email: '', city: '', zone: '', trades: [], experienceYears: '', source: '', notes: '' }
+const EMPTY = { fullName: '', phone: '', email: '', city: '', zone: '', trades: [], experienceYears: '', ifu: '', source: '', notes: '' }
 const EVENT = { CREATED: 'Fiche créée', MOVED: 'Étape modifiée', OPENED: 'A ouvert le lien', SUBMITTED: 'Dossier soumis', APPROVE: 'Dossier approuvé', REJECT: 'Dossier refusé', CHANGES: 'Corrections demandées', ACTIVATED: 'Compte activé' }
 const SOURCES = ['Terrain', 'Bouche-à-oreille', 'Réseaux sociaux', 'Partenaire', 'Candidature spontanée'].map((v) => ({ value: v, label: v }))
 
@@ -25,7 +25,7 @@ export const CandidateDrawer = ({ isOpen, onClose, id }) => {
   useEffect(() => {
     if (!isOpen) return
     if (!id) { setF(EMPTY); return }
-    if (c) setF({ fullName: c.full_name || '', phone: c.phone || '', email: c.email || '', city: c.city || '', zone: c.zone || '', trades: c.trades || [], experienceYears: c.experience_years ?? '', source: c.source || '', notes: c.notes || '' })
+    if (c) setF({ fullName: c.full_name || '', phone: c.phone || '', email: c.email || '', city: c.city || '', zone: c.zone || '', trades: c.trades || [], experienceYears: c.experience_years ?? '', ifu: c.ifu_number || '', source: c.source || '', notes: c.notes || '' })
   }, [isOpen, id, c?.id_candidate, c?.updated_at])
 
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }))
@@ -113,6 +113,7 @@ export const CandidateDrawer = ({ isOpen, onClose, id }) => {
               <Input label="Ville" value={f.city} onChange={(e) => set('city', e.target.value)} />
               <Input label="Zone / quartiers" value={f.zone} onChange={(e) => set('zone', e.target.value)} />
               <Input label="Années d'expérience" type="number" value={f.experienceYears} onChange={(e) => set('experienceYears', e.target.value)} />
+              <Input label="Numéro IFU" value={f.ifu} onChange={(e) => set('ifu', e.target.value.replace(/\D/g, '').slice(0, 13))} hint="13 chiffres" />
               <Select label="Source" options={SOURCES} value={f.source || null} onChange={(v) => set('source', v || '')} clearable placeholder="—" />
             </div>
             <div><div className={s.secT} style={{ marginBottom: 8 }}>Métiers</div>
