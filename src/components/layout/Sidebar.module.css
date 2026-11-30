@@ -455,62 +455,30 @@
   background: rgba(10, 10, 10, 0.35);
   z-index: calc(var(--z-sidebar) - 1);
 }
-/* ── Panneau de sous-catégories collé au rail (desktop) ── */
+/* ── Dock desktop : rail (56px, se déroule au survol) + panneau de sous-catégories EN FLUX ── */
+.dock { display: contents; }
+.railSlot { display: contents; }
+@media (min-width: 769px) {
+  .dock { display: flex; position: sticky; top: 0; height: 100vh; flex-shrink: 0; z-index: var(--z-sidebar); }
+  .railSlot { display: block; position: relative; width: var(--sidebar-w-collapsed); flex-shrink: 0; }
+  .sidebar.rail { position: absolute; top: 0; left: 0; height: 100%; width: var(--sidebar-w-collapsed); transition: width 180ms cubic-bezier(.2, .8, .2, 1), box-shadow 180ms; z-index: 2; }
+  .sidebar.rail.railOpen { width: var(--sidebar-w); box-shadow: 12px 0 32px rgba(16, 24, 40, 0.10); }
+}
 .flyout {
-  position: fixed;
-  top: 0;
-  left: var(--sidebar-w-collapsed);
   width: 232px;
+  flex-shrink: 0;
   height: 100vh;
   display: flex;
   flex-direction: column;
   background: var(--bg);
   border-right: 1px solid var(--border);
-  box-shadow: 12px 0 32px rgba(16, 24, 40, 0.08);
-  z-index: calc(var(--z-sidebar) - 1);
-  animation: flyIn 160ms cubic-bezier(.2, .8, .2, 1);
+  animation: flyIn 180ms cubic-bezier(.2, .8, .2, 1);
 }
-.flyTitle {
-  padding: 18px 16px 10px;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-semibold);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
+.flyTitle { padding: 18px 16px 10px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .flyList { display: flex; flex-direction: column; gap: 1px; padding: 0 8px; overflow-y: auto; }
-.flyItem {
-  display: flex;
-  align-items: center;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: var(--radius);
-  color: var(--text-2);
-  font-size: var(--fs-base);
-  font-weight: var(--fw-medium);
-  text-decoration: none;
-  transition: background var(--transition), color var(--transition);
-}
+.flyItem { display: flex; align-items: center; height: 32px; padding: 0 10px; border-radius: var(--radius); color: var(--text-2); font-size: var(--fs-base); font-weight: var(--fw-medium); text-decoration: none; transition: background var(--transition), color var(--transition); }
 .flyItem:hover { background: var(--bg-muted); color: var(--text); }
 .flyActive, .flyActive:hover { background: var(--bg-muted); color: var(--text); font-weight: var(--fw-semibold); }
 .navOpen { background: var(--bg-muted); color: var(--text); }
 @keyframes flyIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
 @media (max-width: 768px) { .flyout { display: none; } }
-
-.railTip {
-  position: fixed;
-  left: calc(var(--sidebar-w-collapsed) + 8px);
-  transform: translateY(-50%);
-  padding: 6px 10px;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-medium);
-  white-space: nowrap;
-  background: #14213d;
-  color: #fff;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(16, 24, 40, .1), 0 12px 24px rgba(16, 24, 40, .18);
-  pointer-events: none;
-  z-index: var(--z-tooltip);
-  animation: flyIn 120ms ease-out;
-}
-@media (max-width: 768px) { .railTip { display: none; } }

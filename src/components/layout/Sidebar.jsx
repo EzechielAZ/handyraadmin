@@ -10,8 +10,7 @@ const Sidebar = () => {
   // Desktop : rail d'icônes ; les sous-catégories s'ouvrent dans un panneau collé au rail (survol ou clic).
   const mq = typeof window !== 'undefined' ? window.matchMedia('(min-width: 769px)') : null
   const [isDesktop, setIsDesktop] = useState(() => !!mq?.matches)
-  const collapsed = isDesktop
-  const [hoverId, setHoverId] = useState(null)
+  const [railOpen, setRailOpen] = useState(false)
   const [pinnedId, setPinnedId] = useState(null)
   const leaveTimer = useRef(null)
   const asideRef = useRef(null)
@@ -38,8 +37,6 @@ const Sidebar = () => {
 
   useEffect(() => {
     setMobileOpen(false)
-    setHoverId(null)
-    setPinnedId(null)
   }, [location.pathname])
 
   useEffect(() => {
@@ -51,32 +48,16 @@ const Sidebar = () => {
 
   useEffect(() => {
     if (!pinnedId) return
-    const onDown = (e) => { if (!asideRef.current?.contains(e.target)) setPinnedId(null) }
-    const onKey = (e) => { if (e.key === 'Escape') { setPinnedId(null); setHoverId(null) } }
-    document.addEventListener('mousedown', onDown)
+    const onKey = (e) => { if (e.key === 'Escape') setPinnedId(null) }
     document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
+    return () => document.removeEventListener('keydown', onKey)
   }, [pinnedId])
 
-  const [tipPos, setTipPos] = useState(null)
-  const enter = (id, el) => {
-    clearTimeout(leaveTimer.current)
-    if (!isDesktop) return
-    setHoverId(id)
-    if (el) { const r = el.getBoundingClientRect(); setTipPos(r.top + r.height / 2) }
-  }
-  const leave = () => { clearTimeout(leaveTimer.current); leaveTimer.current = setTimeout(() => setHoverId(null), 160) }
-  const flyId = isDesktop ? (pinnedId || hoverId) : null
-  const leafItem = isDesktop && hoverId && !pinnedId ? filteredNavItems.find((i) => i.id === hoverId && !i.children?.length) : null
-  const flyItem = flyId ? filteredNavItems.find((i) => i.id === flyId && i.children?.length) : null
-
-  useEffect(() => {
-    const onResize = () => {
-      if (window.innerWidth > 768) setMobileOpen(false)
-    }
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
+  // Rail : se déroule au survol, quel que soit l'élément survolé.
+  const collapsed = isDesktop && !railOpen
+  const rail = () => { clearTimeout(leaveTimer.current); if (isDesktop) setRailOpen(true) }
+  const unrail = () => { clearTimeout(leaveTimer.current); leaveTimer.current = setTimeout(() => setRailOpen(false), 120) }
+  const flyItem = isDesktop && pinnedId ? filteredNavItems.find((i) => i.id === pinnedId && i.children?.length) : null
 
   const toggleSidebar = () => {
     setMobileOpen(!mobileOpen)
@@ -95,6 +76,8 @@ const Sidebar = () => {
     styles.sidebar,
     collapsed && styles.collapsed,
     mobileOpen && styles.mobileOpen,
+    isDesktop && styles.rail,
+    isDesktop && railOpen && styles.railOpen,
   ].filter(Boolean).join(' ')
 
   return (
@@ -103,7 +86,9 @@ const Sidebar = () => {
         <div className={styles.overlay} onClick={() => setMobileOpen(false)} />
       )}
 
-      <aside ref={asideRef} className={sidebarClasses} aria-label="Navigation principale" onMouseLeave={leave}>
+      <div className={styles.dock}>
+      <div className={styles.railSlot}>
+      <aside ref={asideRef} className={sidebarClasses} aria-label="Navigation principale" onMouseEnter={rail} onMouseLeave={unrail}>
         {/* ── Header ── */}
         <div
           className={styles.header}
@@ -162,16 +147,17 @@ const Sidebar = () => {
               const isGroupOpen = expandedGroups[item.id]
 
               return (
-                <div key={item.id} className={styles.navGroup} onMouseEnter={(e) => enter(item.id, e.currentTarget)}>
+                <div key={item.id} className={styles.navGroup}>
 
                   <NavLink
                     to={item.path}
                     end={item.exact}
                     className={({ isActive }) =>
-                      [styles.navItem, isActive && styles.active, flyId === item.id && styles.navOpen]
+                      [styles.navItem, isActive && styles.active, isDesktop && pinnedId === item.id && styles.navOpen]
                         .filter(Boolean).join(' ')
                     }
                     onClick={(e) => {
+                      if (!hasChildren) setPinnedId(null)
                       if (hasChildren) {
                         e.preventDefault()
                         if (isDesktop) setPinnedId((v) => (v === item.id ? null : item.id))
@@ -255,25 +241,22 @@ const Sidebar = () => {
           )}
         </div>
 
-        {leafItem && tipPos != null && <div className={styles.railTip} style={{ top: tipPos }}>{leafItem.label}</div>}
-        {flyItem && (
-          <div className={styles.flyout} role="menu" aria-label={flyItem.label} onMouseEnter={() => enter(flyItem.id)}>
-            <div className={styles.flyTitle}>{flyItem.label}</div>
-            <div className={styles.flyList}>
-              {flyItem.children.map((child) => (
-                <NavLink
-                  key={child.id}
-                  to={child.path}
-                  end={child.exact}
-                  className={({ isActive }) => [styles.flyItem, isActive && styles.flyActive].filter(Boolean).join(' ')}
-                >
-                  {child.label}
-                </NavLink>
-              ))}
-            </div>
-          </div>
-        )}
       </aside>
+      </div>
+      {flyItem && (
+        <div className={styles.flyout} role="menu" aria-label={flyItem.label}>
+          <div className={styles.flyTitle}>{flyItem.label}</div>
+          <div className={styles.flyList}>
+            {flyItem.children.map((child) => (
+              <NavLink key={child.id} to={child.path} end={child.exact}
+                className={({ isActive }) => [styles.flyItem, isActive && styles.flyActive].filter(Boolean).join(' ')}>
+                {child.label}
+              </NavLink>
+            ))}
+          </div>
+        </div>
+      )}
+      </div>
     </>
   )
 }
