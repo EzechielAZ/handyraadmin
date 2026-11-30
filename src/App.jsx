@@ -119,9 +119,9 @@ function App() {
 
   return (
     <BrowserRouter>
+      <div className="app">
         <Sidebar />
         <TitleTooltips />
-        <Sidebar />
         <div className="shell">
           <TopBar />
           <main className="content">

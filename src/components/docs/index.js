@@ -12,4 +12,5 @@ export { DocsEmptyState } from './DocsEmptyState'
 // Composants de `components/ui` officiellement recommandés pour les pages docs :
 //   Table, Input, Select, Button, Badge, Modal, EmptyState, Spinner,
 //   StatCard, Card, Tabs, ActionsMenu
-// → importer directement depuis '../ui'export { TitleTooltips } from './TitleTooltips'
+// → importer directement depuis '../ui'
+export { TitleTooltips } from './TitleTooltips'
