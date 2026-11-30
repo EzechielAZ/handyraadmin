@@ -64,8 +64,10 @@ const Sidebar = () => {
 
   // Rail : se déroule au survol, quel que soit l'élément survolé.
   const collapsed = isDesktop && !railOpen
-  const rail = () => { clearTimeout(leaveTimer.current); if (isDesktop) setRailOpen(true) }
-  const unrail = () => { clearTimeout(leaveTimer.current); leaveTimer.current = setTimeout(() => setRailOpen(false), 120) }
+  const muted = useRef(false) // après un choix : le rail reste replié tant que la souris ne l'a pas quitté
+  const rail = () => { clearTimeout(leaveTimer.current); if (isDesktop && !muted.current) setRailOpen(true) }
+  const unrail = () => { clearTimeout(leaveTimer.current); muted.current = false; leaveTimer.current = setTimeout(() => setRailOpen(false), 120) }
+  const pick = () => { muted.current = true; setRailOpen(false) }
   const flyItem = isDesktop && pinnedId ? filteredNavItems.find((i) => i.id === pinnedId && i.children?.length) : null
 
   const toggleSidebar = () => {
@@ -166,6 +168,7 @@ const Sidebar = () => {
                         .filter(Boolean).join(' ')
                     }
                     onClick={(e) => {
+                      pick()
                       if (!hasChildren) setPinnedId(null)
                       if (hasChildren) {
                         e.preventDefault()
