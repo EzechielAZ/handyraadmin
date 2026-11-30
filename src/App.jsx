@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { TitleTooltips } from './components/docs/TitleTooltips'
 import { Suspense, lazy, useEffect } from 'react'
 import Sidebar from './components/layout/Sidebar'
 import TopBar from './components/layout/TopBar'
@@ -118,7 +119,8 @@ function App() {
 
   return (
     <BrowserRouter>
-      <div className="app">
+        <Sidebar />
+        <TitleTooltips />
         <Sidebar />
         <div className="shell">
           <TopBar />
