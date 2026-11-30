@@ -8,7 +8,7 @@ import p from '../Portal/Portal.module.css'
 import s from './Onboard.module.css'
 
 const rpc = async (fn, args) => { const { data, error } = await supabase.rpc(fn, args); if (error) throw new Error(error.message || 'Erreur réseau'); return data }
-const DOCS = [['CNI', 'Carte d\'identité'], ['PASSPORT', 'Passeport'], ['PERMIS', 'Permis de conduire'], ['AUTRE', 'Autre pièce']]
+const DOCS = [['CIP', 'CIP'], ['CIN', 'CIN'], ['PASSPORT', 'Passeport']]
 const STEPS = ['Vous', 'Votre métier', 'Vos pièces', 'Vérifier']
 
 const Pick = ({ token, label, hint, url, onChange, capture, round }) => {
@@ -61,8 +61,8 @@ export default function Onboard() {
   }
 
   const ok = [
-    !!d.fullName?.trim() && !!d.phone?.trim(),
-    d.trades.length > 0 && /^\d{13}$/.test(d.ifu || ''),
+    !!d.fullName?.trim() && !!d.phone?.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || ''),
+    d.trades.length > 0 && /^\d{14}$/.test(d.ifu || ''),
     !!d.idDocType && !!d.idDocFrontUrl && !!d.photoUrl,
     !!d.consent,
   ]
@@ -84,7 +84,7 @@ export default function Onboard() {
       {step === 0 && <div className={p.card}>
         <label className={p.field}><span>Nom complet</span><input className={p.input} value={d.fullName || ''} onChange={(e) => set('fullName', e.target.value)} autoComplete="name" /></label>
         <label className={p.field}><span>Téléphone (WhatsApp)</span><input className={p.input} inputMode="tel" value={d.phone || ''} onChange={(e) => set('phone', e.target.value)} placeholder="+229 …" autoComplete="tel" /></label>
-        <label className={p.field}><span>E-mail (facultatif)</span><input className={p.input} inputMode="email" value={d.email || ''} onChange={(e) => set('email', e.target.value)} autoComplete="email" /></label>
+        <label className={p.field}><span>E-mail (il servira à vous connecter)</span><input className={p.input} inputMode="email" value={d.email || ''} onChange={(e) => set('email', e.target.value)} autoComplete="email" /></label>
         <label className={p.field}><span>Ville</span><input className={p.input} value={d.city || ''} onChange={(e) => set('city', e.target.value)} /></label>
         <label className={p.field} style={{ marginBottom: 0 }}><span>Quartiers où vous travaillez</span><input className={p.input} value={d.zone || ''} onChange={(e) => set('zone', e.target.value)} /></label>
       </div>}
@@ -92,7 +92,7 @@ export default function Onboard() {
       {step === 1 && <div className={p.card}>
         <div className={p.meta} style={{ margin: '0 0 10px', fontWeight: 600, color: 'var(--text)' }}>Quels métiers exercez-vous ? (un ou plusieurs)</div>
         <div className={s.chips}>{(categories || []).map((c) => <button type="button" key={c} className={`${s.chip} ${d.trades.includes(c) ? s.on : ''}`} onClick={() => toggle(c)}>{c}</button>)}</div>
-        <label className={p.field}><span>Numéro IFU (13 chiffres)</span><input className={p.input} inputMode="numeric" maxLength={13} value={d.ifu || ''} onChange={(e) => set('ifu', e.target.value.replace(/\D/g, '').slice(0, 13))} placeholder="0000000000000" /></label>
+        <label className={p.field}><span>Numéro IFU (14 chiffres)</span><input className={p.input} inputMode="numeric" maxLength={14} value={d.ifu || ''} onChange={(e) => set('ifu', e.target.value.replace(/\D/g, '').slice(0, 14))} placeholder="00000000000000" /></label>
         <label className={p.field} style={{ marginBottom: 0 }}><span>Années d'expérience</span><input className={p.input} inputMode="numeric" value={d.experienceYears ?? ''} onChange={(e) => set('experienceYears', e.target.value.replace(/\D/g, ''))} /></label>
       </div>}
 
@@ -101,7 +101,7 @@ export default function Onboard() {
         <div className={s.chips}>{DOCS.map(([v, l]) => <button type="button" key={v} className={`${s.chip} ${d.idDocType === v ? s.on : ''}`} onClick={() => set('idDocType', v)}>{l}</button>)}</div>
         <Pick token={token} label="Pièce · recto" hint="Photographier ou choisir" url={d.idDocFrontUrl} onChange={(u) => set('idDocFrontUrl', u)} />
         <Pick token={token} label="Pièce · verso (si elle en a un)" hint="Photographier ou choisir" url={d.idDocBackUrl} onChange={(u) => set('idDocBackUrl', u)} />
-        <Pick token={token} label="Votre photo (visage visible)" hint="Prendre un selfie" url={d.photoUrl} onChange={(u) => set('photoUrl', u)} capture="user" round />
+        <Pick token={token} label="Selfie en tenant votre pièce d'identité" hint="Prendre un selfie avec la pièce" url={d.photoUrl} onChange={(u) => set('photoUrl', u)} capture="user" round />
         <div className={p.meta}>Vos documents sont utilisés uniquement pour vérifier votre identité.</div>
       </div>}
 

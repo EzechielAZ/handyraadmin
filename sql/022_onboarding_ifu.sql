@@ -1,4 +1,4 @@
--- 022 — Onboarding : numéro IFU (13 chiffres), requis pour créer le profil artisan.
+-- 022 — Onboarding : numéro IFU (14 chiffres), requis pour créer le profil artisan.
 BEGIN;
 ALTER TABLE docs.onb_candidates ADD COLUMN IF NOT EXISTS ifu_number text;
 CREATE OR REPLACE FUNCTION public.onb_portal_open(p_token text) RETURNS jsonb
@@ -27,7 +27,7 @@ DECLARE c docs.onb_candidates%ROWTYPE;
 BEGIN
   c := docs._onb_by_token(p_token);
   IF c.stage NOT IN ('LEAD','CONTACTED','INVITED','IN_PROGRESS','CHANGES_REQUESTED') THEN RAISE EXCEPTION 'Dossier non modifiable' USING ERRCODE = '22023'; END IF;
-  IF p_submit AND (coalesce(p_data->>'fullName','') = '' OR coalesce(p_data->>'phone','') = '' OR coalesce(p_data->>'ifu','') !~ '^[0-9]{13}$' OR coalesce(p_data->>'idDocType','') = ''
+  IF p_submit AND (coalesce(p_data->>'fullName','') = '' OR coalesce(p_data->>'phone','') = '' OR coalesce(p_data->>'email','') !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' OR coalesce(p_data->>'ifu','') !~ '^[0-9]{14}$' OR coalesce(p_data->>'idDocType','') = ''
       OR coalesce(p_data->>'idDocFrontUrl','') = '' OR coalesce(p_data->>'photoUrl','') = '' OR (p_data->>'consent')::boolean IS NOT TRUE
       OR jsonb_array_length(COALESCE(p_data->'trades','[]'::jsonb)) = 0) THEN
     RAISE EXCEPTION 'Dossier incomplet' USING ERRCODE = '22023';

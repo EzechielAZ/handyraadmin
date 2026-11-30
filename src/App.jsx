@@ -18,6 +18,7 @@ const Missions         = lazy(() => import('./pages/Missions'))
 const MissionDetail    = lazy(() => import('./pages/Missions/MissionDetail'))
 const Onboarding       = lazy(() => import('./pages/Onboarding'))
 const Onboard          = lazy(() => import('./pages/Onboard'))
+const SetPassword      = lazy(() => import('./pages/Onboard/SetPassword'))
 const Users            = lazy(() => import('./pages/Users'))
 const UserDetail       = lazy(() => import('./pages/Users/UserDetail'))
 const Payments         = lazy(() => import('./pages/Payments'))
@@ -89,7 +90,7 @@ function App() {
   const { isAuthenticated } = useAuthStore()
 
   useEffect(() => {
-    useAuthStore.getState().checkSession()
+    if (window.location.pathname !== '/set-password') useAuthStore.getState().checkSession()
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       const store = useAuthStore.getState()
@@ -117,6 +118,17 @@ function App() {
       <BrowserRouter>
         <Suspense fallback={null}>
           <Routes><Route path="/join/:token/*" element={<Portal />} /></Routes>
+        </Suspense>
+      </BrowserRouter>
+    )
+  }
+
+  // Choix du mot de passe (lien e-mail envoyé à l'artisan approuvé) : public
+  if (window.location.pathname === '/set-password') {
+    return (
+      <BrowserRouter>
+        <Suspense fallback={null}>
+          <Routes><Route path="/set-password" element={<SetPassword />} /></Routes>
         </Suspense>
       </BrowserRouter>
     )

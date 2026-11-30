@@ -99,8 +99,8 @@ export const CandidateDrawer = ({ isOpen, onClose, id }) => {
           {c?.stage === 'APPROVED' && (
             <section className={s.sec}>
               <h3 className={s.secT}>Activation</h3>
-              <div className={s.sub} style={{ fontSize: 13, color: 'var(--text-2)' }}>Le candidat n'a pas encore de compte artisan dans l'app (e-mail ou téléphone identiques). Dès qu'il s'inscrit, relancez l'activation.</div>
-              <div className={s.actions}><Button size="sm" loading={m.activate.isPending} onClick={() => m.activate.mutate({ id })}>Réessayer l'activation</Button></div>
+              <div className={s.sub} style={{ fontSize: 13, color: 'var(--text-2)' }}>Dossier approuvé, mais le compte artisan n'a pas pu être créé. Corrigez la cause (IFU, e-mail, catégorie…) puis relancez la création.</div>
+              <div className={s.actions}><Button size="sm" loading={m.activate.isPending} onClick={() => m.activate.mutate({ id })}>Créer le compte artisan</Button></div>
             </section>
           )}
 
@@ -113,7 +113,7 @@ export const CandidateDrawer = ({ isOpen, onClose, id }) => {
               <Input label="Ville" value={f.city} onChange={(e) => set('city', e.target.value)} />
               <Input label="Zone / quartiers" value={f.zone} onChange={(e) => set('zone', e.target.value)} />
               <Input label="Années d'expérience" type="number" value={f.experienceYears} onChange={(e) => set('experienceYears', e.target.value)} />
-              <Input label="Numéro IFU" value={f.ifu} onChange={(e) => set('ifu', e.target.value.replace(/\D/g, '').slice(0, 13))} hint="13 chiffres" />
+              <Input label="Numéro IFU" value={f.ifu} onChange={(e) => set('ifu', e.target.value.replace(/\D/g, '').slice(0, 14))} hint="14 chiffres" />
               <Select label="Source" options={SOURCES} value={f.source || null} onChange={(v) => set('source', v || '')} clearable placeholder="—" />
             </div>
             <div><div className={s.secT} style={{ marginBottom: 8 }}>Métiers</div>
@@ -139,7 +139,7 @@ export const CandidateDrawer = ({ isOpen, onClose, id }) => {
       <ConfirmDialog isOpen={!!ask && ask.decision !== 'DELETE'} onClose={() => { setAsk(null); setNote('') }} loading={m.review.isPending}
         variant={ask?.decision === 'REJECT' ? 'danger' : 'default'}
         title={ask?.decision === 'APPROVE' ? 'Approuver ce dossier ?' : ask?.decision === 'CHANGES' ? 'Demander des corrections' : 'Refuser ce dossier'}
-        description={ask?.decision === 'APPROVE' ? 'Si le candidat a déjà un compte artisan dans l\'app, il sera activé automatiquement (KYC validé).' : 'Le motif sera visible par le candidat sur son lien.'}
+        description={ask?.decision === 'APPROVE' ? 'Le compte artisan sera créé (profil, KYC validé) et un e-mail lui sera envoyé pour choisir son mot de passe.' : 'Le motif sera visible par le candidat sur son lien.'}
         confirmLabel={ask?.decision === 'APPROVE' ? 'Approuver' : 'Envoyer'}
         onConfirm={() => (ask?.decision === 'APPROVE' || note.trim()) ? decide() : toast.error('Un motif est requis')}>
         {ask && ask.decision !== 'APPROVE' && <textarea className={s.ta} placeholder="Motif (obligatoire)" value={note} onChange={(e) => setNote(e.target.value)} />}
