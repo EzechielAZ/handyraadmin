@@ -21,15 +21,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 12px;
+  padding: 0 12px;
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
-  min-height: var(--topbar-h);
+  box-sizing: border-box;
+  height: var(--topbar-h);
 }
 
-.header:hover {
-  background: var(--bg-subtle);
-}
 
 .brand {
   display: flex;
@@ -40,18 +38,12 @@
 }
 
 .brandMark {
-  width: 26px;
-  height: 26px;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--text-inverse);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: var(--fw-bold);
-  letter-spacing: -0.02em;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  display: block;
   flex-shrink: 0;
+  user-select: none;
 }
 
 .brandText {
@@ -474,7 +466,7 @@
   border-right: 1px solid var(--border);
   animation: flyIn 180ms cubic-bezier(.2, .8, .2, 1);
 }
-.flyTitle { padding: 18px 16px 10px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.flyTitle { display: flex; align-items: center; box-sizing: border-box; height: var(--topbar-h); flex-shrink: 0; padding: 0 16px; margin-bottom: 10px; border-bottom: 1px solid var(--border); font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .flyList { display: flex; flex-direction: column; gap: 1px; padding: 0 8px; overflow-y: auto; }
 .flyItem { display: flex; align-items: center; height: 32px; padding: 0 10px; border-radius: var(--radius); color: var(--text-2); font-size: var(--fs-base); font-weight: var(--fw-medium); text-decoration: none; transition: background var(--transition), color var(--transition); }
 .flyItem:hover { background: var(--bg-muted); color: var(--text); }

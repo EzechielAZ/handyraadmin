@@ -1,12 +1,15 @@
 ﻿import React, { useState, useEffect, useRef } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, LogOut, Search } from 'lucide-react'
 import { useAuthStore } from '../../store/authStore'
 import { useUIStore } from '../../store/uiStore'
 import { mainNavigation, secondaryNavigation } from '../../constants/nav'
 import styles from './Sidebar.module.css'
 
+export const LOGO_URL = 'https://pub-ab55a0ec7dd04f088db5a4ebfbb0c957.r2.dev/logo%20(1).png'
+
 const Sidebar = () => {
+  const navigate = useNavigate()
   // Desktop : rail d'icônes ; les sous-catégories s'ouvrent dans un panneau collé au rail (survol ou clic).
   const mq = typeof window !== 'undefined' ? window.matchMedia('(min-width: 769px)') : null
   const [isDesktop, setIsDesktop] = useState(() => !!mq?.matches)
@@ -37,6 +40,8 @@ const Sidebar = () => {
 
   useEffect(() => {
     setMobileOpen(false)
+    const g = filteredNavItems.find((i) => i.children?.some((c) => location.pathname === c.path || location.pathname.startsWith(c.path + '/')))
+    setPinnedId(g ? g.id : null)
   }, [location.pathname])
 
   useEffect(() => {
@@ -94,7 +99,7 @@ const Sidebar = () => {
           className={styles.header}
         >
           <div className={styles.brand}>
-            <div className={styles.brandMark} aria-hidden="true">H</div>
+            <img className={styles.brandMark} src={LOGO_URL} alt="Handyra" draggable={false} />
             {!collapsed && (
               <div className={styles.brandText}>
                 <span className={styles.brandName}>Handyra</span>
@@ -160,7 +165,7 @@ const Sidebar = () => {
                       if (!hasChildren) setPinnedId(null)
                       if (hasChildren) {
                         e.preventDefault()
-                        if (isDesktop) setPinnedId((v) => (v === item.id ? null : item.id))
+                        if (isDesktop) { setPinnedId(item.id); navigate(item.children[0].path) }
                         else toggleGroup(item.id)
                       }
                     }}
