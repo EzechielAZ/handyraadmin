@@ -28,7 +28,7 @@ const Sidebar = () => {
   //  - le rôle admin de l'utilisateur est dans `roles`, ou
   //  - l'utilisateur a au moins une des `permissions`
   const allNavItems = [...mainNavigation, ...secondaryNavigation]
-  const filteredNavItems = allNavItems.filter((item) => {
+  const can = (item) => {
     const hasRoles = item.roles && item.roles.length > 0
     const hasPerms = item.permissions && item.permissions.length > 0
     if (!hasRoles && !hasPerms) return true
@@ -36,7 +36,11 @@ const Sidebar = () => {
     if (hasRoles && item.roles.includes(role)) return true
     if (hasPerms && item.permissions.some((p) => permissions.includes(p))) return true
     return false
-  })
+  }
+  const filteredNavItems = allNavItems
+    .map((item) => (item.children ? { ...item, children: item.children.filter(can) } : item))
+    .filter((item) => (item.children ? item.children.length > 0 : can(item)))
+    .map((item) => (item.children ? { ...item, path: item.children[0].path } : item))
 
   useEffect(() => {
     setMobileOpen(false)
@@ -252,11 +256,15 @@ const Sidebar = () => {
         <div className={styles.flyout} role="menu" aria-label={flyItem.label}>
           <div className={styles.flyTitle}>{flyItem.label}</div>
           <div className={styles.flyList}>
-            {flyItem.children.map((child) => (
-              <NavLink key={child.id} to={child.path} end={child.exact}
-                className={({ isActive }) => [styles.flyItem, isActive && styles.flyActive].filter(Boolean).join(' ')}>
-                {child.label}
-              </NavLink>
+            {flyItem.children.map((child, i) => (
+              <React.Fragment key={child.id}>
+                {child.section && child.section !== flyItem.children[i - 1]?.section && <div className={styles.flySection}>{child.section}</div>}
+                <NavLink to={child.path} end={child.exact}
+                  className={({ isActive }) => [styles.flyItem, isActive && styles.flyActive].filter(Boolean).join(' ')}>
+                  {child.label}
+                  {child.badge && <span className={styles.flyBadge}>{child.badge}</span>}
+                </NavLink>
+              </React.Fragment>
             ))}
           </div>
         </div>
