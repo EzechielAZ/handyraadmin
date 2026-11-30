@@ -51,6 +51,7 @@ export const mainNavigation = [
     icon: Users,
     children: [
       { id: 'artisans', label: 'Artisans', path: '/artisans', permissions: ['manage_artisans'], badge: 'KYCs en attente' },
+      { id: 'onboarding', label: 'Onboarding', path: '/onboarding', permissions: ['manage_artisans'] },
       { id: 'users', label: 'Utilisateurs', path: '/users', permissions: ['manage_users'] },
       { id: 'badges', label: 'Badges', path: '/badges', permissions: ['manage_artisans'] },
     ],
@@ -193,6 +194,8 @@ export const breadcrumbs = {
     { label: 'Utilisateurs', path: '/users' },
     { label: 'Détails utilisateur' },
   ],
+
+  '/onboarding': [{ label: 'Communauté' }, { label: 'Onboarding' }],
 
   '/payments': [{ label: 'Paiements', path: '/payments' }],
 

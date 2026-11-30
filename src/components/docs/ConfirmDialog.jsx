@@ -12,6 +12,7 @@ export const ConfirmDialog = ({
   cancelLabel = 'Annuler',
   loading = false,
   variant = 'danger', // 'danger' | 'warning' | 'default'
+  children,
 }) => {
   const safeClose = loading ? () => {} : onClose
 
@@ -47,6 +48,7 @@ export const ConfirmDialog = ({
         </div>
         <div className={styles.text}>
           {typeof description === 'string' ? <p>{description}</p> : description}
+          {children}
         </div>
       </div>
     </Modal>

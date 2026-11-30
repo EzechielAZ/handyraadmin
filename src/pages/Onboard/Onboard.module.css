@@ -1,0 +1,21 @@
+.steps { display: flex; gap: 6px; margin: 4px 0 18px; }
+.steps i { flex: 1; height: 4px; border-radius: 99px; background: var(--line); transition: background .3s; }
+.steps i.on { background: var(--navy); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chip { border: 1.5px solid var(--line); background: var(--card); color: var(--text); border-radius: 99px; padding: 10px 14px; font: inherit; font-size: 14px; font-weight: 500; min-height: 44px; transition: transform .12s, background .15s, border-color .15s; }
+.chip:active { transform: scale(.95); }
+.chip.on { border-color: var(--navy); background: var(--navy-s); color: var(--navy); font-weight: 600; }
+.pick { position: relative; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; width: 100%; aspect-ratio: 16/10; border: 1.5px dashed var(--line); border-radius: 16px; background: var(--card); color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; overflow: hidden; margin-bottom: 14px; transition: border-color .15s, transform .12s; }
+.pick:active { transform: scale(.985); } .pick.has { border-style: solid; border-color: var(--ok); }
+.pick img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pick .lbl { position: relative; z-index: 1; padding: 4px 10px; border-radius: 99px; background: #0b0b0dcc; color: #fff; font-size: 12px; font-weight: 600; }
+.pick.sq { aspect-ratio: 1; max-width: 220px; margin-left: auto; margin-right: auto; border-radius: 50%; }
+.spin { position: absolute; inset: 0; display: grid; place-items: center; background: #ffffffaa; }
+.legal { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: var(--muted); margin: 6px 0 14px; }
+.legal input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--navy); flex: 0 0 auto; }
+.rec { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.rec:last-child { border: 0; } .rec span:first-child { color: var(--muted); } .rec span:last-child { text-align: right; font-weight: 500; }
+.big { text-align: center; padding: 40px 12px; } .big h2 { margin: 14px 0 6px; font-size: 22px; letter-spacing: -.02em; } .big p { color: var(--muted); margin: 0 auto; max-width: 340px; line-height: 1.5; }
+.tick { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto; background: var(--okb); color: var(--ok); animation: popIn .4s cubic-bezier(.34,1.56,.64,1); }
+@keyframes popIn { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.rowBtns { display: flex; gap: 10px; margin-top: 8px; } .rowBtns > * { flex: 1; }

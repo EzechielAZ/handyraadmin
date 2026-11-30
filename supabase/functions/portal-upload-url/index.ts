@@ -34,10 +34,17 @@ serve(async (req) => {
     if (!token || !ext) return json({ error: 'Type de fichier non autorisé (JPEG, PNG ou WebP)' }, 400)
     if (!Number.isFinite(size) || size <= 0 || size > MAX_BYTES) return json({ error: 'Image trop lourde (5 Mo maximum)' }, 400)
 
-    const { data, error } = await db.schema('admin').rpc('portal_upload_check', { p_token: token })
-    if (error) return json({ error: error.message }, 403)
+    // Jeton testeur, sinon jeton de candidat (onboarding)
+    let folder = ''
+    const t = await db.schema('admin').rpc('portal_upload_check', { p_token: token })
+    if (!t.error) folder = `tests/${t.data.testerId}`
+    else {
+      const o = await db.schema('admin').rpc('onb_upload_check', { p_token: token })
+      if (o.error) return json({ error: t.error.message }, 403)
+      folder = `onboarding/${o.data.candidateId}`
+    }
 
-    const key = `tests/${data.testerId}/${crypto.randomUUID()}.${ext}`
+    const key = `${folder}/${crypto.randomUUID()}.${ext}`
     const uploadUrl = await getSignedUrl(
       s3,
       new PutObjectCommand({ Bucket: env('CLOUDFLARE_BUCKET'), Key: key, ContentType: fileType }),

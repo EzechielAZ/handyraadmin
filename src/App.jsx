@@ -16,6 +16,8 @@ const Artisans         = lazy(() => import('./pages/Artisans'))
 const ArtisanDetail    = lazy(() => import('./pages/Artisans/ArtisanDetail'))
 const Missions         = lazy(() => import('./pages/Missions'))
 const MissionDetail    = lazy(() => import('./pages/Missions/MissionDetail'))
+const Onboarding       = lazy(() => import('./pages/Onboarding'))
+const Onboard          = lazy(() => import('./pages/Onboard'))
 const Users            = lazy(() => import('./pages/Users'))
 const UserDetail       = lazy(() => import('./pages/Users/UserDetail'))
 const Payments         = lazy(() => import('./pages/Payments'))
@@ -106,6 +108,17 @@ function App() {
     )
   }
 
+  // Dossier candidat artisan : public, par lien
+  if (window.location.pathname.startsWith('/onboard/')) {
+    return (
+      <BrowserRouter>
+        <Suspense fallback={null}>
+          <Routes><Route path="/onboard/:token" element={<Onboard />} /></Routes>
+        </Suspense>
+      </BrowserRouter>
+    )
+  }
+
   if (!isAuthenticated) {
     return (
       <BrowserRouter>
@@ -158,6 +171,11 @@ function App() {
                 <Route path="/categories"     element={
                   <RequirePermission anyOf={['view_categories', 'manage_categories']}>
                     <Categories />
+                  </RequirePermission>
+                } />
+                <Route path="/onboarding"     element={
+                  <RequirePermission anyOf={['manage_artisans']}>
+                    <Onboarding />
                   </RequirePermission>
                 } />
                 <Route path="/app-settings"   element={
