@@ -1,9 +1,9 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import { TitleTooltips } from './components/docs/TitleTooltips'
 import { Suspense, lazy, useEffect } from 'react'
 import Sidebar from './components/layout/Sidebar'
 import TopBar from './components/layout/TopBar'
-import { Spinner } from './components/ui'
+import { Spinner, Unavailable } from './components/ui'
 import { useAuthStore } from './store/authStore'
 import { supabase } from './lib/supabase'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -68,7 +68,21 @@ const TestFindingDetail  = lazy(() => import('./pages/Tests/Findings/FindingDeta
 // Autorise la route si l'utilisateur a au moins une des permissions demandées
 const RequirePermission = ({ anyOf, children }) => {
   const allowed = useAuthStore((s) => anyOf.some((p) => s.permissions.includes(p)))
-  return allowed ? children : <Navigate to="/dashboard" replace />
+  const navigate = useNavigate()
+  return allowed ? children : (
+    <Unavailable variant="forbidden" code="403"
+      action={{ label: 'Tableau de bord', onClick: () => navigate('/dashboard') }}
+      secondaryAction={{ label: 'Retour', onClick: () => navigate(-1) }} />
+  )
+}
+
+const NotFound = () => {
+  const navigate = useNavigate()
+  return (
+    <Unavailable variant="notfound" code="404"
+      action={{ label: 'Tableau de bord', onClick: () => navigate('/dashboard') }}
+      secondaryAction={{ label: 'Retour', onClick: () => navigate(-1) }} />
+  )
 }
 
 function App() {
@@ -293,7 +307,7 @@ function App() {
                   </RequirePermission>
                 } />
 
-                <Route path="*"               element={<Navigate to="/dashboard" replace />} />
+                <Route path="*"               element={<NotFound />} />
               </Routes>
             </Suspense>
             </ErrorBoundary>
