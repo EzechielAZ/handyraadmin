@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Routes, Route, useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Wallet, ClipboardList, MessageSquare, Plus, ChevronRight, ChevronLeft, Check, X, Ban, Play, AlertTriangle, Loader, Bug, Palette, Lightbulb, HelpCircle, Link2Off, Download, ShieldCheck, ListChecks, MousePointerClick, Bell, Send, Flag, Clock, ImagePlus, XCircle, Star } from 'lucide-react'
+import { Wallet, ClipboardList, MessageSquare, Plus, ChevronRight, ChevronLeft, Check, X, Ban, Play, AlertTriangle, Loader, Bug, Palette, Lightbulb, HelpCircle, Link2Off, Download, ShieldCheck, ListChecks, MousePointerClick, Bell, Send, Flag, Clock, ImagePlus, XCircle, Star, Lock } from 'lucide-react'
 import Markdown from '../../components/docs/Markdown/Markdown'
 import { parseSim, simLabel } from '../../lib/simActions'
 import { portal, detectDevice, detectDeviceAsync, uploadImage } from './api'
@@ -124,15 +124,15 @@ function Profile({ token, data }) {
   )
 }
 
-function RunCard({ r, onClick }) {
-  const I = RUN_ICON[r.status] || ClipboardList
+function RunCard({ r, onClick, locked, onLocked }) {
+  const I = locked ? Lock : (RUN_ICON[r.status] || ClipboardList)
   return (
-    <div className={`${s.card} ${s.tap}`} onClick={onClick}>
+    <div className={`${s.card} ${locked ? s.locked : s.tap}`} onClick={locked ? onLocked : onClick} aria-disabled={locked || undefined}>
       <div className={s.row}>
         <div className={`${s.ico} ${s[r.status] || ''}`}><I size={20} /></div>
         <div className={s.grow}><div className={s.title}>{r.title}</div>
-          <div className={s.meta}>{r.module || r.code}{r.minutes ? ` · ~${r.minutes} min` : ''}{r.stepsTotal ? ` · ${r.stepsDone}/${r.stepsTotal} étapes` : ''}</div></div>
-        {done(r.status) || r.status === 'IN_PROGRESS' ? <Pill v={r.status} /> : <ChevronRight size={20} className={s.chev} />}
+          <div className={s.meta}>{r.module || r.code}{r.minutes ? ` · ~${r.minutes} min` : ''}{r.stepsTotal ? ` · ${r.stepsDone}/${r.stepsTotal} étapes` : ''}{locked ? ' · Terminez le test précédent' : ''}</div></div>
+        {locked ? null : done(r.status) || r.status === 'IN_PROGRESS' ? <Pill v={r.status} /> : <ChevronRight size={20} className={s.chev} />}
       </div>
     </div>
   )
@@ -231,7 +231,7 @@ function Home({ token }) {
           {!d.runs.some((r) => r.status === 'PASSED') && <AppDownload releases={d.releases} />}
           <Toast t={toast} onClose={closeToast} />
           {todo.length > 0 && <div className={s.section}>À faire · {todo.length}</div>}
-          {todo.map((r) => <RunCard key={r.id} r={r} onClick={() => go(r.id)} />)}
+          {todo.map((r, i) => <RunCard key={r.id} r={r} onClick={() => go(r.id)} locked={i > 0} onLocked={() => showToast('Terminez d\'abord le test précédent pour débloquer celui-ci.')} />)}
           {finished.length > 0 && <div className={s.section}>Terminés · {finished.length}</div>}
           {finished.map((r) => <RunCard key={r.id} r={r} onClick={() => go(r.id)} />)}
         </Shell>
@@ -304,11 +304,14 @@ function Run({ token }) {
   const [steps, setSteps] = useState(null); const [note, setNote] = useState('')
   const [busy, setBusy] = useState({}); const [finishing, setFinishing] = useState(false); const [bulk, setBulk] = useState(false)
   const [toast, showToast, closeToast] = useToast()
-   
+  const home = useHome(token)
   useEffect(() => { if (q.data) { setSteps(q.data.steps); setNote(q.data.run.note || '') } }, [q.data])
   if (q.isError) return <Shell token={token} title="Test introuvable" back={`/join/${token}`}><Err e={q.error} /></Shell>
   if (!q.data || !steps) return <Shell token={token} eyebrow={<Sk w={110} h={12} />} title={<Sk w={240} h={28} />} back={`/join/${token}`} dock={<Sk h={52} r={14} />}><SkRun /></Shell>
   const { scenario: sc, canEdit } = q.data
+  { const runs = home.data?.runs || []; const idx = runs.findIndex((r) => r.id === runId)
+    if (idx > 0 && !done(runs[idx].status) && runs.slice(0, idx).some((r) => !done(r.status)))
+      return <Shell token={token} title="Test verrouillé" back={`/join/${token}`}><div className={s.empty}><Lock size={40} /><h2>Un test à la fois</h2><p>Terminez d'abord le test précédent pour débloquer celui-ci.</p></div></Shell> }
   const patchStep = (pos, patch) => setSteps((cur) => cur.map((x) => (x.position === pos ? { ...x, ...patch } : x)))
   // Enregistre UNE étape : mise à jour optimiste, annulée si le serveur refuse.
   const saveStep = async (pos, patch) => {
