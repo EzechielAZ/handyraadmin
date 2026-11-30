@@ -37,7 +37,13 @@ export default function Onboard() {
   const q = useQuery({ queryKey: ['onb', token], queryFn: () => rpc('onb_portal_open', { p_token: token }), retry: false, refetchOnWindowFocus: false })
   const [d, setD] = useState(null); const [step, setStep] = useState(0)
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [sent, setSent] = useState(false)
-  useEffect(() => { if (q.data && !d) setD({ ...q.data.data, trades: q.data.data.trades || [], consent: !!q.data.data.consent }) }, [q.data])
+  useEffect(() => {
+    if (q.data && !d) {
+      const cats = q.data.categories || []; const cid = q.data.data.categoryId
+      const parent = cats.find((c) => (c.children || []).some((k) => k.id === cid))
+      setD({ ...q.data.data, trades: [], categoryId: cid || '', parentId: parent?.id || '', consent: !!q.data.data.consent })
+    }
+  }, [q.data])
   const set = (k, v) => setD((x) => ({ ...x, [k]: v }))
 
   const shell = (children) => (
@@ -62,7 +68,7 @@ export default function Onboard() {
 
   const ok = [
     !!d.fullName?.trim() && !!d.phone?.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || ''),
-    d.trades.length > 0 && /^\d{14}$/.test(d.ifu || ''),
+    !!d.categoryId && /^\d{14}$/.test(d.ifu || ''),
     !!d.idDocType && !!d.idDocFrontUrl && !!d.photoUrl,
     !!d.consent,
   ]
@@ -73,7 +79,6 @@ export default function Onboard() {
     return true
   }
   const next = async () => { if (await save(false)) { setStep((x) => x + 1); window.scrollTo?.(0, 0); document.querySelector(`.${p.root}`)?.scrollTo?.(0, 0) } }
-  const toggle = (t) => set('trades', d.trades.includes(t) ? d.trades.filter((x) => x !== t) : [...d.trades, t])
 
   return shell(
     <>
@@ -90,8 +95,14 @@ export default function Onboard() {
       </div>}
 
       {step === 1 && <div className={p.card}>
-        <div className={p.meta} style={{ margin: '0 0 10px', fontWeight: 600, color: 'var(--text)' }}>Quels métiers exercez-vous ? (un ou plusieurs)</div>
-        <div className={s.chips}>{(categories || []).map((c) => <button type="button" key={c} className={`${s.chip} ${d.trades.includes(c) ? s.on : ''}`} onClick={() => toggle(c)}>{c}</button>)}</div>
+        <div className={p.meta} style={{ margin: '0 0 10px', fontWeight: 600, color: 'var(--text)' }}>Votre métier</div>
+        <div className={s.chips}>{(categories || []).filter((c) => c.children?.length).map((c) => (
+          <button type="button" key={c.id} className={`${s.chip} ${d.parentId === c.id ? s.on : ''}`} onClick={() => setD((x) => ({ ...x, parentId: c.id, categoryId: x.parentId === c.id ? x.categoryId : '' }))}>{c.name}</button>))}</div>
+        {d.parentId && <>
+          <div className={p.meta} style={{ margin: '0 0 10px', fontWeight: 600, color: 'var(--text)' }}>Votre spécialité</div>
+          <div className={s.chips}>{(categories.find((c) => c.id === d.parentId)?.children || []).map((k) => (
+            <button type="button" key={k.id} className={`${s.chip} ${d.categoryId === k.id ? s.on : ''}`} onClick={() => set('categoryId', k.id)}>{k.name}</button>))}</div>
+        </>}
         <label className={p.field}><span>Numéro IFU (14 chiffres)</span><input className={p.input} inputMode="numeric" maxLength={14} value={d.ifu || ''} onChange={(e) => set('ifu', e.target.value.replace(/\D/g, '').slice(0, 14))} placeholder="00000000000000" /></label>
         <label className={p.field} style={{ marginBottom: 0 }}><span>Années d'expérience</span><input className={p.input} inputMode="numeric" value={d.experienceYears ?? ''} onChange={(e) => set('experienceYears', e.target.value.replace(/\D/g, ''))} /></label>
       </div>}
@@ -106,7 +117,7 @@ export default function Onboard() {
       </div>}
 
       {step === 3 && <div className={p.card}>
-        {[['Nom', d.fullName], ['Téléphone', d.phone], ['E-mail', d.email], ['Ville / zone', [d.city, d.zone].filter(Boolean).join(' · ')], ['Métiers', d.trades.join(', ')], ['IFU', d.ifu], ['Expérience', d.experienceYears ? `${d.experienceYears} an(s)` : ''], ['Pièce', DOCS.find((x) => x[0] === d.idDocType)?.[1]]]
+        {[['Nom', d.fullName], ['Téléphone', d.phone], ['E-mail', d.email], ['Ville / zone', [d.city, d.zone].filter(Boolean).join(' · ')], ['Métier', (() => { const pr = (categories || []).find((c) => c.id === d.parentId); const k = pr?.children?.find((x) => x.id === d.categoryId); return k ? `${pr.name} › ${k.name}` : '' })()], ['IFU', d.ifu], ['Expérience', d.experienceYears ? `${d.experienceYears} an(s)` : ''], ['Pièce', DOCS.find((x) => x[0] === d.idDocType)?.[1]]]
           .map(([k, v]) => <div key={k} className={s.rec}><span>{k}</span><span>{v || '—'}</span></div>)}
         <label className={s.legal}><input type="checkbox" checked={!!d.consent} onChange={(e) => set('consent', e.target.checked)} />
           <span>Je certifie que ces informations sont exactes et j'accepte que Handyra les utilise pour vérifier mon identité et créer mon profil artisan.</span></label>

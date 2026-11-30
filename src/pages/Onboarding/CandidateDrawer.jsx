@@ -8,7 +8,7 @@ import { useOnboardingCandidate, useOnboardingMutations, STAGE, ID_DOCS, onbLink
 import { formatDateShort } from '../../utils/docsFormatters'
 import s from './Onboarding.module.css'
 
-const EMPTY = { fullName: '', phone: '', email: '', city: '', zone: '', trades: [], experienceYears: '', ifu: '', source: '', notes: '' }
+const EMPTY = { fullName: '', phone: '', email: '', city: '', zone: '', trades: [], categoryId: '', experienceYears: '', ifu: '', source: '', notes: '' }
 const EVENT = { CREATED: 'Fiche créée', MOVED: 'Étape modifiée', OPENED: 'A ouvert le lien', SUBMITTED: 'Dossier soumis', APPROVE: 'Dossier approuvé', REJECT: 'Dossier refusé', CHANGES: 'Corrections demandées', ACTIVATED: 'Compte activé' }
 const SOURCES = ['Terrain', 'Bouche-à-oreille', 'Réseaux sociaux', 'Partenaire', 'Candidature spontanée'].map((v) => ({ value: v, label: v }))
 
@@ -20,23 +20,28 @@ export const CandidateDrawer = ({ isOpen, onClose, id }) => {
   const [ask, setAsk] = useState(null) // { decision, label }
   const [note, setNote] = useState('')
   const [copied, setCopied] = useState(false)
+  const [pick, setPick] = useState(null)
   const c = id ? q.data : null
 
   useEffect(() => {
+    setPick(null)
     if (!isOpen) return
     if (!id) { setF(EMPTY); return }
-    if (c) setF({ fullName: c.full_name || '', phone: c.phone || '', email: c.email || '', city: c.city || '', zone: c.zone || '', trades: c.trades || [], experienceYears: c.experience_years ?? '', ifu: c.ifu_number || '', source: c.source || '', notes: c.notes || '' })
+    if (c) setF({ fullName: c.full_name || '', phone: c.phone || '', email: c.email || '', city: c.city || '', zone: c.zone || '', trades: c.trades || [], categoryId: c.category_id || '', experienceYears: c.experience_years ?? '', ifu: c.ifu_number || '', source: c.source || '', notes: c.notes || '' })
   }, [isOpen, id, c?.id_candidate, c?.updated_at])
 
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }))
-  const toggle = (t) => set('trades', f.trades.includes(t) ? f.trades.filter((x) => x !== t) : [...f.trades, t])
+  const parents = cats.filter((x) => !x.parent_id)
+  const subs = cats.filter((x) => x.parent_id)
+  const parentId = subs.find((x) => x.id_category === f.categoryId)?.parent_id || null
+  const shownParent = pick ?? parentId
   const link = c ? onbLink(c.invite_token) : ''
   const stage = c ? STAGE[c.stage] : null
   const reviewable = c && ['SUBMITTED', 'CHANGES_REQUESTED'].includes(c.stage)
 
   const save = async () => {
     if (!f.fullName.trim()) return toast.error('Le nom est obligatoire')
-    const r = await m.upsert.mutateAsync({ id, data: { ...f, experienceYears: f.experienceYears === '' ? null : Number(f.experienceYears) } })
+    const r = await m.upsert.mutateAsync({ id, data: { ...f, trades: [], experienceYears: f.experienceYears === '' ? null : Number(f.experienceYears) } })
     if (!id) m.move.mutate({ id: r.id, stage: 'LEAD' }) // no-op : garantit le journal ; la fiche reste « Repéré »
     onClose()
   }
@@ -116,9 +121,12 @@ export const CandidateDrawer = ({ isOpen, onClose, id }) => {
               <Input label="Numéro IFU" value={f.ifu} onChange={(e) => set('ifu', e.target.value.replace(/\D/g, '').slice(0, 14))} hint="14 chiffres" />
               <Select label="Source" options={SOURCES} value={f.source || null} onChange={(v) => set('source', v || '')} clearable placeholder="—" />
             </div>
-            <div><div className={s.secT} style={{ marginBottom: 8 }}>Métiers</div>
-              <div className={s.trades}>{cats.filter((x) => !x.parent_id).map((x) => (
-                <button type="button" key={x.id_category} className={`${s.trade} ${f.trades.includes(x.name) ? s.on : ''}`} onClick={() => toggle(x.name)}>{x.name}</button>))}</div></div>
+            <div className={s.grid2}>
+              <Select label="Métier" options={parents.map((x) => ({ value: x.id_category, label: x.name }))} value={shownParent} searchable
+                onChange={(v) => { setPick(v); if (v !== parentId) set('categoryId', '') }} placeholder="Choisir" />
+              <Select label="Sous-catégorie" options={subs.filter((x) => x.parent_id === shownParent).map((x) => ({ value: x.id_category, label: x.name }))} value={f.categoryId || null}
+                onChange={(v) => set('categoryId', v || '')} disabled={!shownParent} placeholder="Choisir" />
+            </div>
             <div><div className={s.secT} style={{ marginBottom: 8 }}>Notes internes</div>
               <textarea className={s.ta} value={f.notes} onChange={(e) => set('notes', e.target.value)} /></div>
           </section>
