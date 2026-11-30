@@ -87,7 +87,7 @@ const Sidebar = () => {
 
   return (
     <>
-      {mobileOpen && (
+      {mobileOpen && !isDesktop && (
         <div className={styles.overlay} onClick={() => setMobileOpen(false)} />
       )}
 
@@ -107,7 +107,7 @@ const Sidebar = () => {
               </div>
             )}
           </div>
-          {!collapsed && (
+          {!collapsed && !isDesktop && (
             <button
               type="button"
               className={styles.toggleBtn}
