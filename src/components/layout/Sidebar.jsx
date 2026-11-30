@@ -64,6 +64,9 @@ const Sidebar = () => {
 
   // Rail : se déroule au survol, quel que soit l'élément survolé.
   const collapsed = isDesktop && !railOpen
+  const inputRef = useRef(null)
+  const [focusSearch, setFocusSearch] = useState(false)
+  useEffect(() => { if (focusSearch && !collapsed) { inputRef.current?.focus(); setFocusSearch(false) } }, [focusSearch, collapsed])
   const muted = useRef(false) // après un choix : le rail reste replié tant que la souris ne l'a pas quitté
   const rail = () => { clearTimeout(leaveTimer.current); if (isDesktop && !muted.current) setRailOpen(true) }
   const unrail = () => { clearTimeout(leaveTimer.current); muted.current = false; leaveTimer.current = setTimeout(() => setRailOpen(false), 120) }
@@ -126,11 +129,20 @@ const Sidebar = () => {
         </div>
 
         {/* ── Search ── */}
+        {collapsed && (
+          <div className={styles.searchWrap}>
+            <button type="button" className={styles.searchRail} aria-label="Rechercher"
+              onClick={() => { muted.current = false; setRailOpen(true); setFocusSearch(true) }}>
+              <Search size={14} />
+            </button>
+          </div>
+        )}
         {!collapsed && (
           <div className={styles.searchWrap}>
             <div className={styles.search}>
               <Search size={12} className={styles.searchIcon} />
               <input
+                ref={inputRef}
                 className={styles.searchInput}
                 placeholder="Rechercher…"
                 aria-label="Rechercher"
