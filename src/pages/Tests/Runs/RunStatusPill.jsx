@@ -6,7 +6,7 @@ export const RunStatusPill = ({ status, attempt }) => {
   const cfg = RUN_STATUS[status] || RUN_STATUS.ASSIGNED
   return (
     <span className={`${styles.pill} ${styles[`p_${status}`] || ''}`} title={cfg.label}>
-      <Icon name={cfg.icon} size={12} />
+      <Icon name={cfg.icon} size={16} />
       {attempt > 1 && <span>#{attempt}</span>}
     </span>
   )
