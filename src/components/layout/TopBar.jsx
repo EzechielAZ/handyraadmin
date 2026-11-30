@@ -1,8 +1,9 @@
 ﻿import React, { useState, useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
-  Bell, Search, Menu, ChevronDown, Settings, User, LogOut, HelpCircle, X,
+  Bell, Search, Menu, ChevronDown, Settings, User, LogOut, HelpCircle, X, ChevronRight,
 } from 'lucide-react'
+import { mainNavigation } from '../../constants/nav'
 import { useAuthStore } from '../../store/authStore'
 import { useUIStore } from '../../store/uiStore'
 import styles from './TopBar.module.css'
@@ -34,21 +35,19 @@ const TopBar = () => {
     return () => document.removeEventListener('mousedown', onClick)
   }, [])
 
+  // Titre = Domaine › Page, déduit de la navigation (repli : libellé simple)
   const getPageTitle = () => {
     const p = location.pathname
-    if (p === '/dashboard')             return 'Tableau de bord'
-    if (p.startsWith('/artisans'))      return 'Artisans'
-    if (p.startsWith('/missions'))      return 'Missions'
-    if (p.startsWith('/users'))         return 'Utilisateurs'
-    if (p.startsWith('/payments'))      return 'Paiements'
-    if (p.startsWith('/hpo'))           return 'HPO'
-    if (p.startsWith('/hardware'))      return 'Quincailleries'
-    if (p.startsWith('/reports'))       return 'Rapports'
-    if (p.startsWith('/subscriptions')) return 'Abonnements'
-    if (p.startsWith('/categories'))    return 'Catégories'
-    if (p.startsWith('/app-settings'))  return 'Paramètres de l\'application'
-    if (p.startsWith('/settings'))      return 'Paramètres'
-    return 'Handyra Admin'
+    for (const g of mainNavigation) {
+      if (g.children) {
+        const hit = g.children
+          .filter((c) => p === c.path || p.startsWith(c.path + '/'))
+          .sort((x, y) => y.path.length - x.path.length)[0]
+        if (hit) return [g.label, hit.label]
+      } else if (p === g.path || p.startsWith(g.path + '/')) return [g.label]
+    }
+    if (p.startsWith('/settings')) return ['Paramètres']
+    return ['Handyra Admin']
   }
 
   const title = getPageTitle()
@@ -81,7 +80,14 @@ const TopBar = () => {
           <Menu size={16} />
         </button>
 
-        <h1 className={styles.pageTitle}>{title}</h1>
+        <h1 className={styles.pageTitle}>
+          {title.map((t, i) => (
+            <React.Fragment key={t}>
+              {i > 0 && <ChevronRight size={14} className={styles.crumbSep} aria-hidden="true" />}
+              <span className={i < title.length - 1 ? styles.crumbParent : undefined}>{t}</span>
+            </React.Fragment>
+          ))}
+        </h1>
       </div>
 
       <div className={styles.right}>

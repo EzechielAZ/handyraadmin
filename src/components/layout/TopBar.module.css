@@ -1,6 +1,6 @@
 ﻿.topbar {
   height: var(--topbar-h);
-  background: var(--bg);
+  background: var(--bg-subtle);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -528,3 +528,6 @@
     right: -8px;
   }
 }
+.pageTitle { display: flex; align-items: center; gap: 6px; }
+.crumbParent { color: var(--text-3); font-weight: var(--fw-medium); }
+.crumbSep { color: var(--text-3); flex-shrink: 0; }
