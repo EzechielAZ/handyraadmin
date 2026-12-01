@@ -66,7 +66,7 @@ export const CandidateDrawer = ({ isOpen, onClose, id }) => {
         <div className={s.d}>
           {c?.stage === 'CHANGES_REQUESTED' && c.changes_requested && <div className={s.note}><b>Corrections demandées :</b> {c.changes_requested}</div>}
           {c?.stage === 'REJECTED' && c.decision_reason && <div className={s.note}><b>Motif du refus :</b> {c.decision_reason}</div>}
-          {c?.appAccount && <div className={s.acct}>Compte dans l'app : <b>{c.appAccount.name}</b> · {c.appAccount.email || c.appAccount.phone}</div>}
+          {c?.appAccount && <div className={s.acct}>Un compte artisan existe déjà avec le même e-mail ou téléphone : <b>{c.appAccount.name}</b> · {c.appAccount.email || c.appAccount.phone}. Pour un nouveau candidat, utilisez un téléphone et un e-mail différents.</div>}
 
           {c && (
             <section className={s.sec}>
