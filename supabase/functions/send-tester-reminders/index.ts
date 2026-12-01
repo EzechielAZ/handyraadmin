@@ -85,7 +85,7 @@ serve(async (req) => {
     await new Promise((r) => setTimeout(r, 600))
   }
   // Bilan à l'admin : qui a été relancé, et qui a repris après un rappel
-  const adminTo = env('ADMIN_NOTIFY_EMAIL')
+  const adminTo = env('ADMIN_NOTIFY_EMAIL', 'azonezechiel7@gmail.com')
   if (adminTo && sent + failed > 0) {
     const { data: rep } = await db.rpc('reminders_report')
     const all = (rep as any[]) ?? []
