@@ -67,9 +67,11 @@ function reminderMail(p: any) {
 serve(async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 })
   if (!env('NOTIFY_SECRET') || req.headers.get('x-notify-secret') !== env('NOTIFY_SECRET')) return new Response('Forbidden', { status: 403 })
-  const dry = new URL(req.url).searchParams.get('dry') === '1'
+  const qs = new URL(req.url).searchParams
+  const dry = qs.get('dry') === '1'
+  const reportOnly = qs.get('report') === '1'
   const db = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } })
-  const { data, error } = await db.rpc('reminders_due')
+  const { data, error } = reportOnly ? { data: [], error: null } : await db.rpc('reminders_due')
   if (error) { console.error('[reminders]', error); return new Response(error.message, { status: 500 }) }
   const list = (data as any[]) ?? []
   if (dry) return new Response(JSON.stringify(list.map((p) => ({ email: p.email, done: p.done, pending: p.pending }))), { headers: { 'Content-Type': 'application/json' } })
@@ -86,19 +88,19 @@ serve(async (req) => {
   }
   // Bilan à l'admin : qui a été relancé, et qui a repris après un rappel
   const adminTo = env('ADMIN_NOTIFY_EMAIL', 'azonezechiel7@gmail.com')
-  if (adminTo && sent + failed > 0) {
+  if (adminTo && (reportOnly || sent + failed > 0)) {
     const { data: rep } = await db.rpc('reminders_report')
     const all = (rep as any[]) ?? []
     const back = all.filter((x) => x.responded), silent = all.filter((x) => !x.responded)
     const row = (x: any) => `<li style="margin:0 0 6px 0;"><strong>${esc(x.name)}</strong> — ${x.count} rappel${x.count > 1 ? 's' : ''}, ${x.done} terminé${x.done > 1 ? 's' : ''}, ${x.pending} restant${x.pending > 1 ? 's' : ''}</li>`
     const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0F1B2D;line-height:21px;max-width:560px;">
-<h2 style="margin:0 0 10px 0;">Rappels envoyés : ${sent}${failed ? ` (échecs : ${failed})` : ''}</h2>
-<p style="margin:0 0 6px 0;"><strong>Relancés aujourd'hui</strong></p><ul style="padding-left:18px;margin:0 0 16px 0;">${list.map((p) => `<li style="margin:0 0 6px 0;">${esc(p.name || p.email)} — ${p.pending} test${p.pending > 1 ? 's' : ''} restant${p.pending > 1 ? 's' : ''}</li>`).join('')}</ul>
+<h2 style="margin:0 0 10px 0;">${reportOnly ? 'Bilan des rappels testeurs' : `Rappels envoyés : ${sent}${failed ? ` (échecs : ${failed})` : ''}`}</h2>
+${reportOnly ? '' : `<p style="margin:0 0 6px 0;"><strong>Relancés aujourd'hui</strong></p><ul style="padding-left:18px;margin:0 0 16px 0;">${list.map((p) => `<li style="margin:0 0 6px 0;">${esc(p.name || p.email)} — ${p.pending} test${p.pending > 1 ? 's' : ''} restant${p.pending > 1 ? 's' : ''}</li>`).join('')}</ul>`}
 <p style="margin:0 0 6px 0;"><strong>Ont repris après un rappel (${back.length})</strong></p><ul style="padding-left:18px;margin:0 0 16px 0;">${back.map(row).join('') || '<li>Personne pour le moment</li>'}</ul>
 <p style="margin:0 0 6px 0;"><strong>Toujours sans réaction (${silent.length})</strong></p><ul style="padding-left:18px;margin:0 0 16px 0;">${silent.map(row).join('') || '<li>—</li>'}</ul>
 <a href="${env('ADMIN_URL', 'https://admin.handyra.app').replace(/\/$/, '')}" style="color:${NAVY};">Ouvrir le dashboard</a></div>`
     await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: FROM_EMAIL, to: [adminTo], subject: `Rappels testeurs : ${sent} envoyé${sent > 1 ? 's' : ''}, ${back.length} ont repris`, html }) })
+      body: JSON.stringify({ from: FROM_EMAIL, to: [adminTo], subject: reportOnly ? `Bilan rappels testeurs : ${back.length} ont repris, ${silent.length} sans réaction` : `Rappels testeurs : ${sent} envoyé${sent > 1 ? 's' : ''}, ${back.length} ont repris`, html }) })
   }
   return new Response(JSON.stringify({ candidates: list.length, sent, failed }), { headers: { 'Content-Type': 'application/json' } })
 })
