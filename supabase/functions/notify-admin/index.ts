@@ -27,7 +27,7 @@ function build(kind: string, d: any): Mail | null {
       return { tag: 'Handyra · Activité', tone, subject: `${icon} ${label} · ${d.who}`, lead: d.summary ?? '', rows: Object.entries(d.details ?? {}) as [string, unknown][], path: d.path || '/users', cta: 'Ouvrir le dashboard' } }
     case 'ACTIVITY_DIGEST': { const items: any[] = d.items ?? []
       return { tag: 'Handyra · Activité', tone: '#1e3a5f', subject: `🔔 ${items.length} événement${items.length > 1 ? 's' : ''} d'activité`, lead: 'Résumé des dernières minutes.',
-        rows: items.map((x) => [`${hhmm(x.at)} ${(EV[x.event] ?? ['🔔'])[0]} ${(EV[x.event] ?? [, x.event])[1]}`, `${x.who} — ${x.summary}`] as [string, unknown]), path: '/users', cta: 'Ouvrir le dashboard' } }
+        rows: items.map((x) => { const e = EV[x.event] ?? ['🔔', String(x.event), '']; return [`${hhmm(x.at)} ${e[0]} ${e[1]}`, `${x.who} — ${x.summary}`] as [string, unknown] }), path: '/users', cta: 'Ouvrir le dashboard' } }
     case 'TESTER_JOINED': return { tone: '#16A34A', subject: `🟢 ${d.name || d.email} a rejoint les tests`, lead: 'Un testeur vient d\'ouvrir son lien pour la première fois.',
       rows: [['Testeur', d.name || d.email], ['Téléphone', [d.device, d.os].filter(Boolean).join(' · ') || '—'], camp], path: `/tests/campaigns/${d.campaignId}`, cta: 'Voir la campagne' }
     case 'TESTER_COMPLETED': return { tone: '#2563EB', subject: `✅ ${d.tester} a terminé tous ses scénarios (${d.passed}/${d.total} réussis)`, lead: 'Un testeur n\'a plus aucun scénario en attente.',
