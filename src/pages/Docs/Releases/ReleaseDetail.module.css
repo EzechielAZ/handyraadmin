@@ -189,7 +189,6 @@
   border-radius: var(--radius);
   transition: opacity 200ms;
 }
-.objectiveDone { opacity: 0.7; }
 
 /* Un élément lié a été abandonné / reporté : l'objectif demande une décision */
 .objectiveReview { box-shadow: inset 3px 0 0 #991b1b; }
@@ -224,10 +223,6 @@
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
   color: var(--text);
-}
-.objectiveDone .objectiveTitle {
-  text-decoration: line-through;
-  color: var(--text-3);
 }
 .objectiveProgress {
   font-size: var(--fs-xs);
