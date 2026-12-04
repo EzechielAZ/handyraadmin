@@ -5,7 +5,7 @@
 .back .ico { background: rgba(52, 211, 153, .16); color: #34d399; }
 .slow .ico { background: rgba(251, 191, 36, .16); color: #fbbf24; }
 .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.txt b { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.txt b { color: #fff; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
 .txt span { font-size: 12.5px; color: rgba(255, 255, 255, .62); line-height: 1.35; }
 .btn { flex: 0 0 auto; height: 32px; min-width: 84px; padding: 0 12px; border: 0; border-radius: 9px; background: #fff; color: #0b0b0d; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform .12s, opacity .15s; }
 .btn:active { transform: scale(.96); } .btn:disabled { opacity: .7; cursor: default; }
