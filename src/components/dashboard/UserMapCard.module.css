@@ -1,0 +1,15 @@
+.card { grid-column: span 2; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-card); padding: 20px; display: flex; flex-direction: column; }
+@media (max-width: 1024px) { .card { grid-column: span 1; padding: 16px; } }
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.eyebrow { margin: 0 0 2px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3, #94a3b8); }
+.title { margin: 0; font-size: 15px; font-weight: 600; color: var(--text-1, #0f172a); }
+.legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--text-2, #475569); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dotA, .dotC { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dotA { background: #14213d; } .dotC { background: #64748b; }
+.mapWrap { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); height: 360px; }
+.map { position: absolute; inset: 0; background: #eef0f3; }
+/* Fond de carte réel mais désaturé ; les points restent nets */
+.map :global(.leaflet-tile-pane) { filter: grayscale(1) contrast(.92) brightness(1.03); }
+.map :global(.leaflet-control-attribution) { font-size: 10px; background: rgba(255,255,255,.75); }
+.empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--text-3, #94a3b8); background: rgba(255,255,255,.6); pointer-events: none; z-index: 500; }

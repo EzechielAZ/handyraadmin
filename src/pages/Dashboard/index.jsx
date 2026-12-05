@@ -6,6 +6,7 @@ import { useDashboard } from '../../hooks/useDashboard'
 import StatCard from '../../components/ui/StatCard'
 import EngagementSection from '../../components/dashboard/EngagementSection'
 import AcquisitionCard from '../../components/dashboard/AcquisitionCard'
+import UserMapCard from '../../components/dashboard/UserMapCard'
 import RevenueChart from '../../components/charts/RevenueChart'
 import MissionDonut from '../../components/charts/MissionDonut'
 import UserGrowthChart from '../../components/charts/UserGrowthChart'
@@ -201,7 +202,7 @@ const Dashboard = () => {
     )
   }
 
-  const { stats, alerts, charts, recentMissions, engagement, acquisition } = data
+  const { stats, alerts, charts, recentMissions, engagement, acquisition, userMap } = data
 
   const activeAlerts = ALERT_CONFIG.filter(a => alerts[a.key] > 0)
 
@@ -360,6 +361,9 @@ const Dashboard = () => {
 
         {/* ── Acquisition : canaux d'inscription clients ── */}
         <AcquisitionCard data={acquisition} />
+
+        {/* ── Carte : répartition géographique ── */}
+        <UserMapCard points={userMap} />
       </div>
 
       {/* ── Engagement : usage & rétention ── */}
