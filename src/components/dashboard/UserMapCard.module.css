@@ -10,6 +10,6 @@
 .mapWrap { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); height: 360px; }
 .map { position: absolute; inset: 0; background: #eef0f3; }
 /* Fond de carte réel mais désaturé ; les points restent nets */
-.map :global(.leaflet-tile-pane) { filter: grayscale(1) contrast(.92) brightness(1.03); }
+.map :global(.leaflet-tile-pane) { filter: grayscale(1) contrast(.8) brightness(1.08); }
 .map :global(.leaflet-control-attribution) { font-size: 10px; background: rgba(255,255,255,.75); }
 .empty { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--text-3, #94a3b8); background: rgba(255,255,255,.6); pointer-events: none; z-index: 500; }

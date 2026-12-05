@@ -4,8 +4,8 @@ import 'leaflet/dist/leaflet.css'
 import styles from './UserMapCard.module.css'
 
 const BENIN = [9.3, 2.3]
-const TILES = 'https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png'
-const ATTR = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>'
+const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+const ATTR = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 const radius = (n) => Math.min(6 + Math.sqrt(n) * 4, 26)
 
 /** Carte grisée de la répartition des utilisateurs (points agrégés ~1 km). */
@@ -20,7 +20,7 @@ export default function UserMapCard({ points }) {
   useEffect(() => {
     if (!host.current || map.current) return
     map.current = L.map(host.current, { center: BENIN, zoom: 6, minZoom: 3, zoomControl: true, scrollWheelZoom: false, attributionControl: true })
-    L.tileLayer(TILES, { attribution: ATTR, subdomains: 'abcd', maxZoom: 18 }).addTo(map.current)
+    L.tileLayer(TILES, { attribution: ATTR, maxZoom: 18 }).addTo(map.current)
     layer.current = L.layerGroup().addTo(map.current)
     return () => { map.current?.remove(); map.current = null }
   }, [])
