@@ -124,14 +124,15 @@ function Profile({ token, data }) {
   )
 }
 
-function RunCard({ r, onClick, locked, onLocked }) {
+function RunCard({ r, onClick, locked, onLocked, unread = 0 }) {
   const I = locked ? Lock : (RUN_ICON[r.status] || ClipboardList)
   return (
     <div className={`${s.card} ${locked ? s.locked : s.tap}`} onClick={locked ? onLocked : onClick} aria-disabled={locked || undefined}>
       <div className={s.row}>
         <div className={`${s.ico} ${s[r.status] || ''}`}><I size={20} /></div>
         <div className={s.grow}><div className={s.title}>{r.title}</div>
-          <div className={s.meta}>{r.module || r.code}{r.minutes ? ` · ~${r.minutes} min` : ''}{r.stepsTotal ? ` · ${r.stepsDone}/${r.stepsTotal} étapes` : ''}{locked ? ' · Terminez le test précédent' : ''}</div></div>
+          <div className={s.meta}>{r.module || r.code}{r.minutes ? ` · ~${r.minutes} min` : ''}{r.stepsTotal ? ` · ${r.stepsDone}/${r.stepsTotal} étapes` : ''}{locked ? ' · Terminez le test précédent' : ''}</div>
+          {unread > 0 && !locked && <div className={s.newMsg}><MessageSquare size={13} />{unread > 1 ? `${unread} nouveaux messages de l'équipe` : 'Nouveau message de l\'équipe'}</div>}</div>
         {locked ? null : done(r.status) || r.status === 'IN_PROGRESS' ? <Pill v={r.status} /> : <ChevronRight size={20} className={s.chev} />}
       </div>
     </div>
@@ -231,9 +232,9 @@ function Home({ token }) {
           {!d.runs.some((r) => r.status === 'PASSED') && <AppDownload releases={d.releases} />}
           <Toast t={toast} onClose={closeToast} />
           {todo.length > 0 && <div className={s.section}>À faire · {todo.length}</div>}
-          {todo.map((r, i) => <RunCard key={r.id} r={r} onClick={() => go(r.id)} locked={i > 0} onLocked={() => showToast('Terminez d\'abord le test précédent pour débloquer celui-ci.')} />)}
+          {todo.map((r, i) => <RunCard key={r.id} r={r} unread={d.stepUnread?.[r.id] || 0} onClick={() => go(r.id)} locked={i > 0} onLocked={() => showToast('Terminez d\'abord le test précédent pour débloquer celui-ci.')} />)}
           {finished.length > 0 && <div className={s.section}>Terminés · {finished.length}</div>}
-          {finished.map((r) => <RunCard key={r.id} r={r} onClick={() => go(r.id)} />)}
+          {finished.map((r) => <RunCard key={r.id} r={r} unread={d.stepUnread?.[r.id] || 0} onClick={() => go(r.id)} />)}
         </Shell>
       )
     }}</Gate>
@@ -298,6 +299,34 @@ function SimButton({ token, runId, position, action }) {
   )
 }
 
+function StepChat({ messages, canReply, onSend, busy }) {
+  const [open, setOpen] = useState(false); const [text, setText] = useState(''); const ref = useRef(null)
+  const hasTeam = messages.some((m) => m.authorKind === 'ADMIN')
+  if (!messages.length) return null
+  const send = async () => { const c = text.trim(); if (!c || busy) return; try { await onSend(c); setText(''); setOpen(false) } catch { /* erreur affichée par le parent */ } }
+  return (
+    <div className={s.chat}>
+      <div className={s.label}>Échange avec l'équipe</div>
+      {messages.map((m) => (
+        <div key={m.id} className={`${s.bub} ${m.authorKind === 'ADMIN' ? s.team : s.mine}`}>
+          <div className={s.bubTxt}>{m.content}</div>
+          <span className={s.bubWho}>{m.authorKind === 'ADMIN' ? 'Équipe Handyra' : 'Vous'}</span>
+        </div>
+      ))}
+      {canReply && hasTeam && !open && <button className={s.linkBtn} onClick={() => { setOpen(true); setTimeout(() => ref.current?.focus(), 30) }}><Send size={16} />Répondre à l'équipe</button>}
+      {canReply && hasTeam && open && (
+        <div className={s.chatForm}>
+          <textarea ref={ref} className={s.input} style={{ minHeight: 84 }} maxLength={3000} placeholder="Votre réponse…" value={text} onChange={(e) => setText(e.target.value)} />
+          <div className={s.chatBtns}>
+            <button className={`${s.btn} ${s.ghost}`} style={{ minHeight: 46 }} onClick={() => { setOpen(false); setText('') }}>Annuler</button>
+            <button className={s.btn} style={{ minHeight: 46 }} disabled={!text.trim() || busy} onClick={send}>{busy ? <Loader size={18} className={s.spin} /> : <Send size={18} />}Envoyer</button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function Run({ token }) {
   const { runId } = useParams(); const nav = useNavigate(); const qc = useQueryClient()
   const q = useQuery({ queryKey: ['portal', token, 'run', runId], queryFn: () => portal.runGet(token, runId), retry: false })
@@ -306,6 +335,15 @@ function Run({ token }) {
   const [toast, showToast, closeToast] = useToast()
   const home = useHome(token)
   useEffect(() => { if (q.data) { setSteps(q.data.steps); setNote(q.data.run.note || '') } }, [q.data])
+  const [sp] = useSearchParams(); const focusStep = Number(sp.get('step')) || null
+  const msgs = useQuery({ queryKey: ['portal', token, 'stepmsgs', runId], queryFn: () => portal.stepMessages(token, runId), retry: false })
+  useEffect(() => { if (msgs.isSuccess) qc.invalidateQueries({ queryKey: ['portal', token], exact: true }) }, [msgs.isSuccess, qc, token])  // les messages lus font disparaître la pastille
+  const reply = useMutation({
+    mutationFn: ({ position, content }) => portal.stepReply(token, runId, position, content),
+    onSuccess: (data) => qc.setQueryData(['portal', token, 'stepmsgs', runId], data),
+    onError: (e) => showToast(e),
+  })
+  useEffect(() => { if (focusStep && steps) setTimeout(() => document.getElementById(`step-${focusStep}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250) }, [focusStep, !!steps]) // eslint-disable-line react-hooks/exhaustive-deps
   if (q.isError) return <Shell token={token} title="Test introuvable" back={`/join/${token}`}><Err e={q.error} /></Shell>
   if (!q.data || !steps) return <Shell token={token} eyebrow={<Sk w={110} h={12} />} title={<Sk w={240} h={28} />} back={`/join/${token}`} dock={<Sk h={52} r={14} />}><SkRun /></Shell>
   const { scenario: sc, canEdit } = q.data
@@ -387,7 +425,7 @@ function Run({ token }) {
           </button>
         )
         return (
-          <div id={`step-${st.position}`} key={st.position} className={`${s.step} ${s[st.status] || ''}`}>
+          <div id={`step-${st.position}`} key={st.position} className={`${s.step} ${s[st.status] || ''} ${focusStep === st.position ? s.focusStep : ''}`}>
             <div className={s.num}>{st.status === 'PASSED' ? <Check size={16} /> : st.status === 'FAILED' ? <X size={16} /> : st.status === 'BLOCKED' ? <Ban size={14} /> : st.position}</div>
             <div className={s.grow}>
               <div className={`${s.md} ${s.title}`}><Markdown>{parseSim(st.actionMd).text}</Markdown></div>
@@ -405,6 +443,9 @@ function Run({ token }) {
                   onChange={(e) => patchStep(st.position, { comment: e.target.value })}
                   onBlur={() => saveStep(st.position, {})} />
               )}
+              <StepChat messages={(msgs.data || []).filter((m) => m.position === st.position)} canReply={canEdit}
+                busy={reply.isPending && reply.variables?.position === st.position}
+                onSend={(content) => reply.mutateAsync({ position: st.position, content })} />
             </div>
           </div>
         )

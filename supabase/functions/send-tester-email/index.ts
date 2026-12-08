@@ -30,19 +30,23 @@ serve(async (req) => {
 
   try {
     const { kind, ref, adminId, source } = await req.json()
-    if (!['INVITE', 'REPLY'].includes(kind) || !ref || !adminId) return json({ error: 'Paramètres invalides' }, 400)
+    if (!['INVITE', 'REPLY', 'STEP'].includes(kind) || !ref || !adminId) return json({ error: 'Paramètres invalides' }, 400)
 
     const db = createClient(env('SUPABASE_URL'), env('SUPABASE_ANON_KEY'), {
       global: { headers: { Authorization: auth } }, auth: { persistSession: false },
     })
-    const { data: p, error: pErr } = await db.schema('admin').rpc('docs_test_notify_prepare', {
-      p_admin_id: adminId, p_kind: kind, p_ref: ref, p_source: source || 'comment',
-    })
+    const { data: p, error: pErr } = kind === 'STEP'
+      ? await db.schema('admin').rpc('docs_test_notify_step_prepare', { p_admin_id: adminId, p_message_id: ref })
+      : await db.schema('admin').rpc('docs_test_notify_prepare', {
+          p_admin_id: adminId, p_kind: kind, p_ref: ref, p_source: source || 'comment',
+        })
     if (pErr) return json({ error: pErr.message }, 403)
     if (p?.skipped) return json({ skipped: p.skipped })
 
-    const link = kind === 'INVITE' ? `${PORTAL_URL}/join/${p.token}` : `${PORTAL_URL}/join/${p.token}/retours/${p.finding.code}`
-    const mail = kind === 'INVITE' ? inviteMail(p, link) : replyMail(p, link)
+    const link = kind === 'INVITE' ? `${PORTAL_URL}/join/${p.token}`
+      : kind === 'STEP' ? `${PORTAL_URL}/join/${p.token}/test/${p.run.id}?step=${p.step.position}`
+      : `${PORTAL_URL}/join/${p.token}/retours/${p.finding.code}`
+    const mail = kind === 'INVITE' ? inviteMail(p, link) : kind === 'STEP' ? stepMail(p, link) : replyMail(p, link)
 
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -118,5 +122,22 @@ function replyMail(p: any, link: string) {
     subject, text,
     html: shell({ preheader: p.message ? String(p.message).slice(0, 90) : lead, title: need ? 'Une précision, s\'il vous plaît' : 'L\'équipe vous a répondu', body,
       cta: need ? 'Répondre à l\'équipe' : 'Voir la conversation', ctaUrl: link, foot: 'Touchez le bouton pour ouvrir la conversation dans le portail.' }),
+  }
+}
+
+function stepMail(p: any, link: string) {
+  const n = first(p.name)
+  const r = p.run, st = p.step
+  const subject = `L'équipe Handyra vous a écrit · ${r.scenarioCode}, étape ${st.position}`
+  const lead = 'L\'équipe a lu votre retour sur cette étape et vous a répondu.'
+  const quote = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px 0;"><tr><td style="background:#F4F6F9;border-radius:14px;padding:14px 16px;"><div style="font-size:11px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:1px;margin:0 0 6px 0;">Message de l'équipe</div><div style="font-size:14px;line-height:21px;color:#0F1B2D;white-space:pre-wrap;">${esc(p.message)}</div></td></tr></table>`
+  const yours = st.comment ? `<div style="font-size:13px;color:#64748B;margin:0 0 14px 0;">Votre commentaire : <span style="color:#334155;">« ${esc(st.comment)} »</span></div>` : ''
+  const body = `<p style="font-size:14px;line-height:22px;color:#334155;margin:0 0 16px 0;">${n ? `Bonjour ${esc(n)},<br><br>` : ''}${lead}</p>
+<div style="font-size:13px;color:#64748B;margin:0 0 6px 0;">Test : <strong style="color:#0F1B2D;">${esc(r.scenarioTitle)}</strong> <span style="color:#94A3B8;">(${esc(r.scenarioCode)} · étape ${st.position})</span></div>${yours}${quote}`
+  const text = `${n ? `Bonjour ${n},\n\n` : ''}${lead}\n\nTest : ${r.scenarioTitle} (${r.scenarioCode}, étape ${st.position})\n\nMessage de l'équipe :\n${p.message}\n\nRépondre : ${link}\n\nL'équipe Handyra`
+  return {
+    subject, text,
+    html: shell({ preheader: String(p.message).slice(0, 90), title: 'L\'équipe vous a écrit', body,
+      cta: 'Voir et répondre', ctaUrl: link, foot: 'Touchez le bouton pour ouvrir l\'étape dans le portail et répondre à l\'équipe.' }),
   }
 }

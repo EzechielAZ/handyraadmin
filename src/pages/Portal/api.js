@@ -71,6 +71,8 @@ export const portal = {
   runGet:   (token, id) => call('portal_run_get', { p_token: token, p_run_id: id }),
   runRecord:(token, id, status, note, steps) =>
     call('portal_run_record', { p_token: token, p_run_id: id, p_status: status, p_note: note ?? null, p_steps: steps ?? null }),
+  stepMessages:(token, runId) => call('portal_step_messages', { p_token: token, p_run_id: runId }),
+  stepReply: (token, runId, position, content) => call('portal_step_reply', { p_token: token, p_run_id: runId, p_position: position, p_content: content }),
   findingCreate: (token, payload) => call('portal_finding_create', { p_token: token, p_payload: payload }),
   findingGet:    (token, ref) => call('portal_finding_get', { p_token: token, p_ref: ref }),
   findingComment:(token, ref, content) => call('portal_finding_comment', { p_token: token, p_ref: ref, p_content: content }),

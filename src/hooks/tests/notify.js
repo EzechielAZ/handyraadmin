@@ -12,7 +12,7 @@ const SKIP = {
 
 /**
  * Envoie un e-mail au testeur via l'Edge Function `send-tester-email`.
- * kind : 'INVITE' (ref = id_tester) | 'REPLY' (ref = id du retour) ; source : 'comment' | 'triage'.
+ * kind : 'INVITE' (ref = id_tester) | 'REPLY' (ref = id du retour) | 'STEP' (ref = id du message d'étape) ; source : 'comment' | 'triage'.
  * Ne lève jamais : retourne { sent } | { skipped } | { error }.
  */
 export const notifyTester = async ({ kind, ref, source = 'comment', silent = false }) => {
@@ -22,7 +22,7 @@ export const notifyTester = async ({ kind, ref, source = 'comment', silent = fal
     if (error) throw error
     if (data?.skipped) { if (!silent) toast(SKIP[data.skipped] || 'E-mail non envoyé'); return { skipped: data.skipped } }
     if (data?.error) throw new Error(data.error)
-    if (!silent) toast.success(kind === 'INVITE' ? 'Invitation envoyée par e-mail' : 'Le testeur a été notifié par e-mail')
+    if (!silent) toast.success(kind === 'INVITE' ? 'Invitation envoyée par e-mail' : kind === 'STEP' ? 'Message envoyé, le testeur est notifié' : 'Le testeur a été notifié par e-mail')
     return { sent: true }
   } catch (e) {
     if (!silent) toast.error('E-mail non envoyé — ' + (e?.message || 'erreur'))

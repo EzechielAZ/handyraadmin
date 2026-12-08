@@ -40,6 +40,8 @@ function build(kind: string, d: any): Mail | null {
     case 'FEEDBACK_NEW': return { tone: '#F59E0B', subject: `⭐ Avis ${d.kindLabel} de ${d.tester} : ${d.rating}/5`, lead: `Avis après ${d.doneCount} scénario(s) terminé(s).`,
       rows: [['Testeur', d.tester], ['Note', `${d.rating}/5`], camp], quote: [d.liked && `👍 ${d.liked}`, d.improve && `👎 ${d.improve}`, d.suggestions && `💡 ${d.suggestions}`].filter(Boolean).join('\n\n') || undefined,
       path: `/tests/campaigns/${d.campaignId}?tab=feedback`, cta: 'Voir les avis' }
+    case 'STEP_REPLY': return { tone: '#0891B2', subject: `💬 ${d.tester} a répondu · ${d.code}, étape ${d.position}`, lead: d.title,
+      rows: [['Scénario', d.code], ['Étape', d.position], ['Testeur', d.tester]], quote: d.message, path: `/tests/campaigns/${d.campaignId}`, cta: 'Ouvrir la campagne' }
     case 'FINDING_COMMENT': return { tone: '#0891B2', subject: `💬 ${d.tester} a répondu sur ${d.code}`, lead: d.title,
       rows: [['Réf.', d.code], ['Testeur', d.tester]], quote: d.message, path: '/tests/findings', cta: 'Ouvrir la conversation' }
   }

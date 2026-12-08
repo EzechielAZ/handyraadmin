@@ -5,9 +5,10 @@ import { Button, Select, Spinner } from '../../../components/ui'
 import { DocsDrawer, StatusBadge } from '../../../components/docs'
 import Markdown from '../../../components/docs/Markdown/Markdown'
 import {
-  useTestRun, useTestRunMutations, RUN_STATUS, RUN_STEP_STATUS, FINDING_SEVERITY, FINDING_STATUS, toSelectOptions,
+  useTestRun, useTestRunMutations, useStepMessages, useStepMessageSend, RUN_STATUS, RUN_STEP_STATUS, FINDING_SEVERITY, FINDING_STATUS, toSelectOptions,
 } from '../../../hooks/tests'
 import { formatDateTime } from '../../../utils/docsFormatters'
+import StepThread from './StepThread'
 import styles from '../Tests.module.css'
 import local from './Runs.module.css'
 
@@ -24,6 +25,8 @@ const derive = (steps) => {
 export const RunDrawer = ({ runId, onClose, readOnly, onReport }) => {
   const { run, scenario, tester, campaign, steps, findings, attempts, isLoading } = useTestRun(runId)
   const { record, requestRetest } = useTestRunMutations()
+  const { byStep } = useStepMessages(runId)
+  const sendMsg = useStepMessageSend(runId)
   const [local_, setLocal] = useState({})   // position -> {status, comment}
   const [status, setStatus] = useState('')
   const [note, setNote] = useState('')
@@ -105,6 +108,10 @@ export const RunDrawer = ({ runId, onClose, readOnly, onReport }) => {
                   <input className={styles.textarea} style={{ minHeight: 0, height: 34 }} placeholder="Commentaire (optionnel)"
                     aria-label={`Commentaire étape ${s.position}`} value={s.comment || ''} onChange={(e) => setStep(s.position, { comment: e.target.value })} />
                 ) : s.comment && <p className={styles.hint}>💬 {s.comment}</p>}
+                <StepThread position={s.position} messages={byStep[s.position] || []}
+                  canReply={!readOnly && !!campaign && campaign.status !== 'CANCELLED'}
+                  sending={sendMsg.isPending && sendMsg.variables?.position === s.position}
+                  onSend={(content) => sendMsg.mutateAsync({ position: s.position, content })} />
               </div>
             ))}
           </section>
