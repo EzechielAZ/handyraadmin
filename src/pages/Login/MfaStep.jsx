@@ -33,7 +33,11 @@ const MfaStep = () => {
     })()
   }, [enrolling])
 
-  useEffect(() => { inputRef.current?.focus() }, [enroll, mfa?.step])
+  // Pas d'autofocus sur mobile (le clavier masque les instructions) ni pendant l'activation (lire d'abord) ; sinon sans faire défiler la page.
+  useEffect(() => {
+    if (enroll || window.matchMedia('(max-width: 900px), (pointer: coarse)').matches) return
+    inputRef.current?.focus({ preventScroll: true })
+  }, [enroll, mfa?.step])
 
   const verify = async (value) => {
     const factorId = enrolling ? enroll?.factorId : mfa?.factorId
