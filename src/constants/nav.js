@@ -221,6 +221,8 @@ export const breadcrumbs = {
 
   '/categories': [{ label: 'Catégories', path: '/categories' }],
 
+  '/analytics': [{ label: 'Analytiques', path: '/analytics' }],
+
   '/app-settings': [{ label: 'Paramètres app', path: '/app-settings' }],
 
   '/profile': [{ label: 'Profil', path: '/profile' }],

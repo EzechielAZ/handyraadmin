@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
+import { trackView } from './lib/track'
 import { TitleTooltips } from './components/docs/TitleTooltips'
 import { Suspense, lazy, useEffect } from 'react'
 import Sidebar from './components/layout/Sidebar'
@@ -37,6 +38,13 @@ const Subscriptions    = lazy(() => import('./pages/Subscriptions'))
 const Settings         = lazy(() => import('./pages/Settings'))
 const Categories       = lazy(() => import('./pages/Categories'))
 const AppSettings      = lazy(() => import('./pages/AppSettings'))
+const Analytics        = lazy(() => import('./pages/Analytics'))
+
+function RouteTracker() {
+  const { pathname } = useLocation()
+  useEffect(() => { trackView(pathname) }, [pathname])
+  return null
+}
 
 // ─── Module Documentation ───
 // Les barrels (Releases/, Issues/) exposent désormais `default` grâce au
@@ -160,6 +168,7 @@ function App() {
   return (
     <BrowserRouter>
       <div className="app">
+        <RouteTracker />
         <Sidebar />
         <TitleTooltips />
         <div className="shell">
@@ -203,6 +212,11 @@ function App() {
                 <Route path="/onboarding"     element={
                   <RequirePermission anyOf={['manage_artisans']}>
                     <Onboarding />
+                  </RequirePermission>
+                } />
+                <Route path="/analytics"      element={
+                  <RequirePermission anyOf={['view_analytics']}>
+                    <Analytics />
                   </RequirePermission>
                 } />
                 <Route path="/app-settings"   element={
