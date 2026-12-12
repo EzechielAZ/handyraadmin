@@ -1,0 +1,5 @@
+-- 042 — Résoudre un signalement ne confirme le litige que si l'artisan de la mission est la personne signalée.
+-- Sinon le litige est annulé (REJECTED, poids 0). Le rejet (DISMISSED) est inchangé.
+-- Reste ouvert (non traité ici) : à la création, le litige est ouvert contre l'artisan de la mission quel que soit le signalé,
+-- et fn_check_artisan_disputes compte les litiges « PENDING » → suspension auto possible avant décision, jamais levée par un rejet.
+-- (corps de trg_fn_on_report_resolved : voir migration report_resolve_only_reported_artisan)
