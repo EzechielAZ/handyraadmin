@@ -21,6 +21,7 @@ import {
   Crown
 } from 'lucide-react'
 import { formatDate, formatDateTime, formatStatus } from '../../utils/formatters'
+import RolesCard from './RolesCard'
 import styles from './UserDetail.module.css'
 
 const UserDetail = () => {
@@ -429,6 +430,7 @@ const InfoTab = ({ user }) => (
         </div>
       </div>
     </div>
+    <RolesCard user={user} />
   </div>
 )
 
