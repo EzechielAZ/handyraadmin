@@ -79,12 +79,13 @@ function mail(p: any) {
     + box(`<strong style="font-size:16px;">${esc(p.role)}</strong><br>${esc(p.description)}${exp}${note}`)
     + (access
       ? para('Vous pouvez désormais vous connecter au dashboard avec <strong>l\'adresse e-mail de votre compte Handyra</strong>. Ce rôle vous donne accès à des informations d\'utilisateurs : elles sont confidentielles, ne partagez jamais vos identifiants et ne les utilisez que pour votre mission.')
+      + para('<strong>Vérification en deux étapes obligatoire</strong> : à votre première connexion, le dashboard vous demandera d\'activer une application d\'authentification (Google Authenticator, Authy…). Prévoyez votre téléphone.')
       : para('Ce rôle est une marque de confiance : il ne vous donne pas d\'accès supplémentaire à l\'application. L\'équipe reviendra vers vous pour préciser ce qu\'on attend de vous.'))
   return {
     subject: `Nouveau rôle sur Handyra : ${p.role}`,
     html: shell({ preheader: `Vous êtes désormais « ${p.role} » sur Handyra.`, title: `Bienvenue dans le rôle « ${p.role} »`, body,
       cta: access ? { label: 'Ouvrir le dashboard', url: ADMIN } : undefined,
       foot: 'Une question ? Répondez simplement à cet e-mail.' }),
-    text: `${n ? `Bonjour ${n},\n\n` : ''}Vous avez reçu un nouveau rôle sur Handyra${p.by ? ` par ${p.by}` : ''} : ${p.role}.\n${p.description}\n${p.expiresAt ? `Valable jusqu'au ${fmtDate(p.expiresAt)}.\n` : ''}${access ? `\nConnectez-vous sur ${ADMIN} avec l'e-mail de votre compte. Ces informations sont confidentielles.\n` : ''}\nL'équipe Handyra`,
+    text: `${n ? `Bonjour ${n},\n\n` : ''}Vous avez reçu un nouveau rôle sur Handyra${p.by ? ` par ${p.by}` : ''} : ${p.role}.\n${p.description}\n${p.expiresAt ? `Valable jusqu'au ${fmtDate(p.expiresAt)}.\n` : ''}${access ? `\nConnectez-vous sur ${ADMIN} avec l'e-mail de votre compte ; la vérification en deux étapes (application d'authentification) est obligatoire dès la première connexion. Ces informations sont confidentielles.\n` : ''}\nL'équipe Handyra`,
   }
 }
