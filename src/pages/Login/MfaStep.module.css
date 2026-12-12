@@ -11,3 +11,7 @@
 .err { margin: -4px 0 0; font-size: 13px; color: var(--danger); }
 .link { border: 0; background: transparent; font: inherit; font-size: 13px; color: var(--text-2); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 4px; }
 .link:hover { color: var(--accent-text); text-decoration: underline; }
+
+.row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.btn { font: inherit; font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--accent-border); background: var(--bg); color: var(--accent-text); cursor: pointer; text-decoration: none; }
+.btn:hover { background: var(--accent-subtle); }

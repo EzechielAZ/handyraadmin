@@ -13,6 +13,7 @@ const MfaStep = () => {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [copied, setCopied] = useState(false)
   const [enroll, setEnroll] = useState(null)   // { factorId, qr, secret }
   const started = useRef(false)
   const inputRef = useRef(null)
@@ -27,7 +28,7 @@ const MfaStep = () => {
         for (const f of fl?.all || []) if (f.status === 'unverified') await supabase.auth.mfa.unenroll({ factorId: f.id })
         const { data, error: e } = await supabase.auth.mfa.enroll({ factorType: 'totp', issuer: 'Handyra Admin', friendlyName: `Handyra Admin ${Date.now()}` })
         if (e) throw e
-        setEnroll({ factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret })
+        setEnroll({ factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret, uri: data.totp.uri })
       } catch (e) { setError(e?.message || 'Activation impossible') }
     })()
   }, [enrolling])
@@ -55,6 +56,7 @@ const MfaStep = () => {
     if (v.length === 6) verify(v)
   }
 
+  const copyKey = async () => { try { await navigator.clipboard.writeText(enroll.secret); setCopied(true); setTimeout(() => setCopied(false), 2000) } catch { setError('Copie impossible : sélectionnez la clé manuellement') } }
   const skip = async () => { try { await finishLogin(); navigate('/dashboard') } catch (e) { setError(e?.message || 'Erreur') } }
   const deadline = mfa?.enforceAfter ? new Date(mfa.enforceAfter).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : null
 
@@ -70,13 +72,17 @@ const MfaStep = () => {
           </p>
           <ol className={styles.steps}>
             <li>Installez une application d'authentification (Google Authenticator, Authy, Microsoft Authenticator…).</li>
-            <li>Scannez ce QR code, ou saisissez la clé.</li>
+            <li>Sur ordinateur : scannez le QR code. <b>Sur ce téléphone</b> : touchez « Ouvrir dans mon application » ou copiez la clé.</li>
             <li>Entrez le code à 6 chiffres affiché.</li>
           </ol>
           {enroll ? (
             <div className={styles.qr}>
               <img src={enroll.qr} alt="QR code d'activation" />
               <code>{enroll.secret}</code>
+              <div className={styles.row}>
+                <a className={styles.btn} href={enroll.uri}>Ouvrir dans mon application</a>
+                <button type="button" className={styles.btn} onClick={copyKey}>{copied ? 'Copié ✓' : 'Copier la clé'}</button>
+              </div>
             </div>
           ) : <p className={styles.lead}>{error || 'Préparation…'}</p>}
         </>
