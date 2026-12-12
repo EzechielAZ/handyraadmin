@@ -140,7 +140,23 @@ const loadAdminProfile = async (authUserId) => {
   return { user: { ...userData, role }, role }
 }
 
+// Étape 2FA requise après le mot de passe ?  null = rien à faire.
+// offerEnroll : proposer l'activation (ignorable) tant que l'obligation n'est pas en vigueur — à la connexion seulement.
+const resolveMfa = async ({ offerEnroll }) => {
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+  if (aal?.currentLevel === 'aal2') return null
+  if (aal?.nextLevel === 'aal2') {
+    const { data: f } = await supabase.auth.mfa.listFactors()
+    return { step: 'challenge', factorId: f?.totp?.[0]?.id }
+  }
+  const { data: pol } = await supabase.rpc('mfa_policy')
+  const enforced = !!pol?.enforced
+  if (!enforced && !offerEnroll) return null
+  return { step: 'enroll', enforced, enforceAfter: pol?.enforceAfter || null }
+}
+
 const emptyAuthState = {
+  mfa: null,   // étape 2FA en cours : { step: 'challenge'|'enroll', factorId?, enforced?, enforceAfter? }
   user: null,
   session: null,
   role: null,
@@ -177,6 +193,13 @@ export const useAuthStore = create(
             throw profileError
           }
 
+          const mfa = await resolveMfa({ offerEnroll: true })
+          if (mfa) {
+            // Pas encore authentifié : l'écran de connexion affiche l'étape 2FA
+            set({ mfa, session: data.session, isLoading: false })
+            return { success: false, mfa: true }
+          }
+
           set({
             user: profile.user,
             role: profile.role,
@@ -200,6 +223,18 @@ export const useAuthStore = create(
           toast.error(message)
           return { success: false, error: message }
         }
+      },
+
+      // Appelé une fois la 2FA validée (ou ignorée quand elle n'est pas encore obligatoire)
+      finishLogin: async () => {
+        const { data: { session } } = await supabase.auth.getSession()
+        if (!session) throw new Error('Session expirée')
+        const profile = await loadAdminProfile(session.user.id)
+        set({
+          user: profile.user, role: profile.role, session, mfa: null,
+          isAuthenticated: true, permissions: getPermissionsForRole(profile.role), isLoading: false,
+        })
+        toast.success('Connexion réussie !')
       },
 
       logout: async () => {
@@ -234,6 +269,11 @@ export const useAuthStore = create(
 
           try {
             const profile = await loadAdminProfile(session.user.id)
+            const mfa = await resolveMfa({ offerEnroll: false })
+            if (mfa) {
+              set({ ...emptyAuthState, mfa, session, isLoading: false })
+              return
+            }
             set({
               user: profile.user,
               role: profile.role,

@@ -4,13 +4,14 @@ import { useAuthStore } from '../../store/authStore'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import { Mail, Lock, Eye, EyeOff, LogIn } from 'lucide-react'
+import MfaStep from './MfaStep'
 import styles from './Login.module.css'
 
 const LOGO_URL = 'https://pub-ab55a0ec7dd04f088db5a4ebfbb0c957.r2.dev/logo%20(1).png'
 
 const Login = () => {
   const navigate = useNavigate()
-  const { login, isLoading } = useAuthStore()
+  const { login, isLoading, mfa } = useAuthStore()
 
   const [formData, setFormData] = useState({
     email: '',
@@ -91,6 +92,7 @@ const Login = () => {
 
       <div className={styles.rightPanel}>
         <div className={styles.loginCard}>
+          {mfa ? <MfaStep /> : (<>
           <div className={styles.header}>
             <h2>Connexion</h2>
             <p>Accédez à votre espace d'administration</p>
@@ -146,6 +148,7 @@ const Login = () => {
               Se connecter
             </Button>
           </form>
+          </>)}
 
           <div className={styles.footer}>
             <p>© {new Date().getFullYear()} Handyra. Tous droits réservés.</p>
