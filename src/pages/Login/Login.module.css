@@ -246,3 +246,7 @@
     animation: none;
   }
 }
+@media (max-width: 480px) {
+  .rightPanel { align-items: flex-start; padding: 24px 16px 32px; }
+  .container { overflow-x: hidden; }
+}
