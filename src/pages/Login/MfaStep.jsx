@@ -25,7 +25,7 @@ const MfaStep = () => {
       try {
         const { data: fl } = await supabase.auth.mfa.listFactors()
         for (const f of fl?.all || []) if (f.status === 'unverified') await supabase.auth.mfa.unenroll({ factorId: f.id })
-        const { data, error: e } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Handyra Admin ${Date.now()}` })
+        const { data, error: e } = await supabase.auth.mfa.enroll({ factorType: 'totp', issuer: 'Handyra Admin', friendlyName: `Handyra Admin ${Date.now()}` })
         if (e) throw e
         setEnroll({ factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret })
       } catch (e) { setError(e?.message || 'Activation impossible') }
