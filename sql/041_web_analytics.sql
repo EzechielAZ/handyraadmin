@@ -65,3 +65,5 @@ grant execute on function admin.web_analytics(uuid,int,text) to authenticated;
 -- Rétention : purge hebdomadaire (dimanche 03:00 UTC)
 select cron.unschedule('web-events-purge') where exists (select 1 from cron.job where jobname='web-events-purge');
 select cron.schedule('web-events-purge', '0 3 * * 0', $$delete from admin.web_events where at < now() - interval '180 days'$$);
+
+-- v2 (comparaison période précédente, rebond, pages/visite, langues) : voir migration web_analytics_v2 (fonction admin.web_analytics remplacée)

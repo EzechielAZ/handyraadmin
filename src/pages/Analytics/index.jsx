@@ -1,77 +1,120 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Eye, Users, MousePointerClick, RefreshCw } from 'lucide-react'
+import { Eye, Users, MousePointerClick, Layers, LogOut, RefreshCw, Globe } from 'lucide-react'
 import { adminRpc } from '../../lib/adminRpc'
-import { Spinner } from '../../components/ui'
+import { Button, Select, Spinner } from '../../components/ui'
+import { TrendChart, Donut, HBars, Delta } from '../Missions/MissionCharts'
+import { Kpi } from '../Missions/missionsShared'
+import { relativeTime } from '../Missions/missionsConfig'
+import m from '../Missions/Missions.module.css'
 import styles from './Analytics.module.css'
 
-const PERIODS = [{ d: 7, l: '7 jours' }, { d: 30, l: '30 jours' }, { d: 90, l: '90 jours' }]
-const SITES = [{ v: null, l: 'Tout' }, { v: 'landing', l: 'Site handyra.app' }, { v: 'admin', l: 'Dashboard' }]
+const PERIODS = [
+  { value: '7', label: '7 derniers jours' }, { value: '30', label: '30 derniers jours' },
+  { value: '90', label: '90 derniers jours' }, { value: '365', label: '12 derniers mois' },
+]
+const SITES = [{ id: 'all', label: 'Tout', v: null }, { id: 'landing', label: 'Site handyra.app', v: 'landing' }, { id: 'admin', label: 'Dashboard', v: 'admin' }]
 const SITE_NAME = { landing: 'Site', admin: 'Dashboard' }
 const DEVICE = { mobile: 'Mobile', tablet: 'Tablette', desktop: 'Ordinateur' }
+const DEVICE_COLOR = { mobile: 'var(--accent)', tablet: 'var(--info)', desktop: 'var(--success)' }
+const LANG = { fr: 'Français', en: 'Anglais' }
 const nf = new Intl.NumberFormat('fr-FR')
+const count = (v) => nf.format(Math.round(Number(v) || 0))
 
-const Kpi = ({ icon: Icon, label, value }) => (
-  <div className={styles.kpi}><span className={styles.kpiIcon}><Icon size={16} /></span><div><div className={styles.kpiValue}>{nf.format(value ?? 0)}</div><div className={styles.kpiLabel}>{label}</div></div></div>
-)
-
-const List = ({ title, rows, empty = 'Pas encore de données', render }) => (
-  <section className={styles.card}>
-    <h3>{title}</h3>
-    {rows?.length ? <ul>{rows.map((r, i) => <li key={i}>{render(r)}</li>)}</ul> : <p className={styles.empty}>{empty}</p>}
+const Panel = ({ title, hint, span = 2, center, children }) => (
+  <section className={`${m.panel} ${m[`s${span}`]}`}>
+    <div className={m.panelHead}><span className={m.panelLabel}>{title}</span><span className={m.panelHint}>{hint}</span></div>
+    <div className={`${m.panelBody} ${center ? m.panelCenter : ''}`}>{children}</div>
   </section>
 )
 
 export default function Analytics() {
-  const [days, setDays] = useState(30)
-  const [site, setSite] = useState(null)
-  const { data, isLoading, isFetching, error, refetch } = useQuery({
-    queryKey: ['web-analytics', days, site],
-    queryFn: () => adminRpc('web_analytics', { p_days: days, p_site: site }),
-    staleTime: 60_000,
+  const [days, setDays] = useState('30')
+  const [site, setSite] = useState('all')
+  const v = SITES.find((s) => s.id === site).v
+  const { data: d, isLoading, isFetching, error, refetch, dataUpdatedAt } = useQuery({
+    queryKey: ['web-analytics', days, v],
+    queryFn: () => adminRpc('web_analytics', { p_days: Number(days), p_site: v }),
+    staleTime: 60_000, refetchInterval: 120_000,
   })
-  const max = Math.max(1, ...(data?.daily || []).map((d) => d.views))
-  const total = (data?.devices || []).reduce((a, d) => a + d.sessions, 0) || 1
+  const pv = d?.prev || {}
+  const devTotal = (d?.devices || []).reduce((a, x) => a + x.sessions, 0)
+  const bestDay = d ? [...d.daily].sort((a, b) => b.views - a.views)[0] : null
 
   return (
-    <div className={styles.page}>
-      <header className={styles.head}>
-        <div><h1>Analytiques</h1><p>Visites anonymes : sans cookie, sans IP, sans identifiant persistant. Conservées 180 jours.</p></div>
-        <button type="button" className={styles.refresh} onClick={() => refetch()} aria-label="Actualiser"><RefreshCw size={15} className={isFetching ? styles.spin : ''} /></button>
+    <div className={m.page}>
+      <header className={m.pageHeader}>
+        <div className={m.pageHeaderInner}>
+          <div className={m.headRow}>
+            <nav className={m.tabs} role="tablist" aria-label="Source des visites">
+              {SITES.map((s) => (
+                <button key={s.id} type="button" role="tab" aria-selected={site === s.id}
+                  className={`${m.tab} ${site === s.id ? m.tabActive : ''}`} onClick={() => setSite(s.id)}>{s.label}</button>
+              ))}
+            </nav>
+            <div className={m.actions}>
+              <span className={m.updated} aria-live="polite">{dataUpdatedAt ? `Mis à jour ${relativeTime(dataUpdatedAt)}` : ''}</span>
+              <div className={m.periodSelect}><Select size="md" options={PERIODS} value={days} onChange={setDays} /></div>
+              <Button variant="outline" size="md" icon={RefreshCw} onClick={() => refetch()} isLoading={isFetching} aria-label="Rafraîchir" title="Rafraîchir" />
+            </div>
+          </div>
+        </div>
       </header>
 
-      <div className={styles.filters}>
-        <div className={styles.seg}>{SITES.map((s) => <button key={s.l} type="button" className={site === s.v ? styles.on : ''} onClick={() => setSite(s.v)}>{s.l}</button>)}</div>
-        <div className={styles.seg}>{PERIODS.map((p) => <button key={p.d} type="button" className={days === p.d ? styles.on : ''} onClick={() => setDays(p.d)}>{p.l}</button>)}</div>
-      </div>
-
-      {isLoading ? <div className={styles.center}><Spinner size="lg" /></div>
-        : error ? <p className={styles.err}>{error.message || 'Chargement impossible'}</p>
-        : (<>
-          <div className={styles.kpis}>
-            <Kpi icon={Users} label="Visites (sessions)" value={data.sessions} />
-            <Kpi icon={Eye} label="Pages vues" value={data.views} />
-            <Kpi icon={MousePointerClick} label="Clics (site)" value={data.clicks} />
-          </div>
-
-          <section className={styles.card}>
-            <h3>Pages vues par jour</h3>
-            <div className={styles.chart} role="img" aria-label="Pages vues par jour">
-              {data.daily.map((d) => (
-                <div key={d.day} className={styles.col} title={`${new Date(d.day).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} : ${d.views} vues, ${d.sessions} visites`}>
-                  <span style={{ height: `${Math.max(2, (d.views / max) * 100)}%` }} />
-                </div>
-              ))}
+      <div className={m.content}>
+        {isLoading ? <div className={m.loading}><Spinner size="lg" /></div>
+          : error ? <div className={m.errorBox}><strong>Erreur :</strong> {error.message || 'Chargement impossible'}</div>
+          : (<>
+            <div className={`${m.stats} ${styles.kpis}`}>
+              <Kpi icon={Users} label="Visites" value={count(d.sessions)} delta={<Delta current={d.sessions} previous={pv.sessions} />} sub="Sessions anonymes" />
+              <Kpi icon={Eye} tone="info" label="Pages vues" value={count(d.views)} delta={<Delta current={d.views} previous={pv.views} />}
+                sub={bestDay?.views ? `Pic : ${count(bestDay.views)} le ${bestDay.bucket.slice(8)}/${bestDay.bucket.slice(5, 7)}` : 'Aucune vue'} />
+              <Kpi icon={MousePointerClick} tone="success" label="Clics" value={count(d.clicks)} delta={<Delta current={d.clicks} previous={pv.clicks} />} sub="Boutons et liens du site" />
+              <Kpi icon={Layers} label="Pages par visite" value={d.pages_per_session ?? '—'} delta={<Delta current={d.pages_per_session} previous={pv.pages_per_session} />} sub="Profondeur de navigation" />
+              <Kpi icon={LogOut} tone="warning" label="Taux de rebond" value={d.bounce_rate != null ? `${d.bounce_rate} %` : '—'}
+                delta={<Delta current={d.bounce_rate} previous={pv.bounce_rate} invert />} sub="Visites d'une seule page" />
+              <Kpi icon={Globe} tone="info" label="Origine principale" value={d.referrers[0]?.referrer?.replace(/^www\./, '') || 'Direct'}
+                sub={d.referrers[0] ? `${count(d.referrers[0].sessions)} visite(s)` : 'Aucun site référent'} />
             </div>
-          </section>
 
-          <div className={styles.grid}>
-            <List title="Pages les plus vues" rows={data.pages} render={(r) => <><span className={styles.main}>{r.path}<em>{SITE_NAME[r.site]}</em></span><b>{nf.format(r.views)}</b></>} />
-            <List title="Clics les plus fréquents" rows={data.clicked} render={(r) => <><span className={styles.main}>{r.label}<em>{r.path}</em></span><b>{nf.format(r.clicks)}</b></>} />
-            <List title="Origine des visites" rows={data.referrers} empty="Surtout des accès directs" render={(r) => <><span className={styles.main}>{r.referrer}</span><b>{nf.format(r.sessions)}</b></>} />
-            <List title="Appareils" rows={data.devices} render={(r) => <><span className={styles.main}>{DEVICE[r.device] || r.device}</span><b>{Math.round((r.sessions / total) * 100)} %</b></>} />
-          </div>
-        </>)}
+            <div className={m.grid}>
+              <Panel span={4} title="Évolution" hint={`${d.days} jours · comparé à la période précédente`}>
+                <TrendChart data={d.daily} bucket="day" format={count} series={[
+                  { key: 'views', label: 'Pages vues', color: 'var(--accent)', area: true },
+                  { key: 'sessions', label: 'Visites', color: 'var(--success)' },
+                  { key: 'clicks', label: 'Clics', color: 'var(--warning)' },
+                ]} />
+              </Panel>
+
+              <Panel span={2} center title="Appareils" hint="Part des visites">
+                <Donut format={count} centerValue={devTotal} centerLabel="Visites"
+                  items={d.devices.map((x) => ({ label: DEVICE[x.device] || x.device, value: x.sessions, color: DEVICE_COLOR[x.device] }))} />
+              </Panel>
+
+              <Panel span={3} title="Pages les plus vues" hint="Top 10">
+                <HBars valueFormat={count} empty="Pas encore de visites sur la période"
+                  items={d.pages.map((p) => ({ label: p.path, value: p.views, meta: `${SITE_NAME[p.site]} · ${count(p.sessions)} visite(s)` }))} />
+              </Panel>
+
+              <Panel span={3} title="Clics les plus fréquents" hint="Site handyra.app">
+                <HBars valueFormat={count} color="var(--success)" empty="Aucun clic enregistré sur la période"
+                  items={d.clicked.map((c) => ({ label: c.label, value: c.clicks }))} />
+              </Panel>
+
+              <Panel span={3} title="Origine des visites" hint="Sites référents">
+                <HBars valueFormat={count} color="var(--info)" empty="Surtout des accès directs"
+                  items={d.referrers.map((r) => ({ label: r.referrer, value: r.sessions }))} />
+              </Panel>
+
+              <Panel span={3} title="Langue du navigateur" hint="Part des visites">
+                <HBars valueFormat={count} color="var(--accent)" empty="Pas encore de données"
+                  items={d.langs.map((l) => ({ label: LANG[l.lang] || l.lang.toUpperCase(), value: l.sessions }))} />
+              </Panel>
+            </div>
+
+            <p className={styles.note}>Mesure anonyme : aucun cookie, aucune adresse IP, aucun identifiant qui suit le visiteur. Données conservées 180 jours.</p>
+          </>)}
+      </div>
     </div>
   )
 }
