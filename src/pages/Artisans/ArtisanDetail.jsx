@@ -17,6 +17,7 @@ import ArtisanEditDrawer from './ArtisanEditDrawer'
 import SuspendFields, { EMPTY_SUSPEND, toSuspendPayload } from './SuspendFields'
 import { useArtisanEdit } from '../../hooks/useArtisanEdit'
 import { DOC_TYPE_LABEL, ID_DOC_LABEL, REJECTION_LABEL } from './kycLabels'
+import RolesCard from '../Users/RolesCard'
 import styles from './ArtisanDetail.module.css'
 
 /* ─────────────────────────────────────────────
@@ -1498,6 +1499,9 @@ const InfoTab = ({ artisan, trade, onOpenKYC }) => {
           </div>
         </div>
       </Card>
+      <div style={{ gridColumn: '1 / -1' }}>
+        <RolesCard user={{ id_user: artisan.id_artisan, full_name: artisan.user?.full_name, email: artisan.user?.email }} />
+      </div>
     </div>
   )
 }
