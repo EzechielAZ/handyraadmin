@@ -11,3 +11,10 @@
 -- add_user_notes, set_user_status. 12 + 3 fonctions admin.* migrées ; ajout de _perm_assert (2FA + liaison de session) sur les
 -- fonctions qui n'avaient qu'un has_role. Débannissement et réactivation d'un artisan banni restent réservés au SUPER_ADMIN.
 -- Parité vérifiée rôle par rôle (artisans_list, user_detail_section money/messages/core/activity).
+
+-- Lot 2 (migration « perm_guards_batch2_dashboard_hpo_missions_payments ») :
+-- dashboard_* -> view_dashboard_data ; hpo_* -> view_hpo ; missions_list / mission_detail -> view_missions|manage_missions
+-- (OPERATIONS peut désormais lire le détail d'une mission, aligné sur _missions_assert) ; reports_list -> view_reports|manage_reports ;
+-- payments_list / payments_stats -> view_payments|manage_payments (MODERATOR n'y a plus accès, aligné sur _finance_assert).
+-- Chaque garde vérifie d'abord que l'ensemble de rôles remplacé est bien celui attendu, sinon la migration échoue.
+-- NB : les tables public.hpo_* n'existent pas encore en base (le module HPO échoue après la garde, indépendamment des permissions).
