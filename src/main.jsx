@@ -7,6 +7,10 @@ import { NetworkManager } from './components/network/NetworkManager'
 import { queryClient } from './lib/queryClient'
 import './styles/global.css'
 import './index.css'
+import { reloadOnceForNewVersion } from './lib/chunkRecovery'
+
+// Nouvelle version déployée pendant que l'onglet était ouvert : les anciens fichiers n'existent plus → on recharge une fois.
+window.addEventListener('vite:preloadError', (e) => { if (reloadOnceForNewVersion()) e.preventDefault() })
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

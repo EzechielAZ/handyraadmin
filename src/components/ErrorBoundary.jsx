@@ -1,5 +1,6 @@
 import React from 'react'
 import { useLocation } from 'react-router-dom'
+import { isChunkError, reloadOnceForNewVersion } from '../lib/chunkRecovery'
 
 const safeMessage = (error) => {
   try {
@@ -27,6 +28,7 @@ class Boundary extends React.Component {
   componentDidCatch(error) {
     // Un console.error personnalisé peut lui-même lever une exception : on l'isole
     try { console.error(error) } catch { /* ignoré */ }
+    if (isChunkError(error)) reloadOnceForNewVersion()
   }
 
   componentDidUpdate(prevProps) {
