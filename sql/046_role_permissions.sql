@@ -24,3 +24,8 @@
 -- Parité vérifiée 48/48 contre l'ancienne table. Seuls restent liés au rôle, volontairement : débannissement, réactivation d'un artisan
 -- banni, gestion des accès (SUPER_ADMIN), écritures app_settings / categories (RLS is_super_admin).
 -- Test de non-régression : sql/tests/rbac_parity.sql
+
+-- Nettoyage (migration « perm_menus_onboarding_cleanup ») : manage_artisans / manage_users supprimées (doublons).
+-- Menus et routes : Artisans/Badges -> view_artisans, Utilisateurs -> view_users, Onboarding -> manage_onboarding.
+-- docs_onb_* passaient par docs_assert_admin sans domaine : tout admin actif (dont Marketing) pouvait lister/supprimer l'onboarding.
+-- Elles exigent désormais manage_onboarding (admin._onb_assert). Audit : aucune fonction admin.* à p_admin_id sans garde.

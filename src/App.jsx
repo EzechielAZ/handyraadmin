@@ -203,12 +203,12 @@ function App() {
               <Routes>
                 <Route path="/"               element={<Navigate to="/dashboard" replace />} />
                 <Route path="/dashboard"      element={<DashboardGate />} />
-                <Route path="/artisans"       element={<Artisans />} />
-                <Route path="/artisans/:id"   element={<ArtisanDetail />} />
+                <Route path="/artisans"       element={<RequirePermission anyOf={['view_artisans']}><Artisans /></RequirePermission>} />
+                <Route path="/artisans/:id"   element={<RequirePermission anyOf={['view_artisans']}><ArtisanDetail /></RequirePermission>} />
                 <Route path="/missions"       element={<Missions />} />
                 <Route path="/missions/:id"   element={<MissionDetail />} />
-                <Route path="/users"          element={<Users />} />
-                <Route path="/users/:id"      element={<UserDetail />} />
+                <Route path="/users"          element={<RequirePermission anyOf={['view_users']}><Users /></RequirePermission>} />
+                <Route path="/users/:id"      element={<RequirePermission anyOf={['view_users']}><UserDetail /></RequirePermission>} />
                 <Route path="/payments"       element={<Payments />} />
                 <Route path="/hpo"            element={<HPO />}>
                   <Route index               element={<HPOIndex />} />
@@ -230,7 +230,7 @@ function App() {
                   </RequirePermission>
                 } />
                 <Route path="/onboarding"     element={
-                  <RequirePermission anyOf={['manage_artisans']}>
+                  <RequirePermission anyOf={['manage_onboarding']}>
                     <Onboarding />
                   </RequirePermission>
                 } />

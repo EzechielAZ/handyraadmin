@@ -50,10 +50,10 @@ export const mainNavigation = [
     label: 'Communauté',
     icon: Users,
     children: [
-      { id: 'artisans', label: 'Artisans', path: '/artisans', permissions: ['manage_artisans'], badge: 'KYCs en attente' },
-      { id: 'onboarding', label: 'Onboarding', path: '/onboarding', permissions: ['manage_artisans'] },
-      { id: 'users', label: 'Utilisateurs', path: '/users', permissions: ['manage_users'] },
-      { id: 'badges', label: 'Badges', path: '/badges', permissions: ['manage_artisans'] },
+      { id: 'artisans', label: 'Artisans', path: '/artisans', permissions: ['view_artisans'], badge: 'KYCs en attente' },
+      { id: 'onboarding', label: 'Onboarding', path: '/onboarding', permissions: ['manage_onboarding'] },
+      { id: 'users', label: 'Utilisateurs', path: '/users', permissions: ['view_users'] },
+      { id: 'badges', label: 'Badges', path: '/badges', permissions: ['view_artisans'] },
     ],
   },
   {

@@ -11,9 +11,9 @@ export const getPermissionsForRole = (role) => {
   const permissions = {
     SUPER_ADMIN: [
       'view_dashboard',
-      'manage_artisans',
+      'view_artisans', 'review_kyc', 'moderate_artisans', 'manage_onboarding',
       'manage_missions',
-      'manage_users',
+      'view_users', 'set_user_status',
       'manage_payments',
       'manage_hpo',
       'manage_hardware',
@@ -43,9 +43,9 @@ export const getPermissionsForRole = (role) => {
     ],
     ADMIN: [
       'view_dashboard',
-      'manage_artisans',
+      'view_artisans', 'review_kyc', 'moderate_artisans', 'manage_onboarding',
       'manage_missions',
-      'manage_users',
+      'view_users', 'set_user_status',
       'manage_payments',
       'manage_hpo',
       'manage_hardware',
@@ -69,8 +69,8 @@ export const getPermissionsForRole = (role) => {
     ],
     MODERATOR: [
       'view_dashboard',
-      'manage_artisans',
-      'manage_users',
+      'view_artisans', 'review_kyc', 'manage_onboarding',
+      'view_users',
       'view_missions',
       'view_reports',
       // Documentation — lecture + écriture features/pages/issues
@@ -99,7 +99,7 @@ export const getPermissionsForRole = (role) => {
     OPERATIONS: [
       'view_dashboard',
       'manage_missions',
-      'manage_artisans',
+      'manage_onboarding',
       'manage_hpo',
       'manage_hardware',
       'view_reports',
