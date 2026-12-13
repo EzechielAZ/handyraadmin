@@ -63,7 +63,6 @@ export const mainNavigation = [
     children: [
       { id: 'missions', label: 'Missions', path: '/missions', permissions: ['manage_missions', 'view_missions'] },
       { id: 'calendar', label: 'Calendrier', path: '/calendar', permissions: ['manage_missions', 'view_missions'] },
-      { id: 'logistics', label: 'Logistique', path: '/logistics', permissions: ['manage_hardware', 'manage_missions'] },
       { id: 'hardware', label: 'Quincailleries', path: '/hardware', permissions: ['manage_hardware'] },
       { id: 'supervisors', section: 'HPO', label: 'Superviseurs', path: '/hpo/supervisors', permissions: ['manage_hpo'] },
       { id: 'agents', section: 'HPO', label: 'Agents HPO', path: '/hpo/agents', permissions: ['manage_hpo'] },
