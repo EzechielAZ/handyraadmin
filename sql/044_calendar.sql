@@ -1,0 +1,5 @@
+-- 044 — Calendrier des missions (migration calendar_missions)
+-- admin.calendar_missions(p_admin_id, p_from, p_to, p_kind, p_category_id, p_statuses, p_unassigned, p_attention) : missions d'une fenêtre (≤ 45 j, 2 500 max).
+--   Date d'une mission = scheduled_at si planifiée, sinon created_at (heure de la demande pour les immédiates).
+-- admin.calendar_insights(p_admin_id) : alertes temps réel (à attribuer 48 h, en retard, démarrent sous 2 h, conflits d'agenda),
+--   prochaines missions, non attribuées, en retard, charge des 14 jours. Garde : admin._missions_assert (lecture).

@@ -184,6 +184,7 @@ export const breadcrumbs = {
   ],
 
   '/missions': [{ label: 'Missions', path: '/missions' }],
+  '/calendar': [{ label: 'Calendrier', path: '/calendar' }],
   '/missions/:id': [
     { label: 'Missions', path: '/missions' },
     { label: 'Détails mission' },

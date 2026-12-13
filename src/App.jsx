@@ -39,6 +39,7 @@ const Settings         = lazy(() => import('./pages/Settings'))
 const Categories       = lazy(() => import('./pages/Categories'))
 const AppSettings      = lazy(() => import('./pages/AppSettings'))
 const Analytics        = lazy(() => import('./pages/Analytics'))
+const Calendar         = lazy(() => import('./pages/Calendar'))
 
 function RouteTracker() {
   const { pathname } = useLocation()
@@ -212,6 +213,11 @@ function App() {
                 <Route path="/onboarding"     element={
                   <RequirePermission anyOf={['manage_artisans']}>
                     <Onboarding />
+                  </RequirePermission>
+                } />
+                <Route path="/calendar"       element={
+                  <RequirePermission anyOf={['manage_missions', 'view_missions']}>
+                    <Calendar />
                   </RequirePermission>
                 } />
                 <Route path="/analytics"      element={
