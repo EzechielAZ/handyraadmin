@@ -380,6 +380,18 @@ export const useAuthStore = create(
 
       clearError: () => set({ error: null }),
 
+      // Recharge les permissions depuis la base (changement de matrice, retrait de rôle) sans reconnexion.
+      refreshPermissions: async () => {
+        if (!get().isAuthenticated) return
+        try {
+          const { data: perms, error } = await supabase.rpc('get_my_permissions')
+          if (error || !Array.isArray(perms)) return
+          const cur = get().permissions
+          if (perms.length === cur.length && perms.every((p) => cur.includes(p))) return
+          set({ permissions: perms })
+        } catch { /* silencieux */ }
+      },
+
       // Check permissions
       hasPermission: (permission) => {
         return get().permissions.includes(permission)

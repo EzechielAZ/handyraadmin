@@ -119,6 +119,16 @@ function App() {
     return () => subscription.unsubscribe()
   }, [])
 
+  // Permissions toujours à jour : au retour sur l'onglet et toutes les 5 minutes.
+  useEffect(() => {
+    if (!isAuthenticated) return undefined
+    const refresh = () => useAuthStore.getState().refreshPermissions()
+    const onVisible = () => { if (document.visibilityState === 'visible') refresh() }
+    const t = setInterval(refresh, 5 * 60 * 1000)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVisible) }
+  }, [isAuthenticated])
+
   // Sous-domaine public des testeurs (VITE_PORTAL_URL) : il ne sert QUE le portail, jamais l'administration.
   const portalHost = (() => { try { return import.meta.env.VITE_PORTAL_URL ? new URL(import.meta.env.VITE_PORTAL_URL).hostname : '' } catch { return '' } })()
   const isPublicPath = ['/join/', '/onboard/', '/set-password'].some((x) => window.location.pathname.startsWith(x))

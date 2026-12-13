@@ -1,7 +1,8 @@
 import { Fragment, useMemo } from 'react'
 import { Check, Lock } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { Spinner } from '../../components/ui'
+import { useState } from 'react'
+import { Button, Modal, Spinner } from '../../components/ui'
 import { useRolesMatrix, usePermissionSet } from '../../hooks/useRolesAdmin'
 import { ACCESS_ORDER, accessLabel } from './rolesConfig'
 import m from '../Missions/Missions.module.css'
@@ -10,6 +11,7 @@ import s from './Roles.module.css'
 export default function MatrixTab({ data }) {
   const { data: mx, isLoading } = useRolesMatrix()
   const set = usePermissionSet()
+  const [ask, setAsk] = useState(null)
   const count = Object.fromEntries(data.accessRoles.map((r) => [r.roleName, r.members]))
   const has = useMemo(() => new Set((mx?.grants || []).map((g) => `${g.role}|${g.permission}`)), [mx])
   const groups = useMemo(() => {
@@ -25,11 +27,15 @@ export default function MatrixTab({ data }) {
   if (isLoading) return <div className={m.loading}><Spinner size="lg" /></div>
   if (!mx) return null
 
+  const apply = ({ role, p, on }) => set.mutate({ role, permission: p.code, granted: !on }, {
+    onSuccess: () => toast.success(`${p.label} · ${accessLabel(role)} : ${on ? 'retiré' : 'accordé'}`, { duration: 1800 }),
+  })
+
+  // Confirmation : retrait pour un rôle qui a des membres, ou octroi d'une permission d'écriture.
   const toggle = (role, p, on) => {
     if (!mx.canEdit || role === 'SUPER_ADMIN' || p.locked) return
-    set.mutate({ role, permission: p.code, granted: !on }, {
-      onSuccess: () => toast.success(`${p.label} · ${accessLabel(role)} : ${on ? 'retiré' : 'accordé'}`, { duration: 1800 }),
-    })
+    const risky = (on && (count[role] ?? 0) > 0) || (!on && p.code.startsWith('manage_')) || (!on && p.enforced && p.group === 'Communauté')
+    if (risky) setAsk({ role, p, on }); else apply({ role, p, on })
   }
 
   return (
@@ -74,6 +80,13 @@ export default function MatrixTab({ data }) {
           </table>
         </div>
       </div>
+      <Modal isOpen={!!ask} onClose={() => setAsk(null)} title={ask?.on ? 'Retirer cette permission ?' : 'Accorder cette permission ?'} size="sm"
+        footer={<><Button variant="outline" onClick={() => setAsk(null)}>Annuler</Button>
+          <Button variant={ask?.on ? 'danger' : 'primary'} onClick={() => { apply(ask); setAsk(null) }}>{ask?.on ? 'Retirer' : 'Accorder'}</Button></>}>
+        {ask && <p><b>{ask.p.label}</b> — rôle <b>{accessLabel(ask.role)}</b>
+          {ask.on ? ` (${count[ask.role] ?? 0} membre(s) concerné(s)). Ils perdront cet accès${ask.p.enforced ? ' immédiatement' : ' à leur prochain rechargement'}.`
+            : '. Les membres de ce rôle pourront effectuer cette action.'}</p>}
+      </Modal>
     </section>
   )
 }
