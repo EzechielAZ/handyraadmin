@@ -3,7 +3,7 @@ import { Plus, X, ShieldCheck, ShieldAlert } from 'lucide-react'
 import { Button, Modal } from '../../components/ui'
 import { useRoleChange } from '../../hooks/useRolesAdmin'
 import { formatDate } from '../../utils/formatters'
-import { accessLabel, ACCESS_ORDER, ago } from './rolesConfig'
+import { accessLabel, ago } from './rolesConfig'
 import GrantModal from './GrantModal'
 import m from '../Missions/Missions.module.css'
 import s from './Roles.module.css'
@@ -12,7 +12,7 @@ export default function MembersTab({ data }) {
   const [grant, setGrant] = useState(null)       // { scope, code }
   const [revoke, setRevoke] = useState(null)     // { scope, userId, name, code, label }
   const change = useRoleChange()
-  const members = [...data.accessMembers].sort((a, b) => ACCESS_ORDER.indexOf(a.roleName) - ACCESS_ORDER.indexOf(b.roleName))
+  const members = data.accessMembers
   const label = (c) => data.projectRoles.find((r) => r.code === c)?.label || c
 
   const doRevoke = () => change.mutate(

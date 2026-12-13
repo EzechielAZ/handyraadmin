@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Search, Mail, X } from 'lucide-react'
 import { Button, Modal, Select } from '../../components/ui'
 import { useFindUsers, useRoleChange } from '../../hooks/useRolesAdmin'
-import { accessLabel, ACCESS_ORDER } from './rolesConfig'
+
 import s from './Roles.module.css'
 
 /** Attribution d'un rôle (accès dashboard ou rôle projet) à un utilisateur recherché. */
@@ -17,7 +17,7 @@ export default function GrantModal({ isOpen, onClose, data, initialScope = 'ACCE
   const change = useRoleChange()
 
   const options = scope === 'ACCESS'
-    ? ACCESS_ORDER.filter((r) => r !== 'SUPER_ADMIN').map((r) => ({ value: r, label: accessLabel(r) }))
+    ? data.accessRoles.filter((r) => r.isActive && r.roleName !== 'SUPER_ADMIN').map((r) => ({ value: r.roleName, label: r.label }))
     : data.projectRoles.filter((r) => r.isActive).map((r) => ({ value: r.code, label: r.label }))
   const desc = scope === 'ACCESS' ? data.accessRoles.find((r) => r.roleName === code)?.description : data.projectRoles.find((r) => r.code === code)?.description
   const close = () => { setQ(''); setUser(null); setCode(initialCode); setNote(''); setUntil(''); onClose() }

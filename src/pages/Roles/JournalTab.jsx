@@ -8,7 +8,7 @@ import m from '../Missions/Missions.module.css'
 import s from './Roles.module.css'
 
 const SIZE = 25
-const SCOPES = [{ value: 'all', label: 'Tous les types' }, { value: 'ACCESS', label: 'Accès dashboard' }, { value: 'PROJECT', label: 'Rôles projet' }, { value: 'PERMISSION', label: 'Permissions' }]
+const SCOPES = [{ value: 'all', label: 'Tous les types' }, { value: 'ACCESS', label: 'Accès dashboard' }, { value: 'PROJECT', label: 'Rôles projet' }, { value: 'PERMISSION', label: 'Permissions' }, { value: 'ROLE', label: 'Rôles d\'accès' }]
 
 export default function JournalTab() {
   const [scope, setScope] = useState('all')
@@ -39,7 +39,7 @@ export default function JournalTab() {
                       <td><div className={s.who}><span title={formatDate(e.at)}>{ago(e.at)}</span><span>{formatDate(e.at)}</span></div></td>
                       <td><span className={`${s.pill} ${e.kind === 'GRANT' ? s.ok : s.ko}`}>{e.kind === 'GRANT' ? <UserPlus size={12} /> : <UserMinus size={12} />}{e.kind === 'GRANT' ? 'Attribué' : 'Retiré'}</span></td>
                       <td><b>{e.user || '—'}</b></td>
-                      <td><div className={s.who}><b>{e.scope === 'ACCESS' ? accessLabel(e.role) : e.scope === 'PERMISSION' ? `${accessLabel(e.code)} · ${e.role.split(' · ').slice(1).join(' · ')}` : e.role}</b><span>{SCOPE_LABEL[e.scope] || e.scope}{e.expiresAt ? ` · jusqu'au ${formatDate(e.expiresAt)}` : ''}</span></div></td>
+                      <td><div className={s.who}><b>{e.scope === 'ACCESS' ? accessLabel(e.role) : (e.scope === 'PERMISSION' || e.scope === 'ROLE') ? `${accessLabel(e.code)} · ${e.role.split(' · ').slice(1).join(' · ')}` : e.role}</b><span>{SCOPE_LABEL[e.scope] || e.scope}{e.expiresAt ? ` · jusqu'au ${formatDate(e.expiresAt)}` : ''}</span></div></td>
                       <td>{e.by || '—'}</td>
                       <td>{e.notify === 'SENT' ? <Mail size={15} className={s.yes} title="Notifié" /> : <MailX size={15} className={e.notify === 'FAILED' ? '' : s.no} style={e.notify === 'FAILED' ? { color: 'var(--danger)' } : undefined} title={e.notify === 'FAILED' ? 'E-mail en échec' : 'Non notifié'} />}</td>
                     </tr>

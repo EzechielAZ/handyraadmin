@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 import { useState } from 'react'
 import { Button, Modal, Spinner } from '../../components/ui'
 import { useRolesMatrix, usePermissionSet } from '../../hooks/useRolesAdmin'
-import { ACCESS_ORDER, accessLabel } from './rolesConfig'
+import { accessLabel } from './rolesConfig'
 import m from '../Missions/Missions.module.css'
 import s from './Roles.module.css'
 
@@ -13,6 +13,7 @@ export default function MatrixTab({ data }) {
   const set = usePermissionSet()
   const [ask, setAsk] = useState(null)
   const count = Object.fromEntries(data.accessRoles.map((r) => [r.roleName, r.members]))
+  const roles = (mx?.roles || []).map((r) => r.roleName)
   const has = useMemo(() => new Set((mx?.grants || []).map((g) => `${g.role}|${g.permission}`)), [mx])
   const groups = useMemo(() => {
     const out = []
@@ -49,15 +50,15 @@ export default function MatrixTab({ data }) {
         </p>
         <div className={s.wrap}>
           <table className={`${s.tbl} ${s.mx}`}>
-            <thead><tr><th>Permission</th>{ACCESS_ORDER.map((r) => <th key={r}>{accessLabel(r)}<div className={s.code}>{count[r] ?? 0} membre(s)</div></th>)}</tr></thead>
+            <thead><tr><th>Permission</th>{roles.map((r) => <th key={r}>{accessLabel(r)}<div className={s.code}>{count[r] ?? 0} membre(s)</div></th>)}</tr></thead>
             <tbody>
               {groups.map((g) => (
                 <Fragment key={g.name}>
-                  <tr className={s.grp}><td colSpan={ACCESS_ORDER.length + 1}>{g.name}</td></tr>
+                  <tr className={s.grp}><td colSpan={roles.length + 1}>{g.name}</td></tr>
                   {g.rows.map((p) => (
                     <tr key={p.code}>
                       <td><div className={s.permCell}><span>{p.label}</span><span className={`${s.pill} ${p.enforced ? s.ok : ''}`}>{p.enforced ? 'Serveur' : 'Menus'}</span></div></td>
-                      {ACCESS_ORDER.map((role) => {
+                      {roles.map((role) => {
                         const on = role === 'SUPER_ADMIN' || has.has(`${role}|${p.code}`)
                         const fixed = role === 'SUPER_ADMIN' || p.locked || !mx.canEdit
                         return (

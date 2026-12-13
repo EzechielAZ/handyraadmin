@@ -4,15 +4,18 @@ import { RefreshCw, Users, ShieldCheck, Tag, ScrollText } from 'lucide-react'
 import { Button, Spinner } from '../../components/ui'
 import { Kpi } from '../Missions/missionsShared'
 import { useRolesOverview } from '../../hooks/useRolesAdmin'
+import { setRoleLabels } from './rolesConfig'
 import m from '../Missions/Missions.module.css'
 
 const Members = lazy(() => import('./MembersTab'))
+const AccessRoles = lazy(() => import('./AccessRolesTab'))
 const Matrix = lazy(() => import('./MatrixTab'))
 const ProjectRoles = lazy(() => import('./ProjectRolesTab'))
 const Journal = lazy(() => import('./JournalTab'))
 
 const TABS = [
   { id: 'members', label: 'Membres et accès' },
+  { id: 'access', label: 'Rôles d\'accès' },
   { id: 'matrix', label: 'Matrice des permissions' },
   { id: 'project', label: 'Rôles projet' },
   { id: 'journal', label: 'Journal' },
@@ -24,6 +27,8 @@ export default function Roles() {
   const qc = useQueryClient()
   const fetching = useIsFetching({ queryKey: ['roles-admin'] })
   const { data, isLoading, error } = useRolesOverview()
+
+  if (data) setRoleLabels(data.accessRoles)
 
   const kpi = useMemo(() => data && ({
     access: data.accessMembers.length,
@@ -65,6 +70,7 @@ export default function Roles() {
             )}
             <Suspense fallback={<Fallback />}>
               {tab === 'members' && <Members data={data} />}
+              {tab === 'access' && <AccessRoles data={data} onOpenMatrix={() => setTab('matrix')} />}
               {tab === 'matrix' && <Matrix data={data} />}
               {tab === 'project' && <ProjectRoles data={data} />}
               {tab === 'journal' && <Journal />}

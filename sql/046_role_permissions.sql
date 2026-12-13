@@ -29,3 +29,9 @@
 -- Menus et routes : Artisans/Badges -> view_artisans, Utilisateurs -> view_users, Onboarding -> manage_onboarding.
 -- docs_onb_* passaient par docs_assert_admin sans domaine : tout admin actif (dont Marketing) pouvait lister/supprimer l'onboarding.
 -- Elles exigent désormais manage_onboarding (admin._onb_assert). Audit : aucune fonction admin.* à p_admin_id sans garde.
+
+-- Rôles d'accès personnalisables (migration « access_roles_custom ») : admin.roles gagne label / is_system / is_active / sort ;
+-- le CHECK sur la liste fermée est remplacé par un contrôle de format. admin.access_role_upsert (SUPER_ADMIN) crée / modifie /
+-- désactive (jamais de suppression ; refus s'il reste des membres ; SUPER_ADMIN et rôles système protégés) et peut copier les
+-- permissions d'un rôle existant (hors permissions verrouillées). user_access_role_grant ignore les rôles désactivés et écrit le
+-- libellé dans l'e-mail. Le Journal trace créations / désactivations (scope ROLE).

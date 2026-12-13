@@ -6,7 +6,8 @@ import { formatDate } from '../../utils/formatters'
 import styles from './RolesCard.module.css'
 
 const ACCESS_LABEL = { ADMIN: 'Administrateur', MODERATOR: 'Modérateur', FINANCE: 'Finance', OPERATIONS: 'Opérations', MARKETING: 'Marketing' }
-const accessName = (n) => ACCESS_LABEL[n] || n
+let dyn = {}
+const accessName = (n) => dyn[n] || ACCESS_LABEL[n] || n
 
 /** Carte « Rôles » de la fiche utilisateur : rôles projet (étiquettes) + accès dashboard, avec notification e-mail. */
 const RolesCard = ({ user }) => {
@@ -18,6 +19,7 @@ const RolesCard = ({ user }) => {
   if (isLoading) return <div className={styles.card}><Spinner size="sm" /></div>
   if (!data) return null
   const { projectRoles, accessRole, catalog, canManageAccess, hasEmail, history } = data
+  dyn = Object.fromEntries(catalog.access.map((r) => [r.roleName, r.label]))
 
   const doRevoke = () => act.mutate(
     confirm.scope === 'PROJECT' ? { action: 'revokeProject', code: confirm.code } : { action: 'revokeAccess' },

@@ -6,6 +6,7 @@ import Sidebar from './components/layout/Sidebar'
 import TopBar from './components/layout/TopBar'
 import { Spinner, Unavailable } from './components/ui'
 import { useAuthStore } from './store/authStore'
+import { mainNavigation } from './constants/nav'
 import { supabase } from './lib/supabase'
 import ErrorBoundary from './components/ErrorBoundary'
 import Dashboard from './pages/Dashboard'
@@ -89,10 +90,15 @@ const RequirePermission = ({ anyOf, children }) => {
 
 /** Les rôles sans accès au tableau de bord (ex. Marketing) atterrissent sur leur première page autorisée. */
 const DashboardGate = () => {
-  const can = useAuthStore((s) => s.permissions.includes('view_dashboard'))
-  const analytics = useAuthStore((s) => s.permissions.includes('view_analytics'))
-  if (can) return <Dashboard />
-  return <Navigate to={analytics ? '/analytics' : '/login'} replace />
+  const permissions = useAuthStore((s) => s.permissions)
+  if (permissions.includes('view_dashboard')) return <Dashboard />
+  // Rôle sans tableau de bord (Marketing, rôle personnalisé…) : première page de la navigation qui lui est ouverte.
+  const first = mainNavigation
+    .flatMap((d) => (d.children ? d.children : [d]))
+    .find((p) => p.path && p.path !== '/dashboard' && p.path !== '/logout' && (!p.permissions || p.permissions.some((x) => permissions.includes(x))))
+  if (first) return <Navigate to={first.path} replace />
+  return <Unavailable variant="forbidden" code="403" title="Aucun accès configuré"
+    description="Votre rôle n'ouvre encore aucune page. Contactez un super administrateur." />
 }
 
 const NotFound = () => {

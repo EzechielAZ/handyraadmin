@@ -70,3 +70,12 @@ export const usePermissionSet = () => {
     onSettled: () => { qc.invalidateQueries({ queryKey: MATRIX }); qc.invalidateQueries({ queryKey: ['roles-admin', 'events'] }) },
   })
 }
+
+export const useAccessRoleUpsert = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (a) => adminRpc('access_role_upsert', { p_name: a.name, p_label: a.label, p_description: a.description || null, p_copy_from: a.copyFrom || null, p_is_active: a.isActive ?? true }),
+    onSuccess: (r) => { qc.invalidateQueries({ queryKey: ['roles-admin'] }); qc.invalidateQueries({ queryKey: ['user-roles'] }); toast.success(r?.created ? 'Rôle créé' : 'Rôle enregistré') },
+    onError: (e) => toast.error(e?.message || 'Enregistrement impossible'),
+  })
+}
