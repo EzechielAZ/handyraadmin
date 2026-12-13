@@ -1,0 +1,6 @@
+-- 043 — Litiges artisans : règles corrigées (migration disputes_count_confirmed_only)
+-- 1) fn_check_artisan_disputes : seuls les litiges CONFIRMÉS comptent pour la suspension (3 consécutifs) et pour le taux (15/20/30 %).
+--    Les litiges « PENDING » ne déclenchent plus aucune sanction avant décision.
+-- 2) trg_fn_on_new_dispute : un litige n'est ouvert que si l'artisan de la mission est la personne signalée (reports.reported_id).
+-- Avec 042 : résoudre un signalement ne confirme jamais un litige contre un artisan qui n'est pas le signalé.
+-- Non traité : un rejet ne lève pas une suspension déjà posée (levée manuelle).
