@@ -1,0 +1,4 @@
+-- 045 roles_management (appliquée via migration « roles_management »)
+-- Rôle d'accès MARKETING (analytics seulement), rôle projet COMMUNITY_MANAGER,
+-- garde admin._analytics_assert (web_analytics), RPC roles_overview / roles_events /
+-- project_role_upsert / roles_find_users. Voir la migration Supabase pour le détail.

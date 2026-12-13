@@ -5,7 +5,7 @@ import { useUserRoles, useUserRoleAction } from '../../hooks/useUserRoles'
 import { formatDate } from '../../utils/formatters'
 import styles from './RolesCard.module.css'
 
-const ACCESS_LABEL = { ADMIN: 'Administrateur', MODERATOR: 'Modérateur', FINANCE: 'Finance', OPERATIONS: 'Opérations' }
+const ACCESS_LABEL = { ADMIN: 'Administrateur', MODERATOR: 'Modérateur', FINANCE: 'Finance', OPERATIONS: 'Opérations', MARKETING: 'Marketing' }
 const accessName = (n) => ACCESS_LABEL[n] || n
 
 /** Carte « Rôles » de la fiche utilisateur : rôles projet (étiquettes) + accès dashboard, avec notification e-mail. */

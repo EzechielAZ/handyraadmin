@@ -30,7 +30,7 @@
  *    (voir getPermissionsForRole dans store/authStore.js)
  *  - sans `permissions` : visible pour tout administrateur connecté
  *
- * Rôles admin (admin.roles) : SUPER_ADMIN, ADMIN, MODERATOR, FINANCE, OPERATIONS
+ * Rôles admin (admin.roles) : SUPER_ADMIN, ADMIN, MODERATOR, FINANCE, OPERATIONS, MARKETING
  */
 
 // ─── Navigation principale ───
@@ -94,6 +94,7 @@ export const mainNavigation = [
     children: [
       { id: 'analytics', label: 'Analytiques', path: '/analytics', permissions: ['view_analytics'] },
       { id: 'reports', label: 'Rapports', path: '/reports', permissions: ['view_reports', 'manage_reports'] },
+      { id: 'roles', label: 'Rôles et accès', path: '/roles', permissions: ['manage_roles'] },
       { id: 'security', label: 'Sécurité', path: '/security', permissions: ['manage_security'] },
     ],
   },
@@ -175,6 +176,7 @@ export const userNavigation = [
 // ─── Breadcrumbs ───
 export const breadcrumbs = {
   '/dashboard': [{ label: 'Tableau de bord' }],
+  '/roles': [{ label: 'Rôles et accès' }],
 
   '/artisans': [{ label: 'Artisans', path: '/artisans' }],
   '/artisans/:id': [

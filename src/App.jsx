@@ -40,6 +40,7 @@ const Categories       = lazy(() => import('./pages/Categories'))
 const AppSettings      = lazy(() => import('./pages/AppSettings'))
 const Analytics        = lazy(() => import('./pages/Analytics'))
 const Calendar         = lazy(() => import('./pages/Calendar'))
+const Roles            = lazy(() => import('./pages/Roles'))
 
 function RouteTracker() {
   const { pathname } = useLocation()
@@ -84,6 +85,14 @@ const RequirePermission = ({ anyOf, children }) => {
       action={{ label: 'Tableau de bord', onClick: () => navigate('/dashboard') }}
       secondaryAction={{ label: 'Retour', onClick: () => navigate(-1) }} />
   )
+}
+
+/** Les rôles sans accès au tableau de bord (ex. Marketing) atterrissent sur leur première page autorisée. */
+const DashboardGate = () => {
+  const can = useAuthStore((s) => s.permissions.includes('view_dashboard'))
+  const analytics = useAuthStore((s) => s.permissions.includes('view_analytics'))
+  if (can) return <Dashboard />
+  return <Navigate to={analytics ? '/analytics' : '/login'} replace />
 }
 
 const NotFound = () => {
@@ -183,7 +192,7 @@ function App() {
             }>
               <Routes>
                 <Route path="/"               element={<Navigate to="/dashboard" replace />} />
-                <Route path="/dashboard"      element={<Dashboard />} />
+                <Route path="/dashboard"      element={<DashboardGate />} />
                 <Route path="/artisans"       element={<Artisans />} />
                 <Route path="/artisans/:id"   element={<ArtisanDetail />} />
                 <Route path="/missions"       element={<Missions />} />
@@ -218,6 +227,11 @@ function App() {
                 <Route path="/calendar"       element={
                   <RequirePermission anyOf={['manage_missions', 'view_missions']}>
                     <Calendar />
+                  </RequirePermission>
+                } />
+                <Route path="/roles"          element={
+                  <RequirePermission anyOf={['manage_roles']}>
+                    <Roles />
                   </RequirePermission>
                 } />
                 <Route path="/analytics"      element={

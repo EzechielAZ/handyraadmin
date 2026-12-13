@@ -7,7 +7,7 @@ const NOT_ADMIN_MESSAGE = 'Accès réservé aux administrateurs'
 
 // ─── Permissions par rôle admin (admin.roles) ───
 // Les permissions docs_* sont alignées sur admin.docs_permissions (voir migration SQL).
-const getPermissionsForRole = (role) => {
+export const getPermissionsForRole = (role) => {
   const permissions = {
     SUPER_ADMIN: [
       'view_dashboard',
@@ -82,6 +82,8 @@ const getPermissionsForRole = (role) => {
       'view_tests',
       'manage_tests',
     ],
+    // Marketing : audience uniquement (aucune donnée personnelle)
+    MARKETING: ['view_analytics'],
     FINANCE: [
       'view_dashboard',
       'view_payments',

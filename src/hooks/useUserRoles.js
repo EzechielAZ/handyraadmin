@@ -13,7 +13,7 @@ export const useUserRoles = (userId) =>
 const SKIP = { no_email: 'Aucun e-mail pour cet utilisateur : il n\'a pas été notifié', already_sent: 'E-mail déjà envoyé' }
 
 /** E-mail « rôle attribué / retiré » via l'Edge Function send-role-email. Ne lève jamais. */
-const notifyRole = async (eventId) => {
+export const notifyRole = async (eventId) => {
   try {
     const adminId = await getAdminId()
     const { data, error } = await supabase.functions.invoke('send-role-email', { body: { eventId, adminId } })
