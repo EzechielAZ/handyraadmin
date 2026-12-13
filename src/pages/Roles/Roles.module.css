@@ -43,3 +43,10 @@
 .alert{margin-top:12px;padding:9px 12px;border-radius:var(--radius);font-size:12.5px;background:var(--warning-subtle);color:var(--warning);border:1px solid var(--warning-border)}
 .empty{padding:28px;text-align:center;color:var(--text-3);font-size:13px}
 .pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--text-3);font-size:12.5px}
+
+.mx td{padding:0}.mx td:first-child{padding:10px 14px}
+.mx td,.mx th{border-right:1px solid var(--border)}.mx td:last-child,.mx th:last-child{border-right:0}
+.mcell{height:46px}
+.dotYes{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:var(--success);color:#fff}
+.dotNo{display:block;height:46px;background:var(--bg-subtle,#f3f4f6);background-image:repeating-linear-gradient(45deg,transparent 0 6px,var(--border) 6px 7px);opacity:.6}
+.mcell:has(.dotYes){vertical-align:middle}

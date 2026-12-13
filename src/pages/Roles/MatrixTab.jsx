@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from 'react'
-import { Check, Minus } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { buildMatrix, ACCESS_ORDER, accessLabel } from './rolesConfig'
 import m from '../Missions/Missions.module.css'
 import s from './Roles.module.css'
@@ -23,7 +23,7 @@ export default function MatrixTab({ data }) {
                     <tr key={r.id}>
                       <td>{r.label}</td>
                       {ACCESS_ORDER.map((role) => (
-                        <td key={role}>{r.access[role] ? <Check size={16} className={s.yes} aria-label="Oui" /> : <Minus size={16} className={s.no} aria-label="Non" />}</td>
+                        <td key={role} className={s.mcell}>{r.access[role] ? <span className={s.dotYes} role="img" aria-label="Autorisé"><Check size={14} strokeWidth={3} /></span> : <span className={s.dotNo} role="img" aria-label="Non autorisé" />}</td>
                       ))}
                     </tr>
                   ))}
