@@ -43,11 +43,12 @@ export const groupByDay = (items) => {
   return map
 }
 
-/* Disposition en colonnes des événements qui se chevauchent (grille horaire) */
-export const layoutDay = (items, slotMin = 45) => {
+/* Disposition des événements qui se chevauchent (grille horaire).
+   Un groupe qui exigerait plus de `maxLanes` colonnes est regroupé en une « pile » cliquable (liste complète). */
+export const layoutDay = (items, { slotMin = 45, maxLanes = 3 } = {}) => {
   const evs = items.map((it) => { const d = new Date(it.at); const start = d.getHours() * 60 + d.getMinutes(); return { it, start, end: start + slotMin } })
     .sort((a, b) => a.start - b.start)
-  const out = []
+  const events = []; const stacks = []
   let cluster = []; let clusterEnd = -1
   const flush = () => {
     const lanes = []
@@ -56,12 +57,16 @@ export const layoutDay = (items, slotMin = 45) => {
       if (i === -1) { i = lanes.length; lanes.push(0) }
       lanes[i] = e.end; e.lane = i
     })
-    cluster.forEach((e) => { e.lanes = lanes.length; out.push(e) })
+    if (lanes.length > maxLanes) {
+      stacks.push({ start: Math.min(...cluster.map((e) => e.start)), end: Math.max(...cluster.map((e) => e.end)), items: cluster.map((e) => e.it) })
+    } else {
+      cluster.forEach((e) => { e.lanes = lanes.length; events.push(e) })
+    }
     cluster = []
   }
   for (const e of evs) { if (cluster.length && e.start >= clusterEnd) { flush(); clusterEnd = -1 } cluster.push(e); clusterEnd = Math.max(clusterEnd, e.end) }
   if (cluster.length) flush()
-  return out
+  return { events, stacks }
 }
 
 export const relDay = (iso) => {

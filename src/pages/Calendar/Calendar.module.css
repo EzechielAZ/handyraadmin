@@ -126,3 +126,21 @@
   .cell { min-height: 72px; padding: 4px; } .cellBody .chipTitle, .cellBody .chipTime { display: none; } .cellBody .chip { height: 6px; padding: 0; } .cellBody { gap: 3px; }
   .lgNote { display: none; }
 }
+
+/* ───────── Pile de missions simultanées ───────── */
+.stack { position: absolute; left: 2px; right: 3px; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 5px 8px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; background: var(--bg); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); font: inherit; text-align: left; cursor: pointer; overflow: hidden; transition: box-shadow 0.12s, border-color 0.12s; }
+.stack:hover { z-index: 4; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18); border-color: var(--accent); }
+.stackTitle { font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text); }
+.stackDots { display: flex; flex-wrap: wrap; gap: 3px 8px; }
+.stackDots span { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.stackDots i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.stackHint { font-size: 10px; color: var(--accent); }
+.popover { position: fixed; z-index: 1200; max-height: 340px; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px rgba(16, 24, 40, 0.22); overflow: hidden; animation: popIn 0.12s ease; }
+@keyframes popIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.popHead { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); color: var(--text); } .popHead span { font-size: var(--fs-xs); color: var(--text-3); }
+.popover ul { list-style: none; margin: 0; padding: 4px; overflow-y: auto; }
+.popover li button { display: grid; grid-template-columns: 8px 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; padding: 7px 8px; border: 0; border-radius: 8px; background: transparent; font: inherit; text-align: left; cursor: pointer; color: var(--text-3); }
+.popover li button:hover { background: var(--bg-subtle, #f1f5f9); }
+.popover li i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.popTime { font-variant-numeric: tabular-nums; font-size: var(--fs-xs); color: var(--text-2); }
+.popMain { display: flex; flex-direction: column; min-width: 0; } .popMain b { font-size: var(--fs-sm); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .popMain em { font-style: normal; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
