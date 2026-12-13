@@ -18,3 +18,9 @@
 -- payments_list / payments_stats -> view_payments|manage_payments (MODERATOR n'y a plus accès, aligné sur _finance_assert).
 -- Chaque garde vérifie d'abord que l'ensemble de rôles remplacé est bien celui attendu, sinon la migration échoue.
 -- NB : les tables public.hpo_* n'existent pas encore en base (le module HPO échoue après la garde, indépendamment des permissions).
+
+-- Lot 3 (migration « perm_guards_batch3_docs_tests ») : admin.docs_assert_admin lit désormais admin.role_permissions
+-- (view_docs / manage_docs / manage_<domaine> ; view_tests / manage_tests). admin.docs_permissions est obsolète.
+-- Parité vérifiée 48/48 contre l'ancienne table. Seuls restent liés au rôle, volontairement : débannissement, réactivation d'un artisan
+-- banni, gestion des accès (SUPER_ADMIN), écritures app_settings / categories (RLS is_super_admin).
+-- Test de non-régression : sql/tests/rbac_parity.sql
