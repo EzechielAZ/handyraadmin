@@ -139,7 +139,14 @@ const loadAdminProfile = async (authUserId) => {
     .single()
   if (userError) throw userError
 
-  return { user: { ...userData, role }, role }
+  // Permissions pilotées par la base (admin.role_permissions) ; repli sur la table statique si l'appel échoue.
+  let permissions = getPermissionsForRole(role)
+  try {
+    const { data: perms, error: permError } = await supabase.rpc('get_my_permissions')
+    if (!permError && Array.isArray(perms)) permissions = perms
+  } catch { /* repli statique */ }
+
+  return { user: { ...userData, role }, role, permissions }
 }
 
 // Étape 2FA requise après le mot de passe ?  null = rien à faire.
@@ -207,7 +214,7 @@ export const useAuthStore = create(
             role: profile.role,
             session: data.session,
             isAuthenticated: true,
-            permissions: getPermissionsForRole(profile.role),
+            permissions: profile.permissions,
             isLoading: false,
           })
 
@@ -234,7 +241,7 @@ export const useAuthStore = create(
         const profile = await loadAdminProfile(session.user.id)
         set({
           user: profile.user, role: profile.role, session, mfa: null,
-          isAuthenticated: true, permissions: getPermissionsForRole(profile.role), isLoading: false,
+          isAuthenticated: true, permissions: profile.permissions, isLoading: false,
         })
         toast.success('Connexion réussie !')
       },
@@ -281,7 +288,7 @@ export const useAuthStore = create(
               role: profile.role,
               session,
               isAuthenticated: true,
-              permissions: getPermissionsForRole(profile.role),
+              permissions: profile.permissions,
               isLoading: false,
             })
           } catch (profileError) {

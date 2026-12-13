@@ -1,0 +1,7 @@
+-- 046 role_permissions (migrations « role_permissions_tables » et « role_permissions_functions »)
+-- Permissions pilotées par la base : admin.permissions (catalogue), admin.role_permissions (rôle × permission),
+-- admin.role_permission_events (audit). Gardes serveur basées sur les permissions :
+-- _analytics_assert, _reports_assert, _missions_assert, _finance_assert (via _perm_assert / has_any_perm).
+-- public.get_my_permissions() alimente l'interface ; admin.roles_permissions_matrix / role_permission_set
+-- (SUPER_ADMIN) pilotent la matrice. SUPER_ADMIN : toujours tout (has_any_perm), non modifiable.
+-- Autres domaines (artisans, utilisateurs, HPO, docs, tests…) : gardes encore liées au nom du rôle (étape suivante).

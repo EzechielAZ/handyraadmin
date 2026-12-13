@@ -1,30 +1,71 @@
 import { Fragment, useMemo } from 'react'
-import { Check } from 'lucide-react'
-import { buildMatrix, ACCESS_ORDER, accessLabel } from './rolesConfig'
+import { Check, Lock } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { Spinner } from '../../components/ui'
+import { useRolesMatrix, usePermissionSet } from '../../hooks/useRolesAdmin'
+import { ACCESS_ORDER, accessLabel } from './rolesConfig'
 import m from '../Missions/Missions.module.css'
 import s from './Roles.module.css'
 
 export default function MatrixTab({ data }) {
-  const groups = useMemo(buildMatrix, [])
+  const { data: mx, isLoading } = useRolesMatrix()
+  const set = usePermissionSet()
   const count = Object.fromEntries(data.accessRoles.map((r) => [r.roleName, r.members]))
+  const has = useMemo(() => new Set((mx?.grants || []).map((g) => `${g.role}|${g.permission}`)), [mx])
+  const groups = useMemo(() => {
+    const out = []
+    for (const p of mx?.catalog || []) {
+      let g = out.find((x) => x.name === p.group)
+      if (!g) { g = { name: p.group, rows: [] }; out.push(g) }
+      g.rows.push(p)
+    }
+    return out
+  }, [mx])
+
+  if (isLoading) return <div className={m.loading}><Spinner size="lg" /></div>
+  if (!mx) return null
+
+  const toggle = (role, p, on) => {
+    if (!mx.canEdit || role === 'SUPER_ADMIN' || p.locked) return
+    set.mutate({ role, permission: p.code, granted: !on }, {
+      onSuccess: () => toast.success(`${p.label} · ${accessLabel(role)} : ${on ? 'retiré' : 'accordé'}`, { duration: 1800 }),
+    })
+  }
+
   return (
     <section className={m.panel}>
-      <div className={m.panelHead}><span className={m.panelLabel}>Pages accessibles par rôle</span><span className={m.panelHint}>Lecture seule</span></div>
+      <div className={m.panelHead}><span className={m.panelLabel}>Permissions par rôle</span><span className={m.panelHint}>{mx.canEdit ? 'Cliquez une case pour accorder ou retirer' : 'Lecture seule'}</span></div>
       <div className={m.panelBody}>
-        <p className={s.note}>Générée à partir des menus du dashboard : elle reflète ce que chaque rôle voit réellement. Les contrôles côté serveur appliquent les mêmes rôles (lecture/écriture).</p>
+        <p className={s.note}>
+          <span className={`${s.pill} ${s.ok}`}>Serveur</span> = appliquée aussi par la base de données (immédiat).{' '}
+          <span className={s.pill}>Menus</span> = pour l'instant ne règle que les pages visibles ; les contrôles côté serveur de ces domaines restent liés au rôle.
+          Les changements s'appliquent à la prochaine connexion des membres concernés. Le Super administrateur est inaltérable.
+        </p>
         <div className={s.wrap}>
           <table className={`${s.tbl} ${s.mx}`}>
-            <thead><tr><th>Page</th>{ACCESS_ORDER.map((r) => <th key={r}>{accessLabel(r)}<div className={s.code}>{count[r] ?? 0} membre(s)</div></th>)}</tr></thead>
+            <thead><tr><th>Permission</th>{ACCESS_ORDER.map((r) => <th key={r}>{accessLabel(r)}<div className={s.code}>{count[r] ?? 0} membre(s)</div></th>)}</tr></thead>
             <tbody>
               {groups.map((g) => (
-                <Fragment key={g.id}>
-                  <tr className={s.grp}><td colSpan={ACCESS_ORDER.length + 1}>{g.label}</td></tr>
-                  {g.rows.map((r) => (
-                    <tr key={r.id}>
-                      <td>{r.label}</td>
-                      {ACCESS_ORDER.map((role) => (
-                        <td key={role} className={s.mcell}>{r.access[role] ? <span className={s.dotYes} role="img" aria-label="Autorisé"><Check size={14} strokeWidth={3} /></span> : <span className={s.dotNo} role="img" aria-label="Non autorisé" />}</td>
-                      ))}
+                <Fragment key={g.name}>
+                  <tr className={s.grp}><td colSpan={ACCESS_ORDER.length + 1}>{g.name}</td></tr>
+                  {g.rows.map((p) => (
+                    <tr key={p.code}>
+                      <td><div className={s.permCell}><span>{p.label}</span><span className={`${s.pill} ${p.enforced ? s.ok : ''}`}>{p.enforced ? 'Serveur' : 'Menus'}</span></div></td>
+                      {ACCESS_ORDER.map((role) => {
+                        const on = role === 'SUPER_ADMIN' || has.has(`${role}|${p.code}`)
+                        const fixed = role === 'SUPER_ADMIN' || p.locked || !mx.canEdit
+                        return (
+                          <td key={role} className={s.mcell}>
+                            <button type="button" className={`${s.mbtn} ${fixed ? s.fixed : ''}`} disabled={fixed}
+                              onClick={() => toggle(role, p, on)} aria-pressed={on}
+                              aria-label={`${p.label} — ${accessLabel(role)} : ${on ? 'autorisé' : 'non autorisé'}`}
+                              title={p.locked && role !== 'SUPER_ADMIN' ? 'Réservée au Super administrateur' : undefined}>
+                              {on ? <span className={s.dotYes}><Check size={14} strokeWidth={3} /></span>
+                                : p.locked ? <span className={s.dotNo}><Lock size={12} className={s.lockI} /></span> : <span className={s.dotNo} />}
+                            </button>
+                          </td>
+                        )
+                      })}
                     </tr>
                   ))}
                 </Fragment>

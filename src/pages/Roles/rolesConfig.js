@@ -7,7 +7,7 @@ export const ACCESS_LABEL = {
   MODERATOR: 'Modérateur', FINANCE: 'Finance', MARKETING: 'Marketing',
 }
 export const accessLabel = (n) => ACCESS_LABEL[n] || n
-export const SCOPE_LABEL = { ACCESS: 'Accès dashboard', PROJECT: 'Rôle projet' }
+export const SCOPE_LABEL = { ACCESS: 'Accès dashboard', PROJECT: 'Rôle projet', PERMISSION: 'Permission' }
 
 /** Matrice page × rôle, dérivée de la navigation : toujours alignée avec les menus réellement visibles. */
 export const buildMatrix = () => {

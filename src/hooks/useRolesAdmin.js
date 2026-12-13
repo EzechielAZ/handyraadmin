@@ -47,3 +47,26 @@ export const useProjectRoleUpsert = () => {
     onError: (e) => toast.error(e?.message || 'Enregistrement impossible'),
   })
 }
+
+const MATRIX = ['roles-admin', 'matrix']
+export const useRolesMatrix = () =>
+  useQuery({ queryKey: MATRIX, queryFn: () => adminRpc('roles_permissions_matrix'), staleTime: 30_000 })
+
+/** Active/retire une permission d'un rôle (SUPER_ADMIN), mise à jour optimiste. */
+export const usePermissionSet = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ role, permission, granted }) => adminRpc('role_permission_set', { p_role: role, p_permission: permission, p_granted: granted }),
+    onMutate: async ({ role, permission, granted }) => {
+      await qc.cancelQueries({ queryKey: MATRIX })
+      const prev = qc.getQueryData(MATRIX)
+      qc.setQueryData(MATRIX, (d) => d && ({
+        ...d,
+        grants: granted ? [...d.grants, { role, permission }] : d.grants.filter((g) => !(g.role === role && g.permission === permission)),
+      }))
+      return { prev }
+    },
+    onError: (e, _v, ctx) => { if (ctx?.prev) qc.setQueryData(MATRIX, ctx.prev); toast.error(e?.message || 'Modification impossible') },
+    onSettled: () => { qc.invalidateQueries({ queryKey: MATRIX }); qc.invalidateQueries({ queryKey: ['roles-admin', 'events'] }) },
+  })
+}

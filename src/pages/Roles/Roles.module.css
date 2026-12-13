@@ -50,3 +50,11 @@
 .dotYes{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:var(--success);color:#fff}
 .dotNo{display:block;height:46px;background:var(--bg-subtle,#f3f4f6);background-image:repeating-linear-gradient(45deg,transparent 0 6px,var(--border) 6px 7px);opacity:.6}
 .mcell:has(.dotYes){vertical-align:middle}
+.permCell{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mbtn{display:flex;align-items:center;justify-content:center;width:100%;height:46px;border:0;background:transparent;cursor:pointer;padding:0}
+.mbtn:not(.fixed):hover{background:var(--bg-muted,#eef0f3)}
+.mbtn:not(.fixed):hover .dotNo{opacity:1;background:var(--bg-muted,#eef0f3)}
+.mbtn.fixed{cursor:default}
+.mbtn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mbtn .dotNo{width:100%;display:flex;align-items:center;justify-content:center}
+.lockI{color:var(--text-3)}
