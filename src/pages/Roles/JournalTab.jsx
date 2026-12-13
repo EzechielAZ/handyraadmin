@@ -3,8 +3,7 @@ import { Search, Mail, MailX, UserPlus, UserMinus } from 'lucide-react'
 import { Button, Select, Spinner } from '../../components/ui'
 import { useRolesEvents } from '../../hooks/useRolesAdmin'
 import { formatDate } from '../../utils/formatters'
-import { relativeTime } from '../Missions/missionsConfig'
-import { accessLabel, SCOPE_LABEL } from './rolesConfig'
+import { accessLabel, SCOPE_LABEL, ago } from './rolesConfig'
 import m from '../Missions/Missions.module.css'
 import s from './Roles.module.css'
 
@@ -37,7 +36,7 @@ export default function JournalTab() {
                 <tbody>
                   {data.rows.map((e) => (
                     <tr key={e.id}>
-                      <td><div className={s.who}><span title={formatDate(e.at)}>{relativeTime(e.at)}</span><span>{formatDate(e.at)}</span></div></td>
+                      <td><div className={s.who}><span title={formatDate(e.at)}>{ago(e.at)}</span><span>{formatDate(e.at)}</span></div></td>
                       <td><span className={`${s.pill} ${e.kind === 'GRANT' ? s.ok : s.ko}`}>{e.kind === 'GRANT' ? <UserPlus size={12} /> : <UserMinus size={12} />}{e.kind === 'GRANT' ? 'Attribué' : 'Retiré'}</span></td>
                       <td><b>{e.user || '—'}</b></td>
                       <td><div className={s.who}><b>{e.scope === 'ACCESS' ? accessLabel(e.role) : e.role}</b><span>{SCOPE_LABEL[e.scope] || e.scope}{e.expiresAt ? ` · jusqu'au ${formatDate(e.expiresAt)}` : ''}</span></div></td>

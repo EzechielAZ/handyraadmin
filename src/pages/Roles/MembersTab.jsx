@@ -3,8 +3,7 @@ import { Plus, X, ShieldCheck, ShieldAlert } from 'lucide-react'
 import { Button, Modal } from '../../components/ui'
 import { useRoleChange } from '../../hooks/useRolesAdmin'
 import { formatDate } from '../../utils/formatters'
-import { relativeTime } from '../Missions/missionsConfig'
-import { accessLabel, ACCESS_ORDER } from './rolesConfig'
+import { accessLabel, ACCESS_ORDER, ago } from './rolesConfig'
 import GrantModal from './GrantModal'
 import m from '../Missions/Missions.module.css'
 import s from './Roles.module.css'
@@ -38,7 +37,7 @@ export default function MembersTab({ data }) {
                     <td><div className={s.who}><b>{x.name}</b><span>{x.email}</span></div></td>
                     <td><span className={`${s.pill} ${x.roleName === 'SUPER_ADMIN' ? s.info : ''}`}>{accessLabel(x.roleName)}</span></td>
                     <td>{x.mfa ? <span className={`${s.pill} ${s.ok}`}><ShieldCheck size={12} />Activée</span> : <span className={`${s.pill} ${s.warn}`}><ShieldAlert size={12} />Non activée</span>}</td>
-                    <td>{x.lastSignIn ? relativeTime(x.lastSignIn) : <span className={s.code}>Jamais</span>}</td>
+                    <td>{x.lastSignIn ? ago(x.lastSignIn) : <span className={s.code}>Jamais</span>}</td>
                     <td><div className={s.who}><span>{formatDate(x.grantedAt)}</span><span>{x.grantedBy ? `par ${x.grantedBy}` : ''}{x.expiresAt ? ` · jusqu'au ${formatDate(x.expiresAt)}` : ''}</span></div></td>
                     <td>{data.canManageAccess && x.roleName !== 'SUPER_ADMIN' && (
                       <button type="button" className={s.iconBtn} title="Retirer l'accès" onClick={() => setRevoke({ scope: 'ACCESS', userId: x.userId, name: x.name, label: accessLabel(x.roleName) })}><X size={15} /></button>)}</td>
