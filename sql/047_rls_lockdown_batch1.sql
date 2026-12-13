@@ -1,0 +1,11 @@
+-- 047 rls_lockdown_batch1_unused_and_readonly (appliquée via migration Supabase)
+-- Constat : 86 tables du schéma public sans RLS, avec INSERT/UPDATE/DELETE accordés à `authenticated` (donc à tout utilisateur
+-- connecté de l'app mobile, via PostgREST). Lot 1 (sans impact sur l'app, dont les accès directs ont été relevés dans handyraapp) :
+--  * tables jamais touchées par l'app (hpo_*, agent_*, hardware_*, partners, digital_signatures, insurance_policies, …) : RLS activée,
+--    aucune politique, privilèges retirés => fermées (les fonctions SECURITY DEFINER de l'admin ne sont pas affectées) ;
+--  * tables que l'app ne fait que lire (réglages, référentiels) : RLS + lecture conservée, écritures retirées ;
+--  * company_settings / country_settings : écriture réservée à manage_settings ; categories / app_settings : manage_categories /
+--    manage_app_settings (helper admin.auth_has_perm).
+-- Non traitées ici (écrites par des fonctions « invoker » ou par l'app) : voir le plan dans le compte rendu.
+-- Tables exclues du lot 1 : artisan_performance_stat_history, artisans_badges_history, artisans_performance_stats, invoice_lines,
+-- invoices, loyalty_points, trigger_error_logs (écrites par des fonctions non SECURITY DEFINER).
