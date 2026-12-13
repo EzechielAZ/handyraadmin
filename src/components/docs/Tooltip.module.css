@@ -33,7 +33,7 @@
 .above::after { bottom: -4px; }
 .below::after { top: -4px; }
 
-.text { display: block; }
+.text { display: block; white-space: pre-line; }
 
 @keyframes fadeIn {
   from { opacity: 0; }
