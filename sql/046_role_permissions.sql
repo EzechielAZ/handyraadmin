@@ -5,3 +5,9 @@
 -- public.get_my_permissions() alimente l'interface ; admin.roles_permissions_matrix / role_permission_set
 -- (SUPER_ADMIN) pilotent la matrice. SUPER_ADMIN : toujours tout (has_any_perm), non modifiable.
 -- Autres domaines (artisans, utilisateurs, HPO, docs, tests…) : gardes encore liées au nom du rôle (étape suivante).
+
+-- Lot 1 (migrations « perm_guards_batch1_artisans_users » + « …_session_binding ») :
+-- artisans : view_artisans, review_kyc, moderate_artisans ; utilisateurs : view_users, view_user_core/activity/messages/finance,
+-- add_user_notes, set_user_status. 12 + 3 fonctions admin.* migrées ; ajout de _perm_assert (2FA + liaison de session) sur les
+-- fonctions qui n'avaient qu'un has_role. Débannissement et réactivation d'un artisan banni restent réservés au SUPER_ADMIN.
+-- Parité vérifiée rôle par rôle (artisans_list, user_detail_section money/messages/core/activity).
