@@ -34,26 +34,24 @@
  */
 
 // ─── Navigation principale ───
-// Rail = domaines. Chaque domaine regroupe ses pages (children) ; un enfant porte ses propres permissions.
-// Un domaine est visible si au moins un de ses enfants l'est. `section` : sous-titre dans le panneau.
-// Pour ajouter une page : l'ajouter dans le bon domaine — le rail ne grandit pas.
+// Rail = domaines, du plus quotidien au plus rare :
+//   1. Tableau de bord · 2. Analytique (lecture)
+//   3. Communauté (les personnes) · 4. Opérations (le terrain) · 5. Finance (l'argent)
+//   6. Configuration (règles de la plateforme) · 7. Administration (accès et sécurité) · 8. Qualité & Docs (équipe produit)
+// Un domaine regroupe ses pages (children) ; `section` = intertitre dans le panneau (affiché quand il change).
+// Un domaine est visible si au moins un de ses enfants l'est. Pour ajouter une page : la placer dans le bon domaine.
 export const mainNavigation = [
-  {
-    id: 'dashboard',
-    label: 'Tableau de bord',
-    icon: LayoutDashboard,
-    path: '/dashboard',
-    permissions: ['view_dashboard'],
-  },
+  { id: 'dashboard', label: 'Tableau de bord', icon: LayoutDashboard, path: '/dashboard', permissions: ['view_dashboard'] },
+  { id: 'analytics', label: 'Analytique', icon: BarChart3, path: '/analytics', permissions: ['view_analytics'] },
   {
     id: 'community',
     label: 'Communauté',
     icon: Users,
     children: [
-      { id: 'artisans', label: 'Artisans', path: '/artisans', permissions: ['view_artisans'], badge: 'KYCs en attente' },
-      { id: 'onboarding', label: 'Onboarding', path: '/onboarding', permissions: ['manage_onboarding'] },
-      { id: 'users', label: 'Utilisateurs', path: '/users', permissions: ['view_users'] },
-      { id: 'badges', label: 'Badges', path: '/badges', permissions: ['view_artisans'] },
+      { id: 'artisans', section: 'Artisans', label: 'Artisans', path: '/artisans', permissions: ['view_artisans'], badge: 'KYCs en attente' },
+      { id: 'onboarding', section: 'Artisans', label: 'Recrutement', path: '/onboarding', permissions: ['manage_onboarding'] },
+      { id: 'users', section: 'Comptes', label: 'Utilisateurs', path: '/users', permissions: ['view_users'] },
+      { id: 'reports', section: 'Modération', label: 'Signalements', path: '/reports', permissions: ['view_reports', 'manage_reports'] },
     ],
   },
   {
@@ -61,12 +59,14 @@ export const mainNavigation = [
     label: 'Opérations',
     icon: Briefcase,
     children: [
-      { id: 'missions', label: 'Missions', path: '/missions', permissions: ['manage_missions', 'view_missions'] },
-      { id: 'calendar', label: 'Calendrier', path: '/calendar', permissions: ['manage_missions', 'view_missions'] },
-      { id: 'hardware', label: 'Quincailleries', path: '/hardware', permissions: ['manage_hardware'] },
-      { id: 'supervisors', section: 'HPO', label: 'Superviseurs', path: '/hpo/supervisors', permissions: ['manage_hpo'] },
-      { id: 'agents', section: 'HPO', label: 'Agents HPO', path: '/hpo/agents', permissions: ['manage_hpo'] },
-      { id: 'contracts', section: 'HPO', label: 'Contrats', path: '/hpo/contracts', permissions: ['manage_hpo'] },
+      { id: 'missions', section: 'Missions', label: 'Missions', path: '/missions', permissions: ['manage_missions', 'view_missions'] },
+      { id: 'calendar', section: 'Missions', label: 'Calendrier', path: '/calendar', permissions: ['manage_missions', 'view_missions'] },
+      { id: 'hardware', section: 'Terrain', label: 'Quincailleries', path: '/hardware', permissions: ['manage_hardware'] },
+      { id: 'supervisors', section: 'Encadrement HPO', label: 'Superviseurs', path: '/hpo/supervisors', permissions: ['manage_hpo'] },
+      { id: 'agents', section: 'Encadrement HPO', label: 'Agents', path: '/hpo/agents', permissions: ['manage_hpo'] },
+      { id: 'contracts', section: 'Encadrement HPO', label: 'Contrats', path: '/hpo/contracts', permissions: ['manage_hpo'] },
+      { id: 'arbitrations', section: 'Encadrement HPO', label: 'Arbitrages', path: '/hpo/arbitrations', permissions: ['manage_hpo'] },
+      { id: 'hpo-alerts', section: 'Encadrement HPO', label: 'Alertes', path: '/hpo/alerts', permissions: ['manage_hpo'] },
     ],
   },
   {
@@ -79,49 +79,41 @@ export const mainNavigation = [
     ],
   },
   {
-    id: 'product',
-    label: 'Produit',
-    icon: Layers,
+    id: 'configuration',
+    label: 'Configuration',
+    icon: Settings2,
     children: [
-      { id: 'categories', label: 'Catégories', path: '/categories', permissions: ['view_categories', 'manage_categories'] },
-      { id: 'app-settings', label: 'Paramètres app', path: '/app-settings', permissions: ['manage_app_settings'] },
+      { id: 'categories', section: 'Catalogue', label: 'Catégories et services', path: '/categories', permissions: ['view_categories', 'manage_categories'] },
+      { id: 'app-settings', section: 'Application', label: 'Paramètres de l\'app', path: '/app-settings', permissions: ['manage_app_settings'] },
+      { id: 'settings', section: 'Plateforme', label: 'Société et pays', path: '/settings', permissions: ['view_settings', 'manage_settings'] },
     ],
   },
   {
-    id: 'insights',
-    label: 'Pilotage',
-    icon: BarChart3,
+    id: 'administration',
+    label: 'Administration',
+    icon: Shield,
     children: [
-      { id: 'analytics', label: 'Analytiques', path: '/analytics', permissions: ['view_analytics'] },
-      { id: 'reports', label: 'Rapports', path: '/reports', permissions: ['view_reports', 'manage_reports'] },
       { id: 'roles', label: 'Rôles et accès', path: '/roles', permissions: ['manage_roles'] },
       { id: 'security', label: 'Sécurité', path: '/security', permissions: ['manage_security'] },
     ],
   },
   {
-    id: 'tests',
-    label: 'Tests de validation',
+    id: 'quality',
+    label: 'Qualité & Docs',
     icon: FlaskConical,
     children: [
-      { id: 'tests-campaigns', label: 'Campagnes',  path: '/tests', exact: true, permissions: ['view_tests', 'manage_tests'] },
-      { id: 'tests-scenarios', label: 'Scénarios',  path: '/tests/scenarios', permissions: ['view_tests', 'manage_tests'] },
-      { id: 'tests-findings',  label: 'Retours',    path: '/tests/findings', permissions: ['view_tests', 'manage_tests'] },
-      { id: 'tests-releases',  label: 'Versions',   path: '/tests/releases', permissions: ['view_tests', 'manage_tests'] },
-    ],
-  },
-  {
-    id: 'docs',
-    label: 'Documentation',
-    icon: BookOpen,
-    children: [
-      { id: 'docs-features', label: 'Features',  path: '/docs/features', permissions: ['view_docs', 'manage_docs', 'manage_features'] },
-      { id: 'docs-releases', label: 'Releases',  path: '/docs/releases', permissions: ['view_docs', 'manage_docs', 'manage_releases'] },
-      { id: 'docs-issues',   label: 'Issues',    path: '/docs/issues', permissions: ['view_docs', 'manage_docs', 'manage_issues'] },
-      { id: 'docs-pages',    label: 'Pages',     path: '/docs/pages', permissions: ['view_docs', 'manage_docs', 'manage_pages'] },
-      { id: 'docs-adrs',     label: 'ADRs',      path: '/docs/adrs', permissions: ['view_docs', 'manage_docs', 'manage_adrs'] },
-      { id: 'docs-runbooks', label: 'Runbooks',  path: '/docs/runbooks', permissions: ['view_docs', 'manage_docs', 'manage_runbooks'] },
-      { id: 'docs-glossary', label: 'Glossaire', path: '/docs/glossary', permissions: ['view_docs', 'manage_docs', 'manage_glossary'] },
-      { id: 'docs-activity', label: 'Activité',  path: '/docs/activity', permissions: ['view_docs', 'manage_docs'] },
+      { id: 'tests-campaigns', section: 'Tests de validation', label: 'Campagnes', path: '/tests', exact: true, permissions: ['view_tests', 'manage_tests'] },
+      { id: 'tests-scenarios', section: 'Tests de validation', label: 'Scénarios', path: '/tests/scenarios', permissions: ['view_tests', 'manage_tests'] },
+      { id: 'tests-findings', section: 'Tests de validation', label: 'Retours', path: '/tests/findings', permissions: ['view_tests', 'manage_tests'] },
+      { id: 'tests-releases', section: 'Tests de validation', label: 'Versions testées', path: '/tests/releases', permissions: ['view_tests', 'manage_tests'] },
+      { id: 'docs-features', section: 'Documentation', label: 'Fonctionnalités', path: '/docs/features', permissions: ['view_docs', 'manage_docs', 'manage_features'] },
+      { id: 'docs-releases', section: 'Documentation', label: 'Versions', path: '/docs/releases', permissions: ['view_docs', 'manage_docs', 'manage_releases'] },
+      { id: 'docs-issues', section: 'Documentation', label: 'Anomalies', path: '/docs/issues', permissions: ['view_docs', 'manage_docs', 'manage_issues'] },
+      { id: 'docs-pages', section: 'Documentation', label: 'Pages', path: '/docs/pages', permissions: ['view_docs', 'manage_docs', 'manage_pages'] },
+      { id: 'docs-adrs', section: 'Documentation', label: 'Décisions (ADR)', path: '/docs/adrs', permissions: ['view_docs', 'manage_docs', 'manage_adrs'] },
+      { id: 'docs-runbooks', section: 'Documentation', label: 'Procédures', path: '/docs/runbooks', permissions: ['view_docs', 'manage_docs', 'manage_runbooks'] },
+      { id: 'docs-glossary', section: 'Documentation', label: 'Glossaire', path: '/docs/glossary', permissions: ['view_docs', 'manage_docs', 'manage_glossary'] },
+      { id: 'docs-activity', section: 'Documentation', label: 'Activité', path: '/docs/activity', permissions: ['view_docs', 'manage_docs'] },
     ],
   },
 ]
@@ -176,8 +168,8 @@ export const userNavigation = [
 // ─── Breadcrumbs ───
 export const breadcrumbs = {
   '/dashboard': [{ label: 'Tableau de bord' }],
-  '/roles': [{ label: 'Rôles et accès' }],
-  '/security': [{ label: 'Sécurité' }],
+  '/roles': [{ label: 'Administration' }, { label: 'Rôles et accès' }],
+  '/security': [{ label: 'Administration' }, { label: 'Sécurité' }],
 
   '/artisans': [{ label: 'Artisans', path: '/artisans' }],
   '/artisans/:id': [
@@ -218,15 +210,15 @@ export const breadcrumbs = {
 
   '/hardware': [{ label: 'Quincailleries', path: '/hardware' }],
 
-  '/reports': [{ label: 'Rapports', path: '/reports' }],
+  '/reports': [{ label: 'Communauté' }, { label: 'Signalements', path: '/reports' }],
 
   '/subscriptions': [{ label: 'Abonnements', path: '/subscriptions' }],
 
   '/categories': [{ label: 'Catégories', path: '/categories' }],
 
-  '/analytics': [{ label: 'Analytiques', path: '/analytics' }],
+  '/analytics': [{ label: 'Analytique', path: '/analytics' }],
 
-  '/app-settings': [{ label: 'Paramètres app', path: '/app-settings' }],
+  '/app-settings': [{ label: 'Configuration' }, { label: 'Paramètres de l\'app', path: '/app-settings' }],
 
   '/profile': [{ label: 'Profil', path: '/profile' }],
 
@@ -234,7 +226,7 @@ export const breadcrumbs = {
 
   '/notifications': [{ label: 'Notifications', path: '/notifications' }],
 
-  '/settings': [{ label: 'Paramètres', path: '/settings' }],
+  '/settings': [{ label: 'Configuration' }, { label: 'Société et pays', path: '/settings' }],
 
   '/help': [{ label: 'Aide', path: '/help' }],
 
