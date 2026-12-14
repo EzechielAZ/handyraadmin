@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { formatDate } from '../../utils/formatters'
 import styles from './Users.module.css'
+import { useCanExport } from '../../hooks/useCanExport'
 
 /* Formate un timestamptz en "il y a 2h", "il y a 3j", etc. */
 const formatRelative = (iso) => {
@@ -27,6 +28,7 @@ const formatRelative = (iso) => {
 }
 
 const Users = () => {
+  const canExport = useCanExport()
   const navigate = useNavigate()
   const location = useLocation()
   const {
@@ -409,9 +411,9 @@ const Users = () => {
               )}
             </div>
             <div className={styles.actions}>
-              <Button variant="outline" size="md" icon={Download} onClick={handleExport}>
+              {canExport && (<Button variant="outline" size="md" icon={Download} onClick={handleExport}>
                 Exporter
-              </Button>
+              </Button>)}
             </div>
           </div>
         </div>

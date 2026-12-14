@@ -10,6 +10,7 @@ import { formatDateTime } from '../../utils/formatters'
 import { PERIOD_OPTIONS, relativeTime } from '../Missions/missionsConfig'
 import { TABS, ATTENTION_OPTIONS, REASON_OPTIONS, REASON, ROLE, statusBadge } from './reportsConfig'
 import m from '../Missions/Missions.module.css'
+import { useCanExport } from '../../hooks/useCanExport'
 
 const ReportsOverview = lazy(() => import('./ReportsOverview'))
 const ReportsAnalytics = lazy(() => import('./ReportsAnalytics'))
@@ -24,6 +25,7 @@ const INIT = { search: '', status: null, reason: null, attention: null, evidence
 const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`
 
 const Reports = () => {
+  const canExport = useCanExport()
   const qc = useQueryClient()
   const fetching = useIsFetching({ queryKey: ['reports-admin'] })
   const { dateRange, setDateRange, activateScope } = useFilterStore()
@@ -81,7 +83,7 @@ const Reports = () => {
               <span className={m.updated} aria-live="polite">{kpis.dataUpdatedAt ? `Mis à jour ${relativeTime(kpis.dataUpdatedAt)}` : ''}</span>
               <div className={m.periodSelect}><Select size="md" options={PERIOD_OPTIONS} value={periodValue} onChange={(v) => setDateRange(v)} /></div>
               <Button variant="outline" size="md" icon={RefreshCw} onClick={refresh} isLoading={fetching > 0} aria-label="Rafraîchir" title="Rafraîchir" />
-              <Button variant="outline" size="md" icon={Download} onClick={exportCsv} isLoading={exporting} title="Exporter les signalements filtrés (CSV)">Exporter</Button>
+              {canExport && (<Button variant="outline" size="md" icon={Download} onClick={exportCsv} isLoading={exporting} title="Exporter les signalements filtrés (CSV)">Exporter</Button>)}
             </div>
           </div>
           {tab === 'reports' && (

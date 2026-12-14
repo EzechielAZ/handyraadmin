@@ -14,6 +14,7 @@ import {
   statusBadge, relativeTime, num,
 } from './missionsConfig'
 import styles from './Missions.module.css'
+import { useCanExport } from '../../hooks/useCanExport'
 
 /* Chaque onglet, le tiroir et les fenêtres d'action sont des « chunks » séparés : téléchargés au premier besoin */
 const MissionsOverview = lazy(() => import('./MissionsOverview'))
@@ -52,6 +53,7 @@ const ListFilters = ({ searchInput, setSearchInput, onClear, activeCount }) => {
 }
 
 const Missions = () => {
+  const canExport = useCanExport()
   const navigate = useNavigate()
   const qc = useQueryClient()
   const prefetchTab = usePrefetchMissionsTab()
@@ -210,10 +212,10 @@ const Missions = () => {
               </div>
               <Button variant="outline" size="md" icon={RefreshCw} onClick={refresh}
                 isLoading={fetchingCount > 0} aria-label="Rafraîchir" title="Rafraîchir" />
-              <Button variant="outline" size="md" icon={Download} onClick={handleExport} isLoading={exporting}
+              {canExport && (<Button variant="outline" size="md" icon={Download} onClick={handleExport} isLoading={exporting}
                 title={tab === 'missions' ? 'Exporter les résultats filtrés' : 'Exporter les missions de la période'}>
                 Exporter
-              </Button>
+              </Button>)}
             </div>
           </div>
 

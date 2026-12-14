@@ -16,6 +16,7 @@ import { formatDate, formatCurrency } from '../../utils/formatters'
 import toast from 'react-hot-toast'
 import SuspendFields, { EMPTY_SUSPEND, toSuspendPayload } from './SuspendFields'
 import styles from './Artisans.module.css'
+import { useCanExport } from '../../hooks/useCanExport'
 
 /* Empêche un clic dans une cellule d'ouvrir la fiche (onRowClick) */
 const stop = (e) => e.stopPropagation()
@@ -155,6 +156,7 @@ const ConfirmDialog = ({ dialog, busy, onCancel, onConfirm }) => {
    Page
 ───────────────────────────────────────────── */
 const Artisans = () => {
+  const canExport = useCanExport()
   const navigate = useNavigate()
   const location = useLocation()
   const {
@@ -572,7 +574,7 @@ const Artisans = () => {
             </div>
             <div className={styles.actions}>
               <Button variant="outline" size="md" icon={RefreshCw} onClick={() => refetch()} aria-label="Rafraîchir" />
-              <Button variant="outline" size="md" icon={Download} onClick={handleExport} isLoading={exportLoading}>Exporter</Button>
+              {canExport && (<Button variant="outline" size="md" icon={Download} onClick={handleExport} isLoading={exportLoading}>Exporter</Button>)}
               <Button variant="primary" size="md" icon={ArrowUpRight} onClick={() => navigate('/artisans/register')}>Nouvel artisan</Button>
             </div>
           </div>
@@ -748,7 +750,7 @@ const Artisans = () => {
                 Réactiver{suffix(eligible.reactivate)}
               </Button>
             )}
-            {isMulti && (
+            {isMulti && canExport && (
               <Button
                 variant="outline" size="sm" icon={Download}
                 onClick={handleExport} isLoading={exportLoading}

@@ -20,6 +20,7 @@ import toast from 'react-hot-toast'
 import { ConfirmDialog } from '../../components/docs'
 import base from '../Artisans/Artisans.module.css'
 import styles from './Subscriptions.module.css'
+import { useCanExport } from '../../hooks/useCanExport'
 
 const PAGE_SIZE = 20
 const STALE_MS = 30_000
@@ -298,6 +299,7 @@ const SubscriptionDrawer = ({
    PAGE
    ═══════════════════════════════════════════════════════════════ */
 const Subscriptions = () => {
+  const canExport = useCanExport()
   const [cancelRow, setCancelRow] = useState(null)
   const [cancelling, setCancelling] = useState(false)
   const canManage = useAuthStore((s) =>
@@ -731,9 +733,9 @@ const Subscriptions = () => {
               )}
             </div>
             <div className={base.actions}>
-              <Button variant="outline" size="md" icon={Download} onClick={handleExport}>
+              {canExport && (<Button variant="outline" size="md" icon={Download} onClick={handleExport}>
                 Exporter
-              </Button>
+              </Button>)}
               <Button variant="outline" size="md" icon={RefreshCw} onClick={() => refetch()}
                 isLoading={isFetching} aria-label="Rafraîchir" />
             </div>

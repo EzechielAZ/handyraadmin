@@ -12,6 +12,7 @@ import {
   FLOW_LABEL, ESCROW, methodLabel, subLabel, statusBadge, relativeTime,
 } from './paymentsConfig'
 import styles from './Payments.module.css'
+import { useCanExport } from '../../hooks/useCanExport'
 
 /* Chaque onglet et le tiroir sont des « chunks » séparés : téléchargés au premier besoin */
 const PaymentsOverview = lazy(() => import('./PaymentsOverview'))
@@ -29,6 +30,7 @@ const readTab = () => {
 }
 
 const Payments = () => {
+  const canExport = useCanExport()
   const qc = useQueryClient()
   const prefetchTab = usePrefetchPaymentsTab()
   const fetchingCount = useIsFetching({ queryKey: ['payments'] })
@@ -175,10 +177,10 @@ const Payments = () => {
               </div>
               <Button variant="outline" size="md" icon={RefreshCw} onClick={refresh}
                 isLoading={fetchingCount > 0} aria-label="Rafraîchir" title="Rafraîchir" />
-              <Button variant="outline" size="md" icon={Download} onClick={handleExport} isLoading={exporting}
+              {canExport && (<Button variant="outline" size="md" icon={Download} onClick={handleExport} isLoading={exporting}
                 title={tab === 'transactions' ? 'Exporter les résultats filtrés' : 'Exporter les transactions de la période'}>
                 Exporter
-              </Button>
+              </Button>)}
             </div>
           </div>
 

@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 import { formatDate, formatCurrency } from '../../utils/formatters'
 import styles from './Hardware.module.css'
+import { useCanExport } from '../../hooks/useCanExport'
 
 // Données mockées pour l'exemple
 const mockStores = [
@@ -77,6 +78,7 @@ const mockStores = [
 ]
 
 const Hardware = () => {
+  const canExport = useCanExport()
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
@@ -284,14 +286,14 @@ const Hardware = () => {
         </div>
         
         <div className={styles.actions}>
-          <Button
+          {canExport && (<Button
             variant="outline"
             size="md"
             icon={Download}
             onClick={handleExport}
           >
             Exporter
-          </Button>
+          </Button>)}
           <Button
             variant="primary"
             size="md"
