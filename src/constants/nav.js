@@ -177,6 +177,7 @@ export const userNavigation = [
 export const breadcrumbs = {
   '/dashboard': [{ label: 'Tableau de bord' }],
   '/roles': [{ label: 'Rôles et accès' }],
+  '/security': [{ label: 'Sécurité' }],
 
   '/artisans': [{ label: 'Artisans', path: '/artisans' }],
   '/artisans/:id': [
