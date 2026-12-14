@@ -100,12 +100,20 @@ body {
   min-height: 0;        /* lets flex child shrink below its natural size */
   overflow-y: auto;
   overflow-x: hidden;
-  /* Barre native, toujours visible et avec une zone de saisie large (≈ 12 px) :
-     plus besoin de viser un trait de 4 px quasi transparent. */
-  scrollbar-width: auto;
-  scrollbar-color: var(--border-strong, #c4c4c4) transparent;
-  scrollbar-gutter: stable;
 }
+
+/* Barre fine (4 px) dans une zone de saisie de 14 px ; visible seulement quand le curseur
+   est près du bord droit (classe .edge posée par useEdgeScrollbar). */
+.content::-webkit-scrollbar       { width: 14px; }
+.content::-webkit-scrollbar-track { background: transparent; }
+.content::-webkit-scrollbar-thumb {
+  background: transparent;
+  background-clip: padding-box;
+  border: 5px solid transparent;
+  border-radius: 999px;
+}
+.content.edge::-webkit-scrollbar-thumb { background-color: var(--text-3, #a3a3a3); }
+.content.edge::-webkit-scrollbar-thumb:hover { background-color: var(--text-2, #525252); }
 
 .suspense-fallback {
   display: flex;

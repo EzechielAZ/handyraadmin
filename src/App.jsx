@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { trackView } from './lib/track'
+import { useEdgeScrollbar } from './hooks/useEdgeScrollbar'
 import { TitleTooltips } from './components/docs/TitleTooltips'
 import { Suspense, lazy, useEffect } from 'react'
 import Sidebar from './components/layout/Sidebar'
@@ -111,6 +112,7 @@ const NotFound = () => {
 }
 
 function App() {
+  const contentRef = useEdgeScrollbar()
   const { isAuthenticated } = useAuthStore()
 
   useEffect(() => {
@@ -199,7 +201,7 @@ function App() {
         <TitleTooltips />
         <div className="shell">
           <TopBar />
-          <main className="content">
+          <main className="content" ref={contentRef}>
             <ErrorBoundary>
             <Suspense fallback={
               <div className="suspense-fallback">
