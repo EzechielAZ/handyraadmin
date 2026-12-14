@@ -9,3 +9,13 @@
 -- Non traitées ici (écrites par des fonctions « invoker » ou par l'app) : voir le plan dans le compte rendu.
 -- Tables exclues du lot 1 : artisan_performance_stat_history, artisans_badges_history, artisans_performance_stats, invoice_lines,
 -- invoices, loyalty_points, trigger_error_logs (écrites par des fonctions non SECURITY DEFINER).
+
+-- ─────────────────────────────────────────────────────────────
+-- Correctif (migration `rls_lockdown_fix_embedded_reads`)
+-- Cinq tables étaient lues par l'app mobile via des jointures PostgREST
+-- (select=...,table(*)) et ne pouvaient donc pas être fermées en lecture :
+-- artisan_disputes, mission_materials, missions_milestones, quote_lines, search_stats.
+-- Lecture rouverte (policy <table>_read USING (true)), écritures restent fermées.
+-- ─────────────────────────────────────────────────────────────
+-- GRANT SELECT ON public.<table> TO authenticated;
+-- CREATE POLICY <table>_read ON public.<table> FOR SELECT TO authenticated USING (true);
