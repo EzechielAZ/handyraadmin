@@ -47,6 +47,7 @@ const Table = ({
   emptyMessage = 'Aucune donnée disponible',
   rowKey = 'id',
   className = '',
+  stickyFirstColumn = false,
 }) => {
   const [search, setSearch] = useState('')
   const [sortCol, setSortCol] = useState(null)
@@ -189,7 +190,7 @@ const Table = ({
                   <th
                     key={col.id}
                     style={col.width ? { width: col.width } : undefined}
-                    className={[styles.th, sortable && col.sortable && styles.thSortable]
+                    className={[styles.th, sortable && col.sortable && styles.thSortable, stickyFirstColumn && col === cols[0] && styles.stickyCol]
                       .filter(Boolean).join(' ')}
                     onClick={() => handleSort(col)}
                   >
@@ -208,7 +209,11 @@ const Table = ({
               </tr>
             </thead>
             <tbody>
-              {data.map((row, i) => (
+              {data.map((row, i) => row?.__group ? (
+                <tr key={`g-${row.__group}-${i}`} className={styles.trGroup}>
+                  <td colSpan={cols.length} className={styles.tdGroup}>{row.__group}</td>
+                </tr>
+              ) : (
                 <tr
                   key={row?.[rowKey] ?? i}
                   className={[styles.tr, onRowClick && styles.trClickable].filter(Boolean).join(' ')}
@@ -223,7 +228,7 @@ const Table = ({
                     } else {
                       content = (value === null || value === undefined || value === '') ? '—' : value
                     }
-                    return <td key={col.id} className={styles.td}>{content}</td>
+                    return <td key={col.id} className={[styles.td, stickyFirstColumn && col === cols[0] && styles.stickyCol].filter(Boolean).join(' ')}>{content}</td>
                   })}
                 </tr>
               ))}

@@ -27,10 +27,11 @@ import {
 } from 'lucide-react'
 import { ImageUpload } from '../../components/ui/ImageUpload/ImageUpload'
 import styles from './Settings.module.css'
+import { usePersistedTab } from '../../hooks/usePersistedTab'
 
 const Settings = () => {
   const { settings, isLoading, updateCompanySettings } = useSettingsStore()
-  const [activeTab, setActiveTab] = useState('general')
+  const [activeTab, setActiveTab] = usePersistedTab('settings:tab', 'general')
   const [isSaving, setIsSaving] = useState(false)
   const [formData, setFormData] = useState({
     // Informations générales

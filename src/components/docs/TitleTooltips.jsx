@@ -1,6 +1,6 @@
 /**
  * Remplace les infobulles natives (attribut title) par le tooltip du dashboard,
- * sur les pages Tests, Documentation et Calendrier. Délégation d'événements : aucun composant à modifier.
+ * sur toutes les pages. Délégation d'événements : aucun composant à modifier.
  */
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -10,7 +10,7 @@ import styles from './Tooltip.module.css'
 export const TitleTooltips = () => {
   const { pathname } = useLocation()
   const [tip, setTip] = useState(null)
-  const active = /^\/(tests|docs|calendar)(\/|$)/.test(pathname)
+  const active = true
 
   useEffect(() => {
     if (!active) return

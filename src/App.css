@@ -100,17 +100,12 @@ body {
   min-height: 0;        /* lets flex child shrink below its natural size */
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+  /* Barre native, toujours visible et avec une zone de saisie large (≈ 12 px) :
+     plus besoin de viser un trait de 4 px quasi transparent. */
+  scrollbar-width: auto;
+  scrollbar-color: var(--border-strong, #c4c4c4) transparent;
+  scrollbar-gutter: stable;
 }
-
-.content::-webkit-scrollbar       { width: 4px; }
-.content::-webkit-scrollbar-track { background: transparent; }
-.content::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-pill);
-}
-.content::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
 
 .suspense-fallback {
   display: flex;

@@ -179,3 +179,17 @@
   cursor: not-allowed;
   background: var(--bg-subtle);
 }
+/* ─── Lignes de groupe + 1re colonne figée (matrices) ─── */
+.trGroup:hover { background: transparent; }
+.tdGroup {
+  padding: 8px 16px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-wide);
+}
+.stickyCol { position: sticky; left: 0; z-index: 1; background: var(--bg); box-shadow: 1px 0 0 var(--border); }
+th.stickyCol { background: var(--bg-subtle); z-index: 2; }

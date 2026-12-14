@@ -5,6 +5,7 @@ import { Button, Spinner } from '../../components/ui'
 import { Kpi } from '../Missions/missionsShared'
 import { useRolesOverview } from '../../hooks/useRolesAdmin'
 import { setRoleLabels } from './rolesConfig'
+import { usePersistedTab } from '../../hooks/usePersistedTab'
 import m from '../Missions/Missions.module.css'
 
 const Members = lazy(() => import('./MembersTab'))
@@ -23,7 +24,7 @@ const TABS = [
 const Fallback = () => <div className={m.loading}><Spinner size="lg" /></div>
 
 export default function Roles() {
-  const [tab, setTab] = useState('members')
+  const [tab, setTab] = usePersistedTab('roles:tab', 'members', TABS.map((t) => t.id))
   const qc = useQueryClient()
   const fetching = useIsFetching({ queryKey: ['roles-admin'] })
   const { data, isLoading, error } = useRolesOverview()

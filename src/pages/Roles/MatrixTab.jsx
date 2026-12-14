@@ -1,8 +1,8 @@
-import { Fragment, useMemo } from 'react'
+import { useMemo } from 'react'
 import { Check, Lock } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useState } from 'react'
-import { Button, Modal, Spinner } from '../../components/ui'
+import { Button, Modal, Spinner, Table } from '../../components/ui'
 import { useRolesMatrix, usePermissionSet } from '../../hooks/useRolesAdmin'
 import { accessLabel } from './rolesConfig'
 import m from '../Missions/Missions.module.css'
@@ -25,19 +25,44 @@ export default function MatrixTab({ data }) {
     return out
   }, [mx])
 
-  if (isLoading) return <div className={m.loading}><Spinner size="lg" /></div>
-  if (!mx) return null
-
-  const apply = ({ role, p, on }) => set.mutate({ role, permission: p.code, granted: !on }, {
+  function apply({ role, p, on }) { return set.mutate({ role, permission: p.code, granted: !on }, {
     onSuccess: () => toast.success(`${p.label} · ${accessLabel(role)} : ${on ? 'retiré' : 'accordé'}`, { duration: 1800 }),
-  })
+  }) }
 
   // Confirmation : retrait pour un rôle qui a des membres, ou octroi d'une permission d'écriture.
-  const toggle = (role, p, on) => {
+  function toggle(role, p, on) {
+    if (!mx?.canEdit) return
     if (!mx.canEdit || role === 'SUPER_ADMIN' || p.locked) return
     const risky = (on && (count[role] ?? 0) > 0) || (!on && p.code.startsWith('manage_')) || (!on && p.enforced && p.group === 'Communauté')
     if (risky) setAsk({ role, p, on }); else apply({ role, p, on })
   }
+
+  const rows = useMemo(() => groups.flatMap((g) => [{ __group: g.name }, ...g.rows.map((p) => ({ id: p.code, p }))]), [groups])
+  const columns = useMemo(() => [
+    { id: 'perm', header: 'Permission', sortable: false, width: 280, cell: ({ row }) => (
+      <div className={s.permCell}><span>{row.p.label}</span><span className={`${s.pill} ${row.p.enforced ? s.ok : ''}`}>{row.p.enforced ? 'Serveur' : 'Menus'}</span></div>) },
+    ...roles.map((role) => ({
+      id: role, sortable: false,
+      header: () => <span className={s.mhead}>{accessLabel(role)}<span className={s.code}>{count[role] ?? 0} membre(s)</span></span>,
+      cell: ({ row }) => {
+        const p = row.p
+        const on = role === 'SUPER_ADMIN' || has.has(`${role}|${p.code}`)
+        const fixed = role === 'SUPER_ADMIN' || p.locked || !mx?.canEdit
+        return (
+          <button type="button" className={`${s.mbtn} ${fixed ? s.fixed : ''}`} disabled={fixed}
+            onClick={() => toggle(role, p, on)} aria-pressed={on}
+            aria-label={`${p.label} — ${accessLabel(role)} : ${on ? 'autorisé' : 'non autorisé'}`}
+            title={p.locked && role !== 'SUPER_ADMIN' ? 'Réservée au Super administrateur' : undefined}>
+            {on ? <span className={s.dotYes}><Check size={14} strokeWidth={3} /></span>
+              : p.locked ? <span className={s.dotNo}><Lock size={12} className={s.lockI} /></span> : <span className={s.dotNo} />}
+          </button>)
+      },
+    })),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [roles, has, mx, count])
+
+  if (isLoading) return <div className={m.loading}><Spinner size="lg" /></div>
+  if (!mx) return null
 
   return (
     <section className={m.panel}>
@@ -48,38 +73,7 @@ export default function MatrixTab({ data }) {
           <span className={s.pill}>Menus</span> = pour l'instant ne règle que les pages visibles ; les contrôles côté serveur de ces domaines restent liés au rôle.
           Les changements s'appliquent à la prochaine connexion des membres concernés. Le Super administrateur est inaltérable.
         </p>
-        <div className={s.wrap}>
-          <table className={`${s.tbl} ${s.mx}`}>
-            <thead><tr><th>Permission</th>{roles.map((r) => <th key={r}>{accessLabel(r)}<div className={s.code}>{count[r] ?? 0} membre(s)</div></th>)}</tr></thead>
-            <tbody>
-              {groups.map((g) => (
-                <Fragment key={g.name}>
-                  <tr className={s.grp}><td colSpan={roles.length + 1}>{g.name}</td></tr>
-                  {g.rows.map((p) => (
-                    <tr key={p.code}>
-                      <td><div className={s.permCell}><span>{p.label}</span><span className={`${s.pill} ${p.enforced ? s.ok : ''}`}>{p.enforced ? 'Serveur' : 'Menus'}</span></div></td>
-                      {roles.map((role) => {
-                        const on = role === 'SUPER_ADMIN' || has.has(`${role}|${p.code}`)
-                        const fixed = role === 'SUPER_ADMIN' || p.locked || !mx.canEdit
-                        return (
-                          <td key={role} className={s.mcell}>
-                            <button type="button" className={`${s.mbtn} ${fixed ? s.fixed : ''}`} disabled={fixed}
-                              onClick={() => toggle(role, p, on)} aria-pressed={on}
-                              aria-label={`${p.label} — ${accessLabel(role)} : ${on ? 'autorisé' : 'non autorisé'}`}
-                              title={p.locked && role !== 'SUPER_ADMIN' ? 'Réservée au Super administrateur' : undefined}>
-                              {on ? <span className={s.dotYes}><Check size={14} strokeWidth={3} /></span>
-                                : p.locked ? <span className={s.dotNo}><Lock size={12} className={s.lockI} /></span> : <span className={s.dotNo} />}
-                            </button>
-                          </td>
-                        )
-                      })}
-                    </tr>
-                  ))}
-                </Fragment>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table columns={columns} data={rows} rowKey="id" stickyFirstColumn />
       </div>
       <Modal isOpen={!!ask} onClose={() => setAsk(null)} title={ask?.on ? 'Retirer cette permission ?' : 'Accorder cette permission ?'} size="sm"
         footer={<><Button variant="outline" onClick={() => setAsk(null)}>Annuler</Button>
