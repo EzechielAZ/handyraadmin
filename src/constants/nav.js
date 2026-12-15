@@ -79,6 +79,14 @@ export const mainNavigation = [
     ],
   },
   {
+    id: 'communication',
+    label: 'Communication',
+    icon: Bell,
+    children: [
+      { id: 'notifications', label: 'Notifications', path: '/notifications', permissions: ['view_notifications', 'manage_notifications'] },
+    ],
+  },
+  {
     id: 'configuration',
     label: 'Configuration',
     icon: Settings2,
@@ -170,6 +178,7 @@ export const breadcrumbs = {
   '/dashboard': [{ label: 'Tableau de bord' }],
   '/roles': [{ label: 'Administration' }, { label: 'Rôles et accès' }],
   '/security': [{ label: 'Administration' }, { label: 'Sécurité' }],
+  '/notifications': [{ label: 'Communication' }, { label: 'Notifications' }],
 
   '/artisans': [{ label: 'Artisans', path: '/artisans' }],
   '/artisans/:id': [

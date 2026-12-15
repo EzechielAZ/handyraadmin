@@ -24,6 +24,8 @@ export const getPermissionsForRole = (role) => {
       'manage_app_settings',
       'manage_security',
       'view_analytics',
+      'view_notifications',
+      'manage_notifications',
       'export_data',
       'manage_roles',
       'view_audit_logs',
@@ -42,7 +44,7 @@ export const getPermissionsForRole = (role) => {
       'manage_tests',
     ],
     ADMIN: [
-      'view_dashboard',
+      'view_dashboard', 'view_notifications', 'manage_notifications',
       'view_artisans', 'review_kyc', 'moderate_artisans', 'manage_onboarding',
       'manage_missions',
       'view_users', 'set_user_status',
@@ -83,7 +85,7 @@ export const getPermissionsForRole = (role) => {
       'manage_tests',
     ],
     // Marketing : audience uniquement (aucune donnée personnelle)
-    MARKETING: ['view_analytics'],
+    MARKETING: ['view_analytics', 'view_notifications', 'manage_notifications'],
     FINANCE: [
       'view_dashboard',
       'view_payments',
