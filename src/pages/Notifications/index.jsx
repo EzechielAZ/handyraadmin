@@ -56,7 +56,7 @@ export default function Notifications() {
         <Suspense fallback={<Skeleton h={260} />}>
           {tab === 'overview' && <Overview days={days} />}
           {tab === 'performance' && <Performance days={days} />}
-          {tab === 'images' && <ImagesTab />}
+          {tab === 'images' && <ImagesTab onEditText={(sub) => { try { sessionStorage.setItem('notif:msg', sub) } catch { /* ignoré */ } setTab('messages') }} />}
           {tab === 'messages' && <MessagesTab />}
           {tab === 'devices' && <Devices />}
         </Suspense>

@@ -2,25 +2,30 @@ import { useMemo, useState } from 'react'
 import { Plus, ImageIcon, Pencil } from 'lucide-react'
 import { Button, Modal } from '../../components/ui'
 import { ImageUpload } from '../../components/ui/ImageUpload/ImageUpload'
-import { useNotifImages, useImageUpsert, useImageActive } from '../../hooks/useNotifCenter'
+import { useNotifImages, useNotifTemplates, useImageUpsert, useImageActive } from '../../hooks/useNotifCenter'
 import { useAuthStore } from '../../store/authStore'
 import { LazyImg, PushPreview, Skeleton, ErrorBox } from './parts'
 import { subLabel, TONES, TONE_LABEL } from './notifConfig'
+import { render } from './notifText'
 import s from './Notifications.module.css'
 
 const EMPTY = { id: null, code: '', label: '', url: '', alt: '', tone: 'INFO', subtype: '', active: true }
 const slug = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40)
 
-const Editor = ({ draft, subtypes, onClose }) => {
+const Editor = ({ draft, subtypes, onClose, onEditText }) => {
   const [f, setF] = useState(draft)
-  const [pTitle, setPTitle] = useState(draft.label || '')
-  const [pBody, setPBody] = useState('')
+  const tq = useNotifTemplates(true)
   const save = useImageUpsert()
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e?.target ? e.target.value : e }))
   const isNew = !f.id
   const free = subtypes.filter((t) => !t.imageId || t.imageId === f.id)
   const code = isNew ? (f.code || slug(f.label)) : f.code
   const valid = f.url && f.label.trim().length >= 2 && (!isNew || /^[A-Z][A-Z0-9_]{2,39}$/.test(code))
+  const tplItem = tq.data?.find((x) => x.subtype === f.subtype)
+  const ex = Object.fromEntries((tplItem?.variables || []).map((v) => [v.key, v.example]))
+  const live = tplItem?.templates.find((t) => t.audience === 'ALL' && t.active) || tplItem?.templates.find((t) => t.active)
+  const shown = live ? { title: render(live.title, ex, tplItem.original), body: render(live.body, ex, tplItem.original) }
+    : { title: tplItem?.original?.title || '', body: tplItem?.original?.body || '' }
   const submit = () => save.mutate({
     p_id: f.id, p_code: code, p_label: f.label, p_url: f.url, p_alt: f.alt, p_tone: f.tone, p_subtype: f.subtype || null, p_active: f.active,
   }, { onSuccess: onClose })
@@ -45,20 +50,25 @@ const Editor = ({ draft, subtypes, onClose }) => {
           </div>
           <label>Texte alternatif<input value={f.alt} onChange={set('alt')} maxLength={160} placeholder="Description pour l'accessibilité" /></label>
           {isNew && <label>Code technique<input value={code} onChange={(e) => set('code')(slug(e.target.value))} placeholder="PAIEMENT_VALIDE" /></label>}
-          <span className={s.fieldsHead}>Texte de l'aperçu (non enregistré)</span>
-          <label>Titre<input value={pTitle} onChange={(e) => setPTitle(e.target.value)} maxLength={60} placeholder="Ex. Paiement validé" /></label>
-          <label>Message<textarea rows={2} value={pBody} onChange={(e) => setPBody(e.target.value)} maxLength={160} placeholder="Ex. Votre paiement de 15 000 F a bien été reçu." /></label>
+          <span className={s.fieldsHead}>Texte de la notification</span>
+          <div className={s.frozen} title="Ce texte se modifie dans l'onglet Messages">
+            <label>Titre<input value={shown.title} readOnly tabIndex={-1} /></label>
+            <label>Message<textarea rows={2} value={shown.body} readOnly tabIndex={-1} /></label>
+          </div>
+          {f.subtype
+            ? <button type="button" className={s.link} onClick={() => { onClose(); onEditText(f.subtype) }}>Modifier ce texte dans l'onglet Messages →</button>
+            : <span className={s.muted}>Choisissez un type de notification pour voir son texte.</span>}
           <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <input type="checkbox" checked={f.active} onChange={(e) => set('active')(e.target.checked)} /> Active (utilisée dans les push)
           </label>
         </div>
-        <PushPreview image={f.url} title={pTitle || f.label} body={pBody} />
+        <PushPreview image={f.url} title={shown.title} body={shown.body} />
       </div>
     </Modal>
   )
 }
 
-export default function ImagesTab() {
+export default function ImagesTab({ onEditText }) {
   const q = useNotifImages(true)
   const toggle = useImageActive()
   const canEdit = useAuthStore((st) => st.permissions.includes('manage_notifications'))
@@ -98,7 +108,7 @@ export default function ImagesTab() {
         {canEdit && <button type="button" className={s.add} onClick={() => setDraft({ ...EMPTY })}><Plus size={22} />Ajouter une image</button>}
         {!images.length && !canEdit && <div className={s.panel}><ImageIcon size={18} /> Aucune image.</div>}
       </div>
-      {draft && <Editor draft={draft} subtypes={subtypes} onClose={() => setDraft(null)} />}
+      {draft && <Editor draft={draft} subtypes={subtypes} onClose={() => setDraft(null)} onEditText={onEditText} />}
     </>
   )
 }

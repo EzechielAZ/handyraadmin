@@ -5,19 +5,10 @@ import { useNotifTemplates, useNotifImages, useTemplateUpsert, useTemplateDelete
 import { useAuthStore } from '../../store/authStore'
 import { PushPreview, Skeleton, ErrorBox } from './parts'
 import { subLabel } from './notifConfig'
+import { render, toTemplate, atomicKeyDown } from './notifText'
 import s from './Notifications.module.css'
 
 const AUD = [{ id: 'ALL', label: 'Tous' }, { id: 'CLIENT', label: 'Clients' }, { id: 'ARTISAN', label: 'Artisans' }]
-const money = (n) => `${String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} F`
-
-// Même règle que le serveur : une variable absente laisse le texte d'origine en place.
-const render = (tpl, ex, orig) => (tpl || '').replace(/\{([a-z_]+)\}/g, (_, k) => {
-  if (k === 'titre_original') return orig?.title || `{${k}}`
-  if (k === 'message_original') return orig?.body || `{${k}}`
-  if (k === 'montant') return ex.amount ? money(ex.amount) : `{${k}}`
-  return ex[k] ?? `{${k}}`
-})
-
 const Editor = ({ item, image, canEdit }) => {
   const [aud, setAud] = useState('ALL')
   const tpl = item.templates.find((t) => t.audience === aud)
@@ -26,7 +17,11 @@ const Editor = ({ item, image, canEdit }) => {
   const [active, setActive] = useState(true)
   const focus = useRef('body'); const refs = { title: useRef(null), body: useRef(null) }
   const save = useTemplateUpsert(); const del = useTemplateDelete()
-  useEffect(() => { setTitle(tpl?.title || ''); setBody(tpl?.body || ''); setActive(tpl?.active ?? true) }, [item.subtype, aud, tpl?.id, tpl?.updatedAt]) // eslint-disable-line
+  useEffect(() => {
+    setTitle(tpl ? tpl.title : toTemplate(item.original?.title, item.original?.meta))
+    setBody(tpl ? tpl.body : toTemplate(item.original?.body, item.original?.meta))
+    setActive(tpl?.active ?? true)
+  }, [item.subtype, aud, tpl?.id, tpl?.updatedAt]) // eslint-disable-line
   const ex = useMemo(() => Object.fromEntries(item.variables.map((v) => [v.key, v.example])), [item])
   const vars = useMemo(() => [...(ex.amount ? [{ key: 'montant' }] : []), ...item.variables.filter((v) => !/^(amount)$/.test(v.key)), { key: 'titre_original' }, { key: 'message_original' }], [item, ex])
   const insert = (k) => {
@@ -40,9 +35,9 @@ const Editor = ({ item, image, canEdit }) => {
     <div className={s.edit}>
       <div className={s.fields}>
         <div className={s.seg} role="group" aria-label="Audience">{AUD.map((a) => <button key={a.id} type="button" aria-pressed={aud === a.id} onClick={() => setAud(a.id)}>{a.label}</button>)}</div>
-        {item.original && <div className={s.origBox}><span className={s.fieldsHead}>Texte actuel (dernier envoi)</span><b>{item.original.title}</b><span>{item.original.body}</span></div>}
-        <label>Titre<input ref={refs.title} value={title} onChange={(e) => setTitle(e.target.value)} onFocus={() => { focus.current = 'title' }} maxLength={80} disabled={!canEdit} placeholder="Laisser vide pour garder le texte d'origine" /></label>
-        <label>Message<textarea ref={refs.body} rows={3} value={body} onChange={(e) => setBody(e.target.value)} onFocus={() => { focus.current = 'body' }} maxLength={240} disabled={!canEdit} placeholder="Ex. {artisan_name} a accepté votre mission." /></label>
+        {item.original && <div className={s.origBox}><span className={s.fieldsHead}>Dernier envoi (référence)</span><b>{item.original.title}</b><span>{item.original.body}</span></div>}
+        <label>Titre<input ref={refs.title} value={title} onChange={(e) => setTitle(e.target.value)} onFocus={() => { focus.current = 'title' }} onKeyDown={(e) => atomicKeyDown(e, title, setTitle)} maxLength={80} disabled={!canEdit} /></label>
+        <label>Message<textarea ref={refs.body} rows={3} value={body} onChange={(e) => setBody(e.target.value)} onFocus={() => { focus.current = 'body' }} onKeyDown={(e) => atomicKeyDown(e, body, setBody)} maxLength={240} disabled={!canEdit} placeholder="Ex. {artisan_name} a accepté votre mission." /></label>
         {canEdit && <div><span className={s.fieldsHead}>Variables (cliquer pour insérer)</span>
           <div className={s.vars}>{vars.map((v) => <button key={v.key} type="button" className={s.chip} onClick={() => insert(v.key)} title={ex[v.key] ? `Exemple : ${ex[v.key]}` : ''}>{`{${v.key}}`}</button>)}</div></div>}
         <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={active} disabled={!canEdit} onChange={(e) => setActive(e.target.checked)} /> Modèle actif</label>
@@ -63,7 +58,7 @@ export default function MessagesTab() {
   const q = useNotifTemplates(true)
   const imgs = useNotifImages(true)
   const canEdit = useAuthStore((st) => st.permissions.includes('manage_notifications'))
-  const [sel, setSel] = useState(null)
+  const [sel, setSel] = useState(() => { try { const v = sessionStorage.getItem('notif:msg'); sessionStorage.removeItem('notif:msg'); return v } catch { return null } })
   if (q.isError) return <ErrorBox q={q} />
   if (!q.data) return <Skeleton h={360} />
   const list = q.data.filter((x) => !x.locked).sort((a, b) => b.used90 - a.used90)

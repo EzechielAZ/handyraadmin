@@ -118,3 +118,6 @@
 .origBox b{color:var(--text);font-size:13px}
 .btnRow{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:760px){.msgGrid{grid-template-columns:1fr}.msgList{position:static;flex-direction:row;flex-wrap:wrap}}
+
+.frozen{display:flex;flex-direction:column;gap:10px;cursor:not-allowed}
+.frozen input,.frozen textarea{background:var(--bg-subtle,#f6f7f9);color:var(--text-3);cursor:not-allowed;pointer-events:none;resize:none}
