@@ -1,612 +1,158 @@
-import React, { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { useUser } from '../../hooks/useUsers'
-import { Button, Badge, Spinner, Modal, Tabs, Input, Select } from '../../components/ui'
-import {
-  ArrowLeft,
-  Edit,
-  Mail,
-  Phone,
-  MapPin,
-  Calendar,
-  Shield,
-  AlertTriangle,
-  UserCheck,
-  UserX,
-  CreditCard,
-  Briefcase,
-  Star,
-  MessageSquare,
-  FileText,
-  Crown
-} from 'lucide-react'
-import { formatDate, formatDateTime, formatStatus } from '../../utils/formatters'
-import RolesCard from './RolesCard'
-import styles from './UserDetail.module.css'
+import { ArrowLeft, Mail, Phone, MapPin, Shield, UserCheck, UserX, Wallet, Briefcase, Star, Flag, Bell, Users as UsersIcon, AlertTriangle, StickyNote, Copy, Crown } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { Button, Modal, Input, Spinner } from '../../components/ui'
+import { usePersistedTab } from '../../hooks/usePersistedTab'
+import { useUserSection, useUserActions } from '../../hooks/useUserDetail'
+import { formatDate, formatRelative, formatXOF, initials } from '../../utils/formatters'
+import { Kpi } from '../Missions/missionsShared'
+import m from '../Missions/Missions.module.css'
+import s from './UserDetail.module.css'
 
-const UserDetail = () => {
+const tab = (name) => lazy(() => import('./UserTabs').then((x) => ({ default: x[name] })))
+const Overview = tab('Overview'), Activity = tab('Activity'), Finance = tab('Finance'), Messages = tab('Messages'),
+  Reports = tab('Reports'), Kyc = tab('Kyc'), Security = tab('Security'), Places = tab('Places'), Journal = tab('Journal')
+
+const STATUS = { ACTIVE: ['Actif', 'ok'], SUSPENDED: ['Suspendu', 'warn'], BANNED: ['Banni', 'bad'], DELETED: ['Supprimé', 'bad'] }
+const ROLE = { CLIENT: 'Client', ARTISAN: 'Artisan', ADMIN: 'Administrateur', SUPER_ADMIN: 'Super admin' }
+const ATTN = {
+  SUSPENDED: 'Compte suspendu', BANNED: 'Compte banni', DELETED: 'Compte supprimé', NOT_VERIFIED: 'Compte non vérifié',
+  OPEN_REPORTS: 'Signalements ouverts', KYC_PENDING: 'KYC en attente', KYC_REJECTED: 'KYC refusé', WALLET_BLOCKED: 'Portefeuille bloqué',
+}
+
+export default function UserDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { user, isLoading } = useUser(id)
-  const [activeTab, setActiveTab] = useState('info')
-  const [showSuspendModal, setShowSuspendModal] = useState(false)
-  const [showBanModal, setShowBanModal] = useState(false)
-
-  if (isLoading) {
-    return (
-      <div className={styles.loading}>
-        <Spinner size="lg" />
-      </div>
-    )
-  }
-
-  if (!user) {
-    return (
-      <div className={styles.error}>
-        <AlertTriangle size={48} />
-        <h2>Utilisateur non trouvé</h2>
-        <p>L'utilisateur que vous recherchez n'existe pas.</p>
-        <Button onClick={() => navigate('/users')}>
-          Retour à la liste
-        </Button>
-      </div>
-    )
-  }
+  const core = useUserSection(id, 'core')
+  const { setStatus, addNote } = useUserActions(id)
+  const [modal, setModal] = useState(null)
+  const [text, setText] = useState('')
+  const u = core.data?.user
+  const D = core.data || {}
+  const isArtisan = u?.role === 'ARTISAN'
+  const perms = core.data?.permissions || {}
 
   const tabs = [
-    {
-      id: 'info',
-      label: 'Informations',
-      icon: FileText,
-      content: <InfoTab user={user} />,
-    },
-    {
-      id: 'activity',
-      label: 'Activité',
-      icon: Briefcase,
-      content: <ActivityTab user={user} />,
-    },
-    {
-      id: 'subscriptions',
-      label: 'Abonnements',
-      icon: Crown,
-      content: <SubscriptionsTab user={user} />,
-    },
-    {
-      id: 'payments',
-      label: 'Paiements',
-      icon: CreditCard,
-      content: <PaymentsTab user={user} />,
-    },
-    {
-      id: 'messages',
-      label: 'Messages',
-      icon: MessageSquare,
-      badge: user.received_messages?.filter(m => !m.is_read).length,
-      content: <MessagesTab user={user} />,
-    },
-  ]
+    { id: 'overview', label: 'Aperçu' },
+    { id: 'activity', label: 'Activité' },
+    perms.money && { id: 'finance', label: 'Finances' },
+    perms.messages && { id: 'messages', label: 'Messages' },
+    { id: 'reports', label: 'Signalements' },
+    isArtisan && { id: 'kyc', label: 'KYC' },
+    { id: 'security', label: 'Appareils & sécurité' },
+    { id: 'places', label: 'Localisations' },
+    { id: 'journal', label: 'Journal' },
+  ].filter(Boolean)
+  const [active, setActive] = usePersistedTab(`user:${id}:tab`, 'overview', tabs.map((t) => t.id))
 
-  const roleColors = {
-    CLIENT: 'secondary',
-    ARTISAN: 'primary',
-    ADMIN: 'warning',
-    SUPER_ADMIN: 'danger',
+  if (core.isLoading) return <div className={s.center}><Spinner size="lg" /></div>
+  if (core.isError || !u) {
+    return (
+      <div className={s.center}>
+        <AlertTriangle size={40} />
+        <h2>{/Permission/i.test(core.error?.message || '') ? 'Accès refusé' : 'Utilisateur introuvable'}</h2>
+        <p>{core.error?.message}</p>
+        <Button onClick={() => navigate('/users')}>Retour à la liste</Button>
+      </div>
+    )
   }
 
+  const [stLabel, stTone] = STATUS[u.status] || [u.status, 'neutral']
+  const st = core.data.stats || {}
+  const cl = st.as_client || {}, ar = st.as_artisan || {}
+  const w = D.wallet, ap = D.artisan
+  const close = () => { setModal(null); setText('') }
+  const submit = () => {
+    const call = modal === 'note' ? addNote.mutateAsync({ note: text.trim() })
+      : setStatus.mutateAsync({ status: modal === 'ban' ? 'BANNED' : modal === 'suspend' ? 'SUSPENDED' : 'ACTIVE', reason: text.trim() })
+    call.then(close).catch(() => {})
+  }
+  const needReason = modal !== 'reactivate'
+  const copy = (v) => navigator.clipboard?.writeText(v).then(() => toast.success('Copié'))
+  const presence = D.presence?.status
+
+  const Body = { overview: Overview, activity: Activity, finance: Finance, messages: Messages, reports: Reports, kyc: Kyc, security: Security, places: Places, journal: Journal }[active] || Overview
+
   return (
-    <div className={styles.page}>
-      <div className={styles.header}>
-        <div className={styles.headerLeft}>
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={ArrowLeft}
-            onClick={() => navigate('/users')}
-          >
-            Retour
-          </Button>
-          
-          <div className={styles.titleSection}>
-            <h1 className={styles.title}>
-              {user.full_name}
-            </h1>
-            <Badge variant={roleColors[user.user_role]} size="md">
-              {user.user_role === 'ARTISAN' ? '👤 Artisan' : 
-               user.user_role === 'CLIENT' ? '👥 Client' : 
-               user.user_role}
-            </Badge>
+    <div className={m.page}>
+      <button type="button" className={s.back} onClick={() => navigate('/users')}><ArrowLeft size={15} /> Utilisateurs</button>
+
+      <section className={s.hero}>
+        <div className={s.avatar}>{u.avatar_url ? <img src={u.avatar_url} alt="" loading="lazy" /> : initials(u.full_name)}
+          {presence === 'ONLINE' && <i className={s.online} title="En ligne" />}</div>
+        <div className={s.who}>
+          <div className={s.nameRow}>
+            <h1>{u.full_name || 'Sans nom'}</h1>
+            <span className={`${s.pill} ${s[stTone]}`}>{stLabel}</span>
+            <span className={`${s.pill} ${s.neutral}`}>{ROLE[u.role] || u.role}</span>
+            {ap?.is_pro_member && <span className={`${s.pill} ${s.pro}`}><Crown size={12} /> Pro</span>}
+            {D.is_admin && <span className={`${s.pill} ${s.neutral}`}>Équipe</span>}
           </div>
+          <div className={s.contacts}>
+            {u.email && <button type="button" onClick={() => copy(u.email)} title="Copier"><Mail size={14} />{u.email}<Copy size={11} /></button>}
+            {u.phone_number && <button type="button" onClick={() => copy(u.phone_number)} title="Copier"><Phone size={14} />{u.phone_number}<Copy size={11} /></button>}
+            {u.country_name && <span><MapPin size={14} />{u.country_name}</span>}
+          </div>
+          <div className={s.meta}>
+            Inscrit le {formatDate(u.created_at)} · Dernière activité {u.last_active_at ? formatRelative(u.last_active_at) : 'jamais'}
+            {u.referral_code && <> · Code parrain <code>{u.referral_code}</code></>}
+            {u.referred_by && <> · Parrainé par <button type="button" className={s.link} onClick={() => navigate(`/users/${u.referred_by.id_user}`)}>{u.referred_by.full_name}</button></>}
+          </div>
+          {core.data.attention?.length > 0 && (
+            <div className={s.attn}>{core.data.attention.map((a) => <span key={a}><AlertTriangle size={12} />{ATTN[a] || a}</span>)}</div>
+          )}
+          {u.ban_reason && u.status !== 'ACTIVE' && <div className={s.reason}>Motif : {u.ban_reason}</div>}
         </div>
-        
-        <div className={styles.headerActions}>
-          <Button
-            variant="outline"
-            size="sm"
-            icon={Edit}
-            onClick={() => navigate(`/users/${id}/edit`)}
-          >
-            Modifier
-          </Button>
-          
-          {user.status === 'ACTIVE' ? (
-            <>
-              <Button
-                variant="warning"
-                size="sm"
-                icon={Shield}
-                onClick={() => setShowSuspendModal(true)}
-              >
-                Suspendre
-              </Button>
-              <Button
-                variant="danger"
-                size="sm"
-                icon={UserX}
-                onClick={() => setShowBanModal(true)}
-              >
-                Bannir
-              </Button>
-            </>
-          ) : user.status === 'SUSPENDED' ? (
-            <Button
-              variant="success"
-              size="sm"
-              icon={UserCheck}
-              onClick={() => {/* Réactiver */}}
-            >
-              Réactiver
-            </Button>
-          ) : null}
+        <div className={s.actions}>
+          {perms.note && <Button variant="outline" size="sm" icon={StickyNote} onClick={() => setModal('note')}>Note</Button>}
+          {perms.status && u.status === 'ACTIVE' && <>
+            <Button variant="warning" size="sm" icon={Shield} onClick={() => setModal('suspend')}>Suspendre</Button>
+            <Button variant="danger" size="sm" icon={UserX} onClick={() => setModal('ban')}>Bannir</Button>
+          </>}
+          {perms.status && u.status === 'SUSPENDED' && <Button variant="success" size="sm" icon={UserCheck} onClick={() => setModal('reactivate')}>Réactiver</Button>}
+          {perms.unban && u.status === 'BANNED' && <Button variant="success" size="sm" icon={UserCheck} onClick={() => setModal('reactivate')}>Lever le bannissement</Button>}
         </div>
+      </section>
+
+      <div className={`${m.stats} ${s.kpis}`}>
+        {isArtisan
+          ? <>
+            <Kpi icon={Briefcase} label="Missions réalisées" value={ar.completed ?? 0} sub={`${ar.active ?? 0} en cours · ${ar.cancelled ?? 0} annulées`} />
+            <Kpi icon={Wallet} label="Gains" value={formatXOF(ar.earned || 0)} sub="Missions terminées" />
+            <Kpi icon={Star} label="Note moyenne" value={ap?.average_rating ? Number(ap.average_rating).toFixed(1) : '—'} sub={ap?.perf ? `${Math.round((ap.perf.completion_rate || 0) * (ap.perf.completion_rate <= 1 ? 100 : 1))} % de complétion` : undefined} />
+          </>
+          : <>
+            <Kpi icon={Briefcase} label="Missions" value={cl.total ?? 0} sub={`${cl.completed ?? 0} terminées · ${cl.active ?? 0} en cours`} />
+            <Kpi icon={Wallet} label="Dépenses" value={formatXOF(cl.spent || 0)} sub="Missions terminées" />
+            <Kpi icon={Star} label="Points fidélité" value={D.loyalty?.current_balance ?? 0} sub={D.loyalty?.tier_level || undefined} />
+          </>}
+        <Kpi icon={Flag} tone={st.reports_open ? 'warn' : undefined} label="Signalements" value={st.reports_received ?? 0} sub={`${st.reports_made ?? 0} déposés · ${st.reports_open ?? 0} ouverts`} />
+        <Kpi icon={Bell} label="Notifications non lues" value={st.unread_notifications ?? 0} sub={u.has_push ? 'Push activé' : 'Pas de push'} />
+        <Kpi icon={UsersIcon} label="Filleuls" value={D.referral_count ?? 0} sub={w ? `Solde ${formatXOF(w.balance || 0)}` : undefined} />
       </div>
 
-      <div className={styles.content}>
-        <div className={styles.mainContent}>
-          {/* Profil */}
-          <div className={styles.profileCard}>
-            <div className={styles.profileHeader}>
-              <div className={styles.avatar}>
-                {user.avatar_url ? (
-                  <img src={user.avatar_url} alt={user.full_name} />
-                ) : (
-                  <div className={styles.avatarFallback}>
-                    {user.full_name?.charAt(0)}
-                  </div>
-                )}
-              </div>
-              
-              <div className={styles.profileInfo}>
-                <h2>{user.full_name}</h2>
-                <div className={styles.badges}>
-                  <Badge variant={user.is_verified ? 'success' : 'warning'} size="sm">
-                    {user.is_verified ? '✓ Vérifié' : '⏳ Non vérifié'}
-                  </Badge>
-                  
-                  {user.user_role === 'ARTISAN' && user.artisan_profile?.is_pro_member && (
-                    <Badge variant="primary" size="sm">
-                      <Crown size={12} /> Pro Member
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.contactGrid}>
-              <div className={styles.contactItem}>
-                <Mail size={16} />
-                <div>
-                  <span className={styles.contactLabel}>Email</span>
-                  <a href={`mailto:${user.email}`} className={styles.contactValue}>
-                    {user.email}
-                  </a>
-                </div>
-              </div>
-              
-              <div className={styles.contactItem}>
-                <Phone size={16} />
-                <div>
-                  <span className={styles.contactLabel}>Téléphone</span>
-                  <a href={`tel:${user.phone_number}`} className={styles.contactValue}>
-                    {user.phone_number}
-                  </a>
-                </div>
-              </div>
-              
-              <div className={styles.contactItem}>
-                <Calendar size={16} />
-                <div>
-                  <span className={styles.contactLabel}>Inscription</span>
-                  <span className={styles.contactValue}>
-                    {formatDate(user.created_at)}
-                  </span>
-                </div>
-              </div>
-              
-              {user.country && (
-                <div className={styles.contactItem}>
-                  <MapPin size={16} />
-                  <div>
-                    <span className={styles.contactLabel}>Pays</span>
-                    <span className={styles.contactValue}>
-                      {user.country.country_name}
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {user.user_role === 'ARTISAN' && user.artisan_profile && (
-              <div className={styles.artisanStats}>
-                <div className={styles.stat}>
-                  <Star size={16} />
-                  <div>
-                    <span className={styles.statLabel}>Note moyenne</span>
-                    <span className={styles.statValue}>
-                      {user.artisan_profile.average_rating?.toFixed(1) || 'N/A'}/5
-                    </span>
-                  </div>
-                </div>
-                
-                <div className={styles.stat}>
-                  <Briefcase size={16} />
-                  <div>
-                    <span className={styles.statLabel}>Missions</span>
-                    <span className={styles.statValue}>
-                      {user.artisan_profile.total_missions || 0}
-                    </span>
-                  </div>
-                </div>
-                
-                <div className={styles.stat}>
-                  <Shield size={16} />
-                  <div>
-                    <span className={styles.statLabel}>KYC</span>
-                    <span className={styles.statValue}>
-                      {user.artisan_profile.kyc_status}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Tabs */}
-          <Tabs
-            tabs={tabs}
-            activeTab={activeTab}
-            onChange={setActiveTab}
-            className={styles.tabs}
-          />
-        </div>
-
-        <div className={styles.sidebar}>
-          {/* Loyalty Points */}
-          {user.loyalty && (
-            <div className={styles.card}>
-              <h3 className={styles.cardTitle}>Points de fidélité</h3>
-              <div className={styles.loyaltyInfo}>
-                <div className={styles.loyaltyPoints}>
-                  <span className={styles.loyaltyValue}>
-                    {user.loyalty.current_balance}
-                  </span>
-                  <span className={styles.loyaltyLabel}>points</span>
-                </div>
-                <Badge variant="primary" size="sm">
-                  {user.loyalty.tier_level}
-                </Badge>
-              </div>
-              <div className={styles.loyaltyStats}>
-                <div>
-                  <span>Total gagnés</span>
-                  <strong>{user.loyalty.total_earned_lifetime}</strong>
-                </div>
-                <div>
-                  <span>Total utilisés</span>
-                  <strong>{user.loyalty.total_spent_lifetime}</strong>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Dernières activités */}
-          <div className={styles.card}>
-            <h3 className={styles.cardTitle}>Dernières activités</h3>
-            <div className={styles.activityList}>
-              {user.sent_messages?.slice(0, 3).map(msg => (
-                <div key={msg.id_message} className={styles.activityItem}>
-                  <MessageSquare size={14} />
-                  <div>
-                    <p>{msg.content.substring(0, 50)}...</p>
-                    <span>{formatDateTime(msg.sent_at)}</span>
-                  </div>
-                </div>
-              ))}
-              {(!user.sent_messages || user.sent_messages.length === 0) && (
-                <p className={styles.noActivity}>Aucune activité récente</p>
-              )}
-            </div>
-          </div>
-
-          {/* Localisations */}
-          {user.locations && user.locations.length > 0 && (
-            <div className={styles.card}>
-              <h3 className={styles.cardTitle}>Adresses</h3>
-              {user.locations.map(loc => (
-                <div key={loc.id_location} className={styles.location}>
-                  <MapPin size={14} />
-                  <span>{loc.address_name || 'Adresse non spécifiée'}</span>
-                  {loc.is_current && (
-                    <Badge variant="success" size="xs">Actuelle</Badge>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+      <div className={m.tabs} role="tablist">
+        {tabs.map((t) => (
+          <button key={t.id} type="button" role="tab" aria-selected={active === t.id} className={active === t.id ? m.tabActive : m.tab} onClick={() => setActive(t.id)}>{t.label}</button>
+        ))}
       </div>
 
-      {/* Modals */}
-      <Modal
-        isOpen={showSuspendModal}
-        onClose={() => setShowSuspendModal(false)}
-        title="Suspendre l'utilisateur"
-        size="md"
-      >
-        <SuspendModalContent
-          user={user}
-          onClose={() => setShowSuspendModal(false)}
-          onSuccess={() => {
-            setShowSuspendModal(false)
-            // Rafraîchir
-          }}
-        />
-      </Modal>
+      <Suspense fallback={<div className={s.sk} style={{ height: 220 }} />}>
+        <Body id={id} user={u} core={core.data} />
+      </Suspense>
 
-      <Modal
-        isOpen={showBanModal}
-        onClose={() => setShowBanModal(false)}
-        title="Bannir l'utilisateur"
-        size="md"
-      >
-        <BanModalContent
-          user={user}
-          onClose={() => setShowBanModal(false)}
-          onSuccess={() => {
-            setShowBanModal(false)
-            // Rafraîchir
-          }}
-        />
+      <Modal isOpen={!!modal} onClose={close} title={{ note: 'Note interne', suspend: 'Suspendre le compte', ban: 'Bannir le compte', reactivate: 'Réactiver le compte' }[modal] || ''} size="md">
+        <div className={s.modal}>
+          {modal === 'ban' && <p className={s.banWarn}>Le compte sera banni de la plateforme. Seul un super administrateur pourra lever cette mesure.</p>}
+          <Input label={modal === 'note' ? 'Note (visible de l\'équipe uniquement)' : 'Motif'} value={text} onChange={(e) => setText(e.target.value)} placeholder={needReason ? 'Minimum 5 caractères' : 'Motif (facultatif)'} fullWidth />
+          <div className={s.modalActions}>
+            <Button variant="outline" onClick={close}>Annuler</Button>
+            <Button variant={modal === 'ban' ? 'danger' : modal === 'suspend' ? 'warning' : 'primary'}
+              disabled={(needReason && text.trim().length < 5) || setStatus.isPending || addNote.isPending} onClick={submit}>Confirmer</Button>
+          </div>
+        </div>
       </Modal>
     </div>
   )
 }
-
-// Sous-composants pour les onglets
-const InfoTab = ({ user }) => (
-  <div className={styles.tabContent}>
-    <div className={styles.card}>
-      <h3>Informations personnelles</h3>
-      <div className={styles.infoGrid}>
-        <div className={styles.infoRow}>
-          <span>Nom complet</span>
-          <strong>{user.full_name}</strong>
-        </div>
-        <div className={styles.infoRow}>
-          <span>Email</span>
-          <strong>{user.email}</strong>
-        </div>
-        <div className={styles.infoRow}>
-          <span>Téléphone</span>
-          <strong>{user.phone_number}</strong>
-        </div>
-        <div className={styles.infoRow}>
-          <span>Rôle</span>
-          <strong>{user.user_role}</strong>
-        </div>
-        <div className={styles.infoRow}>
-          <span>Statut</span>
-          <Badge variant={formatStatus(user.status).color}>
-            {user.status}
-          </Badge>
-        </div>
-        <div className={styles.infoRow}>
-          <span>Vérifié</span>
-          <Badge variant={user.is_verified ? 'success' : 'warning'}>
-            {user.is_verified ? 'Oui' : 'Non'}
-          </Badge>
-        </div>
-        <div className={styles.infoRow}>
-          <span>Code de parrainage</span>
-          <strong>{user.referral_code || '-'}</strong>
-        </div>
-        <div className={styles.infoRow}>
-          <span>Inscription</span>
-          <strong>{formatDateTime(user.created_at)}</strong>
-        </div>
-        <div className={styles.infoRow}>
-          <span>Dernière mise à jour</span>
-          <strong>{formatDateTime(user.updated_at)}</strong>
-        </div>
-      </div>
-    </div>
-    <RolesCard user={user} />
-  </div>
-)
-
-const ActivityTab = ({ user }) => (
-  <div className={styles.tabContent}>
-    <div className={styles.card}>
-      <h3>Missions en tant que client</h3>
-      {/* Liste des missions client */}
-    </div>
-    
-    {user.user_role === 'ARTISAN' && (
-      <div className={styles.card}>
-        <h3>Missions en tant qu'artisan</h3>
-        {/* Liste des missions artisan */}
-      </div>
-    )}
-    
-    <div className={styles.card}>
-      <h3>Rapports</h3>
-      {/* Liste des reports */}
-    </div>
-  </div>
-)
-
-const SubscriptionsTab = ({ user }) => (
-  <div className={styles.tabContent}>
-    {user.subscriptions?.map(sub => (
-      <div key={sub.id_sub} className={styles.subscription}>
-        <div className={styles.subscriptionHeader}>
-          <h4>{sub.plan_name}</h4>
-          <Badge variant={
-            sub.status === 'ACTIVE' ? 'success' :
-            sub.status === 'EXPIRED' ? 'secondary' : 'warning'
-          }>
-            {sub.status}
-          </Badge>
-        </div>
-        
-        <div className={styles.subscriptionDetails}>
-          <div>
-            <span>Montant</span>
-            <strong>{sub.price_paid} FCFA</strong>
-          </div>
-          <div>
-            <span>Début</span>
-            <strong>{formatDate(sub.start_date)}</strong>
-          </div>
-          <div>
-            <span>Fin</span>
-            <strong>{formatDate(sub.end_date)}</strong>
-          </div>
-          <div>
-            <span>Cycle</span>
-            <strong>{sub.billing_cycle}</strong>
-          </div>
-        </div>
-      </div>
-    ))}
-  </div>
-)
-
-const PaymentsTab = ({ user }) => (
-  <div className={styles.tabContent}>
-    {/* Historique des paiements */}
-  </div>
-)
-
-const MessagesTab = ({ user }) => (
-  <div className={styles.tabContent}>
-    <div className={styles.messages}>
-      {user.sent_messages?.map(msg => (
-        <div key={msg.id_message} className={styles.message}>
-          <div className={styles.messageHeader}>
-            <span className={styles.messageDirection}>Envoyé à</span>
-            <span className={styles.messageTime}>
-              {formatDateTime(msg.sent_at)}
-            </span>
-          </div>
-          <p className={styles.messageContent}>{msg.content}</p>
-        </div>
-      ))}
-    </div>
-  </div>
-)
-
-const SuspendModalContent = ({ user, onClose, onSuccess }) => {
-  const [reason, setReason] = useState('')
-  const [duration, setDuration] = useState('temporary')
-
-  const durationOptions = [
-    { value: 'temporary', label: 'Temporaire (7 jours)' },
-    { value: '15days', label: '15 jours' },
-    { value: '30days', label: '30 jours' },
-    { value: 'indefinite', label: 'Indéfini' },
-  ]
-
-  return (
-    <div className={styles.modalContent}>
-      <p className={styles.modalText}>
-        Êtes-vous sûr de vouloir suspendre {user.full_name} ?
-      </p>
-
-      <Select
-        label="Durée de la suspension"
-        options={durationOptions}
-        value={duration}
-        onChange={setDuration}
-        required
-        fullWidth
-      />
-
-      <Input
-        label="Raison de la suspension"
-        value={reason}
-        onChange={(e) => setReason(e.target.value)}
-        placeholder="Raison de la suspension..."
-        required
-        fullWidth
-      />
-
-      <div className={styles.modalActions}>
-        <Button variant="outline" onClick={onClose}>
-          Annuler
-        </Button>
-        <Button
-          variant="warning"
-          onClick={() => {
-            // Logique de suspension
-            onSuccess()
-          }}
-        >
-          Confirmer la suspension
-        </Button>
-      </div>
-    </div>
-  )
-}
-
-const BanModalContent = ({ user, onClose, onSuccess }) => {
-  const [reason, setReason] = useState('')
-
-  return (
-    <div className={styles.modalContent}>
-      <div className={styles.banWarning}>
-        <AlertTriangle size={24} />
-        <p>
-          Cette action est irréversible. L'utilisateur sera définitivement banni
-          de la plateforme.
-        </p>
-      </div>
-
-      <Input
-        label="Raison du bannissement"
-        value={reason}
-        onChange={(e) => setReason(e.target.value)}
-        placeholder="Raison du bannissement..."
-        required
-        fullWidth
-      />
-
-      <div className={styles.modalActions}>
-        <Button variant="outline" onClick={onClose}>
-          Annuler
-        </Button>
-        <Button
-          variant="danger"
-          onClick={() => {
-            // Logique de bannissement
-            onSuccess()
-          }}
-        >
-          Confirmer le bannissement
-        </Button>
-      </div>
-    </div>
-  )
-}
-
-export default UserDetail
