@@ -160,3 +160,6 @@ grant execute on function admin.notif_assert_write(uuid), admin.notif_kpis(uuid,
   admin.notif_image_set_active(uuid,uuid,boolean) to authenticated;
 
 -- Edge function admin-upload-url : dossier « notifications » ajouté, contrôlé par admin.notif_assert_write (manage_notifications).
+
+-- Correctif : le menu lit les droits dans la matrice, SUPER_ADMIN y est inscrit explicitement.
+insert into admin.role_permissions(role_name, permission) values ('SUPER_ADMIN','view_notifications'),('SUPER_ADMIN','manage_notifications') on conflict do nothing;
