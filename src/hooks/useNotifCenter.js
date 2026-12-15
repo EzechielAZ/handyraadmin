@@ -23,3 +23,16 @@ const useWrite = (fn, ok) => {
 /** { p_id?, p_code?, p_label, p_url, p_alt, p_tone, p_subtype, p_active } */
 export const useImageUpsert = () => useWrite('notif_image_upsert', 'Image enregistrée')
 export const useImageActive = () => useWrite('notif_image_set_active')
+
+export const useNotifTemplates = (enabled = true) => q('templates', 'notif_templates', undefined, enabled, 30_000)
+const useTplWrite = (fn, ok) => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (args) => adminRpc(fn, args),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['notif-center', 'templates'] }); if (ok) toast.success(ok) },
+    onError: (e) => toast.error(e.message || 'Action impossible'),
+  })
+}
+/** { p_subtype, p_audience, p_title, p_body, p_active } */
+export const useTemplateUpsert = () => useTplWrite('notif_template_upsert', 'Modèle enregistré')
+export const useTemplateDelete = () => useTplWrite('notif_template_delete', 'Texte d\'origine rétabli')

@@ -13,11 +13,13 @@ const Overview = lazy(() => import('./Overview'))
 const Performance = lazy(() => import('./Performance'))
 const ImagesTab = lazy(() => import('./ImagesTab'))
 const Devices = lazy(() => import('./Devices'))
+const MessagesTab = lazy(() => import('./MessagesTab'))
 
 const TABS = [
   { id: 'overview', label: 'Vue d\'ensemble' },
   { id: 'performance', label: 'Performance' },
   { id: 'images', label: 'Images' },
+  { id: 'messages', label: 'Messages' },
   { id: 'devices', label: 'Appareils' },
 ]
 
@@ -55,6 +57,7 @@ export default function Notifications() {
           {tab === 'overview' && <Overview days={days} />}
           {tab === 'performance' && <Performance days={days} />}
           {tab === 'images' && <ImagesTab />}
+          {tab === 'messages' && <MessagesTab />}
           {tab === 'devices' && <Devices />}
         </Suspense>
       </div>
