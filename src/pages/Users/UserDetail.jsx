@@ -76,8 +76,30 @@ export default function UserDetail() {
 
   return (
     <div className={m.page}>
-      <button type="button" className={s.back} onClick={() => navigate('/users')}><ArrowLeft size={15} /> Utilisateurs</button>
+      <header className={m.pageHeader}>
+        <div className={m.pageHeaderInner}>
+          <div className={m.headRow}>
+            <nav className={m.tabs} role="tablist" aria-label="Fiche utilisateur">
+              {tabs.map((t) => (
+                <button key={t.id} type="button" role="tab" aria-selected={active === t.id}
+                  className={`${m.tab} ${active === t.id ? m.tabActive : ''}`} onClick={() => setActive(t.id)}>{t.label}</button>
+              ))}
+            </nav>
+            <div className={m.actions}>
+              {perms.note && <Button variant="outline" size="md" icon={StickyNote} onClick={() => setModal('note')}>Note</Button>}
+              {perms.status && u.status === 'ACTIVE' && <>
+                <Button variant="outline" size="md" icon={Shield} onClick={() => setModal('suspend')}>Suspendre</Button>
+                <Button variant="danger" size="md" icon={UserX} onClick={() => setModal('ban')}>Bannir</Button>
+              </>}
+              {perms.status && u.status === 'SUSPENDED' && <Button variant="primary" size="md" icon={UserCheck} onClick={() => setModal('reactivate')}>Réactiver</Button>}
+              {perms.unban && u.status === 'BANNED' && <Button variant="primary" size="md" icon={UserCheck} onClick={() => setModal('reactivate')}>Lever le bannissement</Button>}
+            </div>
+          </div>
+        </div>
+      </header>
 
+      <div className={m.content}>
+      <button type="button" className={s.back} onClick={() => navigate('/users')}><ArrowLeft size={14} /> Utilisateurs</button>
       <section className={s.hero}>
         <div className={s.avatar}>{u.avatar_url ? <img src={u.avatar_url} alt="" loading="lazy" /> : initials(u.full_name)}
           {presence === 'ONLINE' && <i className={s.online} title="En ligne" />}</div>
@@ -104,15 +126,6 @@ export default function UserDetail() {
           )}
           {u.ban_reason && u.status !== 'ACTIVE' && <div className={s.reason}>Motif : {u.ban_reason}</div>}
         </div>
-        <div className={s.actions}>
-          {perms.note && <Button variant="outline" size="sm" icon={StickyNote} onClick={() => setModal('note')}>Note</Button>}
-          {perms.status && u.status === 'ACTIVE' && <>
-            <Button variant="warning" size="sm" icon={Shield} onClick={() => setModal('suspend')}>Suspendre</Button>
-            <Button variant="danger" size="sm" icon={UserX} onClick={() => setModal('ban')}>Bannir</Button>
-          </>}
-          {perms.status && u.status === 'SUSPENDED' && <Button variant="success" size="sm" icon={UserCheck} onClick={() => setModal('reactivate')}>Réactiver</Button>}
-          {perms.unban && u.status === 'BANNED' && <Button variant="success" size="sm" icon={UserCheck} onClick={() => setModal('reactivate')}>Lever le bannissement</Button>}
-        </div>
       </section>
 
       <div className={`${m.stats} ${s.kpis}`}>
@@ -132,15 +145,11 @@ export default function UserDetail() {
         <Kpi icon={UsersIcon} label="Filleuls" value={D.referral_count ?? 0} sub={w ? `Solde ${formatXOF(w.balance || 0)}` : undefined} />
       </div>
 
-      <div className={m.tabs} role="tablist">
-        {tabs.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={active === t.id} className={active === t.id ? m.tabActive : m.tab} onClick={() => setActive(t.id)}>{t.label}</button>
-        ))}
-      </div>
-
       <Suspense fallback={<div className={s.sk} style={{ height: 220 }} />}>
         <Body id={id} user={u} core={core.data} />
       </Suspense>
+
+      </div>
 
       <Modal isOpen={!!modal} onClose={close} title={{ note: 'Note interne', suspend: 'Suspendre le compte', ban: 'Bannir le compte', reactivate: 'Réactiver le compte' }[modal] || ''} size="md">
         <div className={s.modal}>
