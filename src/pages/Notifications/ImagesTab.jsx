@@ -13,6 +13,8 @@ const slug = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().rep
 
 const Editor = ({ draft, subtypes, onClose }) => {
   const [f, setF] = useState(draft)
+  const [pTitle, setPTitle] = useState(draft.label || '')
+  const [pBody, setPBody] = useState('')
   const save = useImageUpsert()
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e?.target ? e.target.value : e }))
   const isNew = !f.id
@@ -43,11 +45,14 @@ const Editor = ({ draft, subtypes, onClose }) => {
           </div>
           <label>Texte alternatif<input value={f.alt} onChange={set('alt')} maxLength={160} placeholder="Description pour l'accessibilité" /></label>
           {isNew && <label>Code technique<input value={code} onChange={(e) => set('code')(slug(e.target.value))} placeholder="PAIEMENT_VALIDE" /></label>}
+          <span className={s.fieldsHead}>Texte de l'aperçu (non enregistré)</span>
+          <label>Titre<input value={pTitle} onChange={(e) => setPTitle(e.target.value)} maxLength={60} placeholder="Ex. Paiement validé" /></label>
+          <label>Message<textarea rows={2} value={pBody} onChange={(e) => setPBody(e.target.value)} maxLength={160} placeholder="Ex. Votre paiement de 15 000 F a bien été reçu." /></label>
           <label style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <input type="checkbox" checked={f.active} onChange={(e) => set('active')(e.target.checked)} /> Active (utilisée dans les push)
           </label>
         </div>
-        <PushPreview image={f.url} />
+        <PushPreview image={f.url} title={pTitle || f.label} body={pBody} />
       </div>
     </Modal>
   )
