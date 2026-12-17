@@ -11,6 +11,7 @@ import s from './Activity.module.css'
 
 const PERIODS = [{ id: 7, label: '7 j' }, { id: 30, label: '30 j' }, { id: 90, label: '90 j' }]
 const delta = (a, b) => (b ? `${a >= b ? '+' : ''}${Math.round(((a - b) / b) * 100)} % vs période préc.` : undefined)
+const TABS = [{ id: 'audience', label: 'Audience' }, { id: 'search', label: 'Recherches' }, { id: 'screens', label: 'Écrans' }, { id: 'api', label: 'Requêtes API' }]
 const SERIES = [
   { key: 'active_users', label: 'Utilisateurs actifs', color: '#1e3a5f' },
   { key: 'sessions', label: 'Sessions', color: '#2563eb' },
@@ -50,6 +51,7 @@ const ApiSection = ({ days }) => {
 export default function ActivityPage() {
   const nav = useNavigate()
   const [days, setDays] = usePersistedTab('activity:days', '30', ['7', '30', '90'])
+  const [tab, setTab] = usePersistedTab('activity:tab', 'audience', TABS.map((x) => x.id))
   const q = useActivityOverview(Number(days))
   const d = q.data, k = d?.kpis
 
@@ -58,7 +60,12 @@ export default function ActivityPage() {
       <header className={m.pageHeader}>
         <div className={m.pageHeaderInner}>
           <div className={m.headRow}>
-            <h2 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-semibold)' }}>Journal d'activité</h2>
+            <nav className={m.tabs} role="tablist" aria-label="Journal d'activité">
+              {TABS.map((x) => (
+                <button key={x.id} type="button" role="tab" aria-selected={tab === x.id}
+                  className={`${m.tab} ${tab === x.id ? m.tabActive : ''}`} onClick={() => setTab(x.id)}>{x.label}</button>
+              ))}
+            </nav>
             <div className={m.actions}>
               <div className={s.seg} role="group" aria-label="Période">
                 {PERIODS.map((p) => <button key={p.id} type="button" aria-pressed={String(p.id) === days} onClick={() => setDays(String(p.id))}>{p.label}</button>)}
@@ -71,6 +78,7 @@ export default function ActivityPage() {
         {q.isError && <div className={s.err}>{q.error?.message || 'Chargement impossible'} <button type="button" onClick={() => q.refetch()}>Réessayer</button></div>}
         {!d && !q.isError && <div className={s.sk} style={{ height: 420 }} aria-busy="true" />}
         {d && <>
+          {tab === 'audience' && <>
           <div className={m.stats}>
             <Kpi icon={Radio} tone="success" label="En ligne maintenant" value={formatNumber(k.online_now)} sub="Heartbeat < 3 min" />
             <Kpi icon={Users} label="Utilisateurs actifs" value={formatNumber(k.active_users)} sub={delta(k.active_users, k.active_users_prev)} />
@@ -89,6 +97,9 @@ export default function ActivityPage() {
 
           <section className={s.panel}><h3>Création et échanges <span>par jour</span></h3><LineChart rows={d.series} keys={SERIES2} height={160} /></section>
 
+          </>}
+
+          {tab === 'search' && <>
           <div className={s.three}>
             <section className={s.panel}><h3>Catégories recherchées</h3><HBars rows={d.top_categories.map((r) => ({ label: r.name, n: r.n }))} /></section>
             <section className={s.panel}><h3>Recherches fréquentes</h3><HBars rows={d.top_queries.filter((r) => r.n > 1).map((r) => ({ label: r.query, n: r.n, sub: `${r.avg_results ?? 0} rés.` }))} empty="Pas de requête répétée." /></section>
@@ -104,13 +115,16 @@ export default function ActivityPage() {
             </section>
           </div>
 
-          <section className={s.panel}>
+          </>}
+
+          {tab === 'screens' && <section className={s.panel}>
             <h3>Écrans les plus consultés <span>{d.events_total} événements</span></h3>
             {d.top_screens.length
               ? <HBars rows={d.top_screens.map((r) => ({ label: r.screen, n: r.n, sub: `${r.users} util.` }))} />
               : <div className={s.note}>Aucun événement d'écran reçu pour l'instant. L'app doit envoyer ses écrans consultés via la fonction <code>log_app_event</code> ; dès les premiers envois, les écrans et parcours apparaîtront ici et dans la fiche de chaque utilisateur.</div>}
-          </section>
-          <ApiSection days={Number(days)} />
+          </section>}
+
+          {tab === 'api' && <ApiSection days={Number(days)} />}
         </>}
       </div>
     </div>
