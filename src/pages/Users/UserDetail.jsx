@@ -12,7 +12,7 @@ import s from './UserDetail.module.css'
 
 const tab = (name) => lazy(() => import('./UserTabs').then((x) => ({ default: x[name] })))
 const Overview = tab('Overview'), Activity = tab('Activity'), Finance = tab('Finance'), Messages = tab('Messages'),
-  Reports = tab('Reports'), Kyc = tab('Kyc'), Security = tab('Security'), Places = tab('Places'), Journal = tab('Journal')
+  Trace = tab('Trace'), Reports = tab('Reports'), Kyc = tab('Kyc'), Security = tab('Security'), Places = tab('Places'), Journal = tab('Journal')
 
 const STATUS = { ACTIVE: ['Actif', 'ok'], SUSPENDED: ['Suspendu', 'warn'], BANNED: ['Banni', 'bad'], DELETED: ['Supprimé', 'bad'] }
 const ROLE = { CLIENT: 'Client', ARTISAN: 'Artisan', ADMIN: 'Administrateur', SUPER_ADMIN: 'Super admin' }
@@ -35,14 +35,15 @@ export default function UserDetail() {
 
   const tabs = [
     { id: 'overview', label: 'Aperçu' },
-    { id: 'activity', label: 'Activité' },
+    { id: 'activity', label: 'Missions' },
+    { id: 'trace', label: 'Traçage' },
     perms.money && { id: 'finance', label: 'Finances' },
     perms.messages && { id: 'messages', label: 'Messages' },
     { id: 'reports', label: 'Signalements' },
     isArtisan && { id: 'kyc', label: 'KYC' },
     { id: 'security', label: 'Appareils & sécurité' },
     { id: 'places', label: 'Localisations' },
-    { id: 'journal', label: 'Journal' },
+    { id: 'journal', label: 'Actions équipe' },
   ].filter(Boolean)
   const [active, setActive] = usePersistedTab(`user:${id}:tab`, 'overview', tabs.map((t) => t.id))
 
@@ -72,7 +73,7 @@ export default function UserDetail() {
   const copy = (v) => navigator.clipboard?.writeText(v).then(() => toast.success('Copié'))
   const presence = D.presence?.status
 
-  const Body = { overview: Overview, activity: Activity, finance: Finance, messages: Messages, reports: Reports, kyc: Kyc, security: Security, places: Places, journal: Journal }[active] || Overview
+  const Body = { overview: Overview, activity: Activity, trace: Trace, finance: Finance, messages: Messages, reports: Reports, kyc: Kyc, security: Security, places: Places, journal: Journal }[active] || Overview
 
   return (
     <div className={m.page}>

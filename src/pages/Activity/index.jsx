@@ -1,0 +1,92 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Users, Activity as Act, Clock, Search, Briefcase, MessageSquare, UserPlus, Radio } from 'lucide-react'
+import { useActivityOverview } from '../../hooks/useActivity'
+import { usePersistedTab } from '../../hooks/usePersistedTab'
+import { Kpi } from '../Missions/missionsShared'
+import { formatNumber } from '../../utils/formatters'
+import { LineChart, Heatmap, HBars, dur } from './charts'
+import m from '../Missions/Missions.module.css'
+import s from './Activity.module.css'
+
+const PERIODS = [{ id: 7, label: '7 j' }, { id: 30, label: '30 j' }, { id: 90, label: '90 j' }]
+const delta = (a, b) => (b ? `${a >= b ? '+' : ''}${Math.round(((a - b) / b) * 100)} % vs période préc.` : undefined)
+const SERIES = [
+  { key: 'active_users', label: 'Utilisateurs actifs', color: '#1e3a5f' },
+  { key: 'sessions', label: 'Sessions', color: '#2563eb' },
+  { key: 'searches', label: 'Recherches', color: '#d97706' },
+]
+const SERIES2 = [
+  { key: 'missions', label: 'Missions créées', color: '#16a34a' },
+  { key: 'messages', label: 'Messages', color: '#7c3aed' },
+  { key: 'signups', label: 'Inscriptions', color: '#dc2626' },
+]
+
+export default function ActivityPage() {
+  const nav = useNavigate()
+  const [days, setDays] = usePersistedTab('activity:days', '30', ['7', '30', '90'])
+  const q = useActivityOverview(Number(days))
+  const d = q.data, k = d?.kpis
+
+  return (
+    <div className={m.page}>
+      <header className={m.pageHeader}>
+        <div className={m.pageHeaderInner}>
+          <div className={m.headRow}>
+            <h2 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 'var(--fw-semibold)' }}>Journal d'activité</h2>
+            <div className={m.actions}>
+              <div className={s.seg} role="group" aria-label="Période">
+                {PERIODS.map((p) => <button key={p.id} type="button" aria-pressed={String(p.id) === days} onClick={() => setDays(String(p.id))}>{p.label}</button>)}
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+      <div className={m.content}>
+        {q.isError && <div className={s.err}>{q.error?.message || 'Chargement impossible'} <button type="button" onClick={() => q.refetch()}>Réessayer</button></div>}
+        {!d && !q.isError && <div className={s.sk} style={{ height: 420 }} aria-busy="true" />}
+        {d && <>
+          <div className={m.stats}>
+            <Kpi icon={Radio} tone="success" label="En ligne maintenant" value={formatNumber(k.online_now)} sub="Heartbeat < 3 min" />
+            <Kpi icon={Users} label="Utilisateurs actifs" value={formatNumber(k.active_users)} sub={delta(k.active_users, k.active_users_prev)} />
+            <Kpi icon={Act} label="Sessions" value={formatNumber(k.sessions)} sub={delta(k.sessions, k.sessions_prev)} />
+            <Kpi icon={Clock} label="Durée moyenne" value={dur(k.avg_session_sec)} sub="Par session" />
+            <Kpi icon={Search} label="Recherches" value={formatNumber(k.searches)} sub={`${d.zero_result_searches} sans résultat`} />
+            <Kpi icon={Briefcase} label="Missions créées" value={formatNumber(k.missions)} />
+            <Kpi icon={MessageSquare} label="Messages" value={formatNumber(k.messages)} />
+            <Kpi icon={UserPlus} label="Inscriptions" value={formatNumber(k.signups)} />
+          </div>
+
+          <div className={s.two}>
+            <section className={s.panel}><h3>Audience <span>par jour (heure de Cotonou)</span></h3><LineChart rows={d.series} keys={SERIES} /></section>
+            <section className={s.panel}><h3>Heures de pointe <span>sessions démarrées</span></h3><Heatmap cells={d.heatmap} /></section>
+          </div>
+
+          <section className={s.panel}><h3>Création et échanges <span>par jour</span></h3><LineChart rows={d.series} keys={SERIES2} height={160} /></section>
+
+          <div className={s.three}>
+            <section className={s.panel}><h3>Catégories recherchées</h3><HBars rows={d.top_categories.map((r) => ({ label: r.name, n: r.n }))} /></section>
+            <section className={s.panel}><h3>Recherches fréquentes</h3><HBars rows={d.top_queries.filter((r) => r.n > 1).map((r) => ({ label: r.query, n: r.n, sub: `${r.avg_results ?? 0} rés.` }))} empty="Pas de requête répétée." /></section>
+            <section className={s.panel}><h3>Utilisateurs les plus actifs</h3>
+              <div className={s.hbars}>
+                {d.top_users.length === 0 && <p className={s.empty}>Aucune donnée.</p>}
+                {d.top_users.map((u) => (
+                  <button key={u.id_user} type="button" className={s.hrow} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', textAlign: 'left', font: 'inherit' }} onClick={() => nav(`/users/${u.id_user}`)}>
+                    <span>{u.full_name || 'Sans nom'}</span><span style={{ color: 'var(--text-3)', fontSize: 'var(--fs-sm)' }}>{dur(u.seconds)}</span><b>{u.sessions}</b>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          <section className={s.panel}>
+            <h3>Écrans les plus consultés <span>{d.events_total} événements</span></h3>
+            {d.top_screens.length
+              ? <HBars rows={d.top_screens.map((r) => ({ label: r.screen, n: r.n, sub: `${r.users} util.` }))} />
+              : <div className={s.note}>Aucun événement d'écran reçu pour l'instant. L'app doit envoyer ses écrans consultés via la fonction <code>log_app_event</code> ; dès les premiers envois, les écrans et parcours apparaîtront ici et dans la fiche de chaque utilisateur.</div>}
+          </section>
+        </>}
+      </div>
+    </div>
+  )
+}

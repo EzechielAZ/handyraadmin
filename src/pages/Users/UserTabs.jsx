@@ -1,4 +1,7 @@
 import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { LineChart, Heatmap, HBars, dur } from '../Activity/charts'
+import { useUserActivityProfile, useUserActivityLog } from '../../hooks/useActivity'
 import { useUserSection } from '../../hooks/useUserDetail'
 import { formatDate, formatDateTime, formatRelative, formatXOF } from '../../utils/formatters'
 import m from '../Missions/Missions.module.css'
@@ -318,3 +321,51 @@ export const Journal = ({ id }) => (
     )}
   </Section>
 )
+
+/* ── Traçage : graphes + journal détaillé de l'activité (sans contenu des messages) ── */
+const KINDS = [['', 'Tout'], ['session', 'Sessions'], ['screen', 'Écrans'], ['search', 'Recherches'], ['mission', 'Missions'], ['message', 'Messages'], ['call', 'Appels'], ['notification', 'Notifications'], ['wallet', 'Portefeuille'], ['report', 'Signalements']]
+const dayKey = (iso) => new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Porto-Novo' })
+const hm = (iso) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Porto-Novo' })
+export const Trace = ({ id }) => {
+  const [days, setDays] = useState(30)
+  const [kind, setKind] = useState('')
+  const p = useUserActivityProfile(id, days)
+  const l = useUserActivityLog(id, days, kind)
+  const t = p.data?.totals
+  let last = ''
+  return (
+    <div className={s.grid}>
+      <div className={s.col}>
+        <Box title="Activité" hint={<span>{[7, 30, 90].map((n) => <button key={n} type="button" className={s.link} style={{ marginLeft: 10, fontWeight: days === n ? 700 : 400 }} onClick={() => setDays(n)}>{n} j</button>)}</span>}>
+          {p.isLoading ? <Sk h={190} /> : p.isError ? <div className={s.err}>{p.error?.message}</div>
+            : <LineChart rows={p.data.series} keys={[{ key: 'minutes', label: 'Minutes en ligne', color: '#1e3a5f' }, { key: 'actions', label: 'Actions', color: '#d97706' }]} />}
+        </Box>
+        <Box title="Journal détaillé" hint="heure de Cotonou">
+          <div className={s.tabsRow}>{KINDS.map(([k, lab]) => <button key={k} type="button" aria-pressed={kind === k} className={s.kind} onClick={() => setKind(k)}>{lab}</button>)}</div>
+          {l.isLoading ? <Sk h={260} /> : l.isError ? <div className={s.err}>{l.error?.message}</div>
+            : l.data.length === 0 ? <Empty>Aucune activité sur la période.</Empty>
+            : l.data.map((e, i) => {
+              const dk = dayKey(e.at); const head = dk !== last; last = dk
+              return (<div key={i}>{head && <div className={s.dayHead}>{dk}</div>}
+                <div className={s.line}><div><b>{e.title}</b>{e.detail && <span>{e.detail}</span>}</div><span>{hm(e.at)}</span></div></div>)
+            })}
+        </Box>
+      </div>
+      <div className={s.col}>
+        <Box title="Résumé">
+          {t ? <>
+            <Row k="Sessions" v={t.sessions} />
+            <Row k="Temps en ligne" v={dur(t.seconds)} />
+            <Row k="Recherches" v={t.searches} />
+            <Row k="Messages envoyés" v={t.messages} />
+            <Row k="Écrans consultés" v={t.screens || 'Non suivi'} />
+            <Row k="Première connexion" v={t.first_seen ? formatDate(t.first_seen) : null} />
+            <Row k="Dernière connexion" v={t.last_seen ? formatRelative(t.last_seen) : null} />
+          </> : <Sk h={140} />}
+        </Box>
+        <Box title="Heures habituelles">{p.data ? <Heatmap cells={p.data.heatmap} /> : <Sk h={150} />}</Box>
+        <Box title="Écrans les plus vus">{p.data ? <HBars rows={p.data.top_screens.map((r) => ({ label: r.screen, n: r.n }))} empty="Aucun écran suivi pour ce compte." /> : <Sk h={80} />}</Box>
+      </div>
+    </div>
+  )
+}

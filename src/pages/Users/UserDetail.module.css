@@ -92,3 +92,7 @@
 .banWarn { font-size: var(--fs-base); color: var(--danger); margin: 0; }
 .compact { display: flex; align-items: center; gap: 8px; margin-top: -6px; }
 .compact b { font-size: var(--fs-lg); font-weight: var(--fw-semibold); color: var(--text); }
+.tabsRow { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.kind { height: 26px; padding: 0 10px; border: 1px solid var(--border); background: var(--bg); border-radius: var(--radius-full); font: inherit; font-size: var(--fs-sm); color: var(--text-2); cursor: pointer; }
+.kind[aria-pressed='true'] { background: var(--accent-subtle); border-color: var(--accent-border); color: var(--accent-text); }
+.dayHead { font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); padding: 14px 0 2px; }

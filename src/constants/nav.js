@@ -51,6 +51,7 @@ export const mainNavigation = [
       { id: 'artisans', section: 'Artisans', label: 'Artisans', path: '/artisans', permissions: ['view_artisans'], badge: 'KYCs en attente' },
       { id: 'onboarding', section: 'Artisans', label: 'Recrutement', path: '/onboarding', permissions: ['manage_onboarding'] },
       { id: 'users', section: 'Comptes', label: 'Utilisateurs', path: '/users', permissions: ['view_users'] },
+      { id: 'activity', section: 'Comptes', label: 'Journal d\'activité', path: '/activity', permissions: ['view_activity_logs'] },
       { id: 'reports', section: 'Modération', label: 'Signalements', path: '/reports', permissions: ['view_reports', 'manage_reports'] },
     ],
   },
@@ -179,6 +180,7 @@ export const breadcrumbs = {
   '/roles': [{ label: 'Administration' }, { label: 'Rôles et accès' }],
   '/security': [{ label: 'Administration' }, { label: 'Sécurité' }],
   '/notifications': [{ label: 'Communication' }, { label: 'Notifications' }],
+  '/activity': [{ label: 'Communauté' }, { label: 'Journal d\'activité' }],
 
   '/artisans': [{ label: 'Artisans', path: '/artisans' }],
   '/artisans/:id': [

@@ -1,0 +1,3 @@
+-- Journal d'activité : table public.app_events + RPC public.log_app_event (app mobile, authenticated),
+-- permission view_activity_logs, RPC admin.activity_overview / user_activity_profile / user_activity_log.
+-- Appliqué via la migration "activity_logs" (détail dans l'historique des migrations Supabase).
