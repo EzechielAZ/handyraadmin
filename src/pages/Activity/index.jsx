@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Users, Activity as Act, Clock, Search, Briefcase, MessageSquare, UserPlus, Radio } from 'lucide-react'
-import { useActivityOverview } from '../../hooks/useActivity'
+import { useActivityOverview, useApiOverview } from '../../hooks/useActivity'
 import { usePersistedTab } from '../../hooks/usePersistedTab'
 import { Kpi } from '../Missions/missionsShared'
 import { formatNumber } from '../../utils/formatters'
@@ -21,6 +21,31 @@ const SERIES2 = [
   { key: 'messages', label: 'Messages', color: '#7c3aed' },
   { key: 'signups', label: 'Inscriptions', color: '#dc2626' },
 ]
+
+const ApiSection = ({ days }) => {
+  const q = useApiOverview(days)
+  const d = q.data
+  if (q.isError) return <section className={s.panel}><h3>Requêtes API</h3><div className={s.err}>{q.error?.message}</div></section>
+  if (!d) return <div className={s.sk} style={{ height: 220 }} aria-busy="true" />
+  if (!d.total) return <section className={s.panel}><h3>Requêtes API</h3><div className={s.note}>Aucune requête archivée pour l'instant. L'archivage s'exécute toutes les 30 minutes dès que le jeton d'accès Supabase est configuré.</div></section>
+  const rate = d.total ? ((d.errors / d.total) * 100).toFixed(2) : '0'
+  return (
+    <>
+      <div className={m.stats}>
+        <Kpi icon={Act} label="Requêtes archivées" value={formatNumber(d.total)} sub={`Dernier import ${d.last_ingest ? new Date(d.last_ingest).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—'}`} />
+        <Kpi icon={Clock} label="Latence p95" value={`${d.p95_ms} ms`} sub="95 % des requêtes" />
+        <Kpi icon={Radio} tone={d.errors ? 'danger' : 'success'} label="Erreurs serveur" value={formatNumber(d.errors)} sub={`${rate} % · ${d.client_errors} erreurs client`} />
+        <Kpi icon={Users} label="Appareils" value={d.devices.map((x) => `${x.device} ${x.n}`).join(' · ') || '—'} />
+      </div>
+      <div className={s.three}>
+        <section className={s.panel}><h3>Appels les plus fréquents</h3><HBars rows={d.top_endpoints.map((r) => ({ label: r.endpoint, n: r.n, sub: `${r.avg_ms} ms` }))} /></section>
+        <section className={s.panel}><h3>Appels les plus lents <span>p95</span></h3><HBars rows={d.slowest.map((r) => ({ label: r.endpoint, n: r.p95_ms, sub: 'ms' }))} /></section>
+        <section className={s.panel}><h3>Appels en échec</h3><HBars rows={d.failing.map((r) => ({ label: `${r.endpoint} (${r.status})`, n: r.n }))} empty="Aucun échec." /></section>
+      </div>
+      <section className={s.panel}><h3>Villes des utilisateurs actifs</h3><HBars rows={d.cities.map((r) => ({ label: r.city, n: r.n }))} /></section>
+    </>
+  )
+}
 
 export default function ActivityPage() {
   const nav = useNavigate()
@@ -85,6 +110,7 @@ export default function ActivityPage() {
               ? <HBars rows={d.top_screens.map((r) => ({ label: r.screen, n: r.n, sub: `${r.users} util.` }))} />
               : <div className={s.note}>Aucun événement d'écran reçu pour l'instant. L'app doit envoyer ses écrans consultés via la fonction <code>log_app_event</code> ; dès les premiers envois, les écrans et parcours apparaîtront ici et dans la fiche de chaque utilisateur.</div>}
           </section>
+          <ApiSection days={Number(days)} />
         </>}
       </div>
     </div>

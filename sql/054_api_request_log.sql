@@ -1,0 +1,3 @@
+-- Archivage des journaux d'API Supabase : table public.api_request_log (RLS fermée, purge 90 j),
+-- RPC admin.api_overview / admin.user_api_log, cron ingest-api-logs (30 min) -> edge function ingest-api-logs
+-- (secret MGMT_ACCESS_TOKEN requis ; clé interne dans vault 'ingest_api_logs_key', admin._ingest_key_ok).

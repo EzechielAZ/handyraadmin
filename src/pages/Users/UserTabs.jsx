@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { LineChart, Heatmap, HBars, dur } from '../Activity/charts'
-import { useUserActivityProfile, useUserActivityLog } from '../../hooks/useActivity'
+import { useUserActivityProfile, useUserActivityLog, useUserApiLog } from '../../hooks/useActivity'
 import { useUserSection } from '../../hooks/useUserDetail'
 import { formatDate, formatDateTime, formatRelative, formatXOF } from '../../utils/formatters'
 import m from '../Missions/Missions.module.css'
@@ -331,6 +331,7 @@ export const Trace = ({ id }) => {
   const [kind, setKind] = useState('')
   const p = useUserActivityProfile(id, days)
   const l = useUserActivityLog(id, days, kind)
+  const api = useUserApiLog(id, days)
   const t = p.data?.totals
   let last = ''
   return (
@@ -364,6 +365,17 @@ export const Trace = ({ id }) => {
           </> : <Sk h={140} />}
         </Box>
         <Box title="Heures habituelles">{p.data ? <Heatmap cells={p.data.heatmap} /> : <Sk h={150} />}</Box>
+        <Box title="Appels API les plus fréquents" hint={`${days} j`}>
+          {api.isLoading ? <Sk h={80} /> : api.isError ? <div className={s.err}>{api.error?.message}</div>
+            : <HBars rows={(api.data?.top || []).map((r) => ({ label: r.endpoint, n: r.n, sub: r.errors ? `${r.errors} err.` : undefined }))} empty="Aucune requête archivée pour ce compte." />}
+        </Box>
+        <Box title="Dernières requêtes">
+          {(api.data?.recent || []).slice(0, 25).map((r, i) => (
+            <div key={i} className={s.line}><div><b>{r.method} {r.endpoint}</b><span>{[r.params, r.city, r.device].filter(Boolean).join(' · ')}</span></div>
+              <div className={s.right}><Tag tone={r.status >= 500 ? 'bad' : r.status >= 400 ? 'warn' : 'ok'}>{r.status}</Tag><span>{r.duration_ms != null ? `${r.duration_ms} ms` : ''}</span></div></div>
+          ))}
+          {!(api.data?.recent || []).length && !api.isLoading && <Empty>Aucune requête archivée.</Empty>}
+        </Box>
         <Box title="Écrans les plus vus">{p.data ? <HBars rows={p.data.top_screens.map((r) => ({ label: r.screen, n: r.n }))} empty="Aucun écran suivi pour ce compte." /> : <Sk h={80} />}</Box>
       </div>
     </div>
