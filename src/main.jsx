@@ -42,4 +42,4 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       />
     </QueryClientProvider>
   </React.StrictMode>
-)// build 1797509768
+window.__BUILD__ = '1797509843'
