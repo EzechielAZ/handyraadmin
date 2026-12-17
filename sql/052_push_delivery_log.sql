@@ -1,0 +1,3 @@
+-- Journal de livraison des push (écrit par l'edge function send-push v59) + RPC admin.notif_delivery.
+-- send-push désactive aussi les jetons DeviceNotRegistered (device_push_tokens.is_active=false).
+-- Voir la migration appliquée "push_delivery_log" pour le détail (table public.push_delivery_log, RLS fermée).
