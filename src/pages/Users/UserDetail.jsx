@@ -100,6 +100,7 @@ export default function UserDetail() {
 
       <div className={m.content}>
       <button type="button" className={s.back} onClick={() => navigate('/users')}><ArrowLeft size={14} /> Utilisateurs</button>
+      {active === 'overview' && (<>
       <section className={s.hero}>
         <div className={s.avatar}>{u.avatar_url ? <img src={u.avatar_url} alt="" loading="lazy" /> : initials(u.full_name)}
           {presence === 'ONLINE' && <i className={s.online} title="En ligne" />}</div>
@@ -145,6 +146,14 @@ export default function UserDetail() {
         <Kpi icon={UsersIcon} label="Filleuls" value={D.referral_count ?? 0} sub={w ? `Solde ${formatXOF(w.balance || 0)}` : undefined} />
       </div>
 
+      </>)}
+      {active !== 'overview' && (
+        <div className={s.compact}>
+          <b>{u.full_name || 'Sans nom'}</b>
+          <span className={`${s.pill} ${s[stTone]}`}>{stLabel}</span>
+          <span className={`${s.pill} ${s.neutral}`}>{ROLE[u.role] || u.role}</span>
+        </div>
+      )}
       <Suspense fallback={<div className={s.sk} style={{ height: 220 }} />}>
         <Body id={id} user={u} core={core.data} />
       </Suspense>

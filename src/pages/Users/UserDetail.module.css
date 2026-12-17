@@ -90,3 +90,5 @@
 .modal { display: flex; flex-direction: column; gap: 14px; }
 .modalActions { display: flex; justify-content: flex-end; gap: 8px; }
 .banWarn { font-size: var(--fs-base); color: var(--danger); margin: 0; }
+.compact { display: flex; align-items: center; gap: 8px; margin-top: -6px; }
+.compact b { font-size: var(--fs-lg); font-weight: var(--fw-semibold); color: var(--text); }
