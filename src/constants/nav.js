@@ -53,6 +53,7 @@ export const mainNavigation = [
       { id: 'users', section: 'Comptes', label: 'Utilisateurs', path: '/users', permissions: ['view_users'] },
       { id: 'activity', section: 'Comptes', label: 'Journal d\'activité', path: '/activity', permissions: ['view_activity_logs'] },
       { id: 'reports', section: 'Modération', label: 'Signalements', path: '/reports', permissions: ['view_reports', 'manage_reports'] },
+      { id: 'desintermediation', section: 'Modération', label: 'Désintermédiation', path: '/desintermediation', permissions: ['view_desintermediation', 'manage_desintermediation'] },
     ],
   },
   {

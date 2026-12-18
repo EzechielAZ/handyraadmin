@@ -18,6 +18,7 @@ import './App.css'
 const Artisans         = lazy(() => import('./pages/Artisans'))
 const ArtisanDetail    = lazy(() => import('./pages/Artisans/ArtisanDetail'))
 const UserActivityJournal = lazy(() => import('./pages/Activity'))
+const Desintermediation = lazy(() => import('./pages/Desintermediation'))
 const Missions         = lazy(() => import('./pages/Missions'))
 const MissionDetail    = lazy(() => import('./pages/Missions/MissionDetail'))
 const Onboarding       = lazy(() => import('./pages/Onboarding'))
@@ -256,6 +257,7 @@ function App() {
                   </RequirePermission>
                 } />
                 <Route path="/activity"       element={<RequirePermission anyOf={['view_activity_logs']}><UserActivityJournal /></RequirePermission>} />
+                <Route path="/desintermediation" element={<RequirePermission anyOf={['view_desintermediation', 'manage_desintermediation']}><Desintermediation /></RequirePermission>} />
                 <Route path="/notifications"  element={
                   <RequirePermission anyOf={['view_notifications', 'manage_notifications']}>
                     <Notifications />
