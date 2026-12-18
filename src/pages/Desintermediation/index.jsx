@@ -12,6 +12,7 @@ const PAGE_SIZE = 25
 const SEVERITY = { CRITICAL: ['Critique', 'danger'], HIGH: ['Haute', 'danger'], MEDIUM: ['Moyenne', 'warning'], LOW: ['Faible', 'secondary'] }
 const STATUS = { PENDING: ['À traiter', 'warning'], CONFIRMED: ['Confirmée', 'danger'], DISMISSED: ['Écartée', 'secondary'] }
 const ROLE = { CLIENT: 'Client', ARTISAN: 'Artisan' }
+const SOURCE = { CHAT_MESSAGE: 'Chat', MISSION: 'Mission', QUOTE: 'Devis', QUOTE_LINE: 'Ligne de devis', PROFILE_BIO: 'Bio artisan', REVIEW: 'Avis', BEHAVIOUR: 'Comportement' }
 
 const STATUS_OPTS = [{ value: '', label: 'Tous les statuts' }, ...Object.entries(STATUS).map(([value, [label]]) => ({ value, label }))]
 const SEVERITY_OPTS = [{ value: '', label: 'Toutes sévérités' }, ...Object.entries(SEVERITY).map(([value, [label]]) => ({ value, label }))]
@@ -45,6 +46,7 @@ const Desintermediation = () => {
     { id: 'created_at', header: 'Date', cell: ({ row }) => formatDateTime(row.created_at), width: 150 },
     { id: 'severity', header: 'Sévérité', cell: ({ row }) => { const [l, v] = SEVERITY[row.severity] || [row.severity, 'secondary']; return <Badge variant={v} size="sm">{l}</Badge> }, width: 100 },
     { id: 'type', header: 'Détection', cell: ({ row }) => DESINTER_TYPES[row.type] || row.type },
+    { id: 'source', header: 'Source', cell: ({ row }) => SOURCE[row.source_type] || row.source_type, width: 120 },
     { id: 'user', header: 'Utilisateur', cell: ({ row }) => <Person p={row.user} /> },
     { id: 'counterparty', header: 'Interlocuteur', cell: ({ row }) => <Person p={row.counterparty} /> },
     { id: 'status', header: 'Statut', cell: ({ row }) => { const [l, v] = STATUS[row.status] || [row.status, 'secondary']; return <Badge variant={v} size="sm" dot>{l}</Badge> }, width: 110 },
@@ -110,10 +112,15 @@ const Desintermediation = () => {
             {open.details?.rules?.length ? <div className={s.row}><span>Règles</span>{open.details.rules.join(', ')}</div> : null}
             {open.type === 'NO_MISSION_AFTER_CONTACT' ? (
               <div className={s.row}><span>Constat</span>{open.excerpt} · depuis {open.details?.days_without_mission ?? '?'} jour(s)</div>
-            ) : (
+            ) : open.message || open.source_type === 'CHAT_MESSAGE' ? (
               <div className={s.msg}>
                 <span className={s.msgLabel}>Message{open.message?.sent_at ? ` du ${formatDateTime(open.message.sent_at)}` : ''}</span>
                 <p>{open.message?.content || '(message supprimé)'}</p>
+              </div>
+            ) : (
+              <div className={s.msg}>
+                <span className={s.msgLabel}>{SOURCE[open.source_type] || 'Texte'} analysé</span>
+                <p>{open.snapshot || '—'}</p>
               </div>
             )}
             <label className={s.notesLabel} htmlFor="desinter-notes">Notes internes</label>
